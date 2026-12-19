@@ -1,0 +1,27 @@
+{
+ "title_id": "010026501B4C6000",
+ "name": "Cricket 24",
+ "version": "1.2.0",
+ "console": "switch",
+ "check": "daily",
+ "builds": [
+  {
+   "id": "nxnative",
+   "name": "nxnative",
+   "versions": [
+    "v131072"
+   ],
+   "version_names": {
+    "v131072": "1.2.0"
+   },
+   "engine": {
+    "kind": "nxnative",
+    "repo": "https://github.com/seedds/nxnative",
+    "commit": "14dcdf7a3b50b286e326798d9efb1eeecba651f9"
+   },
+   "shader_list": "shader_list.tsv",
+   "about": "nxnative's profile (1.2.0) with Hermit's overlay and key-2 settings: see its notes for how far it plays."
+  }
+ ],
+ "disk_gb": 30
+}
