@@ -1,3 +1,3 @@
-# switch2mac shared shader list	game=010047700D540000	engine=nxnative-08a5a9f694c5
-# Clubhouse Games: 51 Worldwide Classics, built with nxnative at 08a5a9f694c5. Added to nxnative's own seed list (its profile's pso_manifest.tsv) at build time.
+# switch2mac shared shader list	game=010047700D540000	engine=nxnative-5aac12194ecc
+# Clubhouse Games: 51 Worldwide Classics, built with nxnative at 5aac12194ecc. Added to nxnative's own seed list (its profile's pso_manifest.tsv) at build time.
 # Rows: S<TAB>shader key<TAB>stage / C<TAB>compute shader key / R<TAB>render pipeline key (hex): identifiers and render state only, no game data. Row order = first-use order; do not sort.
