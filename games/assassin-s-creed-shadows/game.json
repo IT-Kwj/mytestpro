@@ -1,0 +1,11 @@
+{
+ "title_id": "04008150213A2000",
+ "name": "Assassin's Creed Shadows",
+ "version": "base game",
+ "engine": {
+  "kind": "nxnative",
+  "repo": "https://github.com/seedds/nxnative",
+  "commit": "197055037688886d5ca3573a491eba296774f22c"
+ },
+ "disk_gb": 50
+}
