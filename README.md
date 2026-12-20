@@ -115,6 +115,7 @@ The app keeps itself and its game list up to date: new games and fixes arrive wh
 | Super Mario Galaxy 2 – Nintendo Switch 2 Edition | update v393216 | [nxnative](https://github.com/seedds/nxnative) | Added from nxnative's profile: see [its notes](https://github.com/seedds/nxnative/tree/dbb40bafa4a7de40a124315772aa91ddd0ce0804/dm/games/0400FD8022DAA000). | [games/super-mario-galaxy-2-nintendo-switch-2-edition](games/super-mario-galaxy-2-nintendo-switch-2-edition) |
 | Assassin's Creed Shadows | base game | [nxnative](https://github.com/seedds/nxnative) | Added from nxnative's profile: see [its notes](https://github.com/seedds/nxnative/tree/197055037688886d5ca3573a491eba296774f22c/dm/games/04008150213A2000). | [games/assassin-s-creed-shadows](games/assassin-s-creed-shadows) |
 | FATAL FRAME II: Crimson Butterfly REMAKE | update v524288 | [nxnative](https://github.com/seedds/nxnative) | Added from nxnative's profile: see [its notes](https://github.com/seedds/nxnative/tree/bab514f137a129b421bb66d6ae2583728c7e8028/dm/games/04005550254B8000). | [games/fatal-frame-ii-crimson-butterfly-remake](games/fatal-frame-ii-crimson-butterfly-remake) |
+| Back to the Dawn | update v524288 | [nxnative](https://github.com/seedds/nxnative) | Added from nxnative's profile: see [its notes](https://github.com/seedds/nxnative/tree/6a17448743fbdac36297cd3f3c8eb43f6e0027d2/dm/games/040055202608A000). | [games/back-to-the-dawn](games/back-to-the-dawn) |
 | Your game? | | | | [docs/porting.md](docs/porting.md) |
 
 > **Mario Kart World on a 16 GB Mac:** Macs with less than 24 GB now get nxnative's build of Mario Kart World automatically, which needs much less memory (about 11 GB): players report 60 fps on a 16 GB M6 and 36-40 fps on a 16 GB M1 Pro. azmasm's build can grow past 20 GB in long sessions, so it is kept for Macs with 24 GB or more ([both builds](games/mario-kart-world/README.md#two-builds)).
@@ -194,6 +195,7 @@ The files your dump tool wrote, for example:
 | Super Mario Galaxy 2 – Nintendo Switch 2 Edition | `base/` and `updates/393216/` |
 | Assassin's Creed Shadows | `base/` (exefs and romfs) |
 | FATAL FRAME II: Crimson Butterfly REMAKE | `base/` and `updates/524288/` |
+| Back to the Dawn | `base/` and `updates/524288/` |
 
 **A `.nup` file works too** (a NUP container: the base game, updates and DLC in one file, no keys needed): choose the file itself, or a folder holding it. Every build that runs on nxnative's builder opens it directly; azmasm's build of Mario Kart World (`switch2mac` on the command line) needs a dump folder, so the app recommends another build for a `.nup`.
 
