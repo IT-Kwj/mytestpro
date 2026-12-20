@@ -1,0 +1,27 @@
+{
+ "title_id": "0100BC101C896000",
+ "name": "Tomb Raider IV-VI Remastered",
+ "version": "1.0.4",
+ "console": "switch",
+ "check": "daily",
+ "builds": [
+  {
+   "id": "nxnative",
+   "name": "nxnative",
+   "versions": [
+    "v262144"
+   ],
+   "version_names": {
+    "v262144": "1.0.4"
+   },
+   "engine": {
+    "kind": "nxnative",
+    "repo": "https://github.com/seedds/nxnative",
+    "commit": "f1cc3fddc2e9ead5bb4ae9455068f0da9cf9ab4a"
+   },
+   "shader_list": "shader_list.tsv",
+   "about": "nxnative's profile (1.0.4) with Hermit's overlay and key-2 settings: see its notes for how far it plays."
+  }
+ ],
+ "disk_gb": 30
+}
