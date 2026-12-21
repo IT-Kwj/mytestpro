@@ -1,0 +1,11 @@
+{
+ "title_id": "04005550254B8000",
+ "name": "FATAL FRAME II: Crimson Butterfly REMAKE",
+ "version": "update v524288",
+ "engine": {
+  "kind": "nxnative",
+  "repo": "https://github.com/seedds/nxnative",
+  "commit": "dac1b35164b616fe369c976cf36ef5fda19b6d78"
+ },
+ "disk_gb": 50
+}

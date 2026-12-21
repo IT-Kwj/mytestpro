@@ -1,0 +1,11 @@
+{
+ "title_id": "0400FD8022DAA000",
+ "name": "Super Mario Galaxy 2 – Nintendo Switch 2 Edition",
+ "version": "update v393216",
+ "engine": {
+  "kind": "nxnative",
+  "repo": "https://github.com/seedds/nxnative",
+  "commit": "e9b39157d78c68e966074f142150ffc29cd0f639"
+ },
+ "disk_gb": 50
+}

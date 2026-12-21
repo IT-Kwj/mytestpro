@@ -10,7 +10,7 @@
    "engine": {
     "kind": "macnativegames",
     "repo": "https://github.com/ly05010419/MacNativeGames",
-    "commit": "03473785e1aeca967a8482e65b6130659d453f9d",
+    "commit": "ea590130c1c1e9642e9b36380f79eb16bf691146",
     "builder": {
      "script": "games/mvdk/scripts/build_mvdk.py",
      "args": [

@@ -1,0 +1,11 @@
+{
+ "title_id": "040055202608A000",
+ "name": "Back to the Dawn",
+ "version": "update v524288",
+ "engine": {
+  "kind": "nxnative",
+  "repo": "https://github.com/seedds/nxnative",
+  "commit": "6a17448743fbdac36297cd3f3c8eb43f6e0027d2"
+ },
+ "disk_gb": 50
+}
