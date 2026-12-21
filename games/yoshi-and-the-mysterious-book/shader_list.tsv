@@ -1,5 +1,5 @@
-# switch2mac shared shader list	game=0400245021D2C000	engine=nxnative-5aac12194ecc
-# Yoshi and the Mysterious Book, built with nxnative at 5aac12194ecc. Added to nxnative's own seed list (its profile's pso_manifest.tsv) at build time; shipped in the app as pso_manifest.tsv.
+# switch2mac shared shader list	game=0400245021D2C000	engine=nxnative-bd596f296d0e
+# Yoshi and the Mysterious Book, built with nxnative at bd596f296d0e. Added to nxnative's own seed list (its profile's pso_manifest.tsv) at build time; shipped in the app as pso_manifest.tsv.
 # Rows: S<TAB>shader key<TAB>stage / C<TAB>compute shader key / R<TAB>render pipeline key (hex): identifiers and render state only, no game data. Row order = first-use order; do not sort.
 S	8863c5ee686ca652_b	5
 C	8863c5ee686ca652_b
