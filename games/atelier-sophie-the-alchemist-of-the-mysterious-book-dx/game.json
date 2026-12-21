@@ -1,0 +1,27 @@
+{
+ "title_id": "0100D8701421C000",
+ "name": "Atelier Sophie: The Alchemist of the Mysterious Book DX",
+ "version": "1.0.3",
+ "console": "switch",
+ "check": "daily",
+ "builds": [
+  {
+   "id": "nxnative",
+   "name": "nxnative",
+   "versions": [
+    "v196608"
+   ],
+   "version_names": {
+    "v196608": "1.0.3"
+   },
+   "engine": {
+    "kind": "nxnative",
+    "repo": "https://github.com/seedds/nxnative",
+    "commit": "a5e24b801272bf402026e0b3b21a9ed74d668dbb"
+   },
+   "shader_list": "shader_list.tsv",
+   "about": "nxnative's profile (1.0.3) with Hermit's overlay and key-2 settings: see its notes for how far it plays."
+  }
+ ],
+ "disk_gb": 30
+}

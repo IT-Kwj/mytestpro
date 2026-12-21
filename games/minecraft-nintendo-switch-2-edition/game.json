@@ -1,0 +1,11 @@
+{
+ "title_id": "04008A90274EC000",
+ "name": "Minecraft: Nintendo Switch 2 Edition",
+ "version": "update v262144",
+ "engine": {
+  "kind": "nxnative",
+  "repo": "https://github.com/seedds/nxnative",
+  "commit": "18716a722514d73fe3133a7605ecd31d9caac2c8"
+ },
+ "disk_gb": 50
+}

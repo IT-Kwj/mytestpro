@@ -1,5 +1,5 @@
-# switch2mac shared shader list	game=0400D4201C6EA000	engine=nxnative-2ce0f133df50
-# Mario Tennis Fever, built with nxnative at 2ce0f133df50. Added to nxnative's own seed list (its profile's pso_manifest.tsv) at build time; shipped in the app as pso_manifest.tsv.
+# switch2mac shared shader list	game=0400D4201C6EA000	engine=nxnative-5aac12194ecc
+# Mario Tennis Fever, built with nxnative at 5aac12194ecc. Added to nxnative's own seed list (its profile's pso_manifest.tsv) at build time; shipped in the app as pso_manifest.tsv.
 # Rows: S<TAB>shader key<TAB>stage / C<TAB>compute shader key / R<TAB>render pipeline key (hex): identifiers and render state only, no game data. Row order = first-use order; do not sort.
 C	1731be5865a5f358_b
 C	fc4edc7c1281dc5a_b

@@ -1,0 +1,11 @@
+{
+ "title_id": "040094B02455C000",
+ "name": "MOUSE: P.I. For Hire",
+ "version": "update v458752",
+ "engine": {
+  "kind": "nxnative",
+  "repo": "https://github.com/seedds/nxnative",
+  "commit": "ccf81249133fc3bc723234c73aa70e7f92dabe14"
+ },
+ "disk_gb": 50
+}
