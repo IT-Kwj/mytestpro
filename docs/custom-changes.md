@@ -18,6 +18,9 @@
 | 丝之歌 | `builds/silksong`、`games/hollow-knight-silksong`、`tools/engine/patch.py` | 1.0.30000 / 1.1.33182 / 1.1.33404 Mac 构建、iOS/iPadOS 1.1.33182 / 1.1.33404 未签名 IPA、中文启动页、三档画面模式、自定义 logo、新版本锚定金手指 | 按 §2f 使用 `SZG` 中的本体和更新档；未登记版本由 nxnative 自动派生 profile；`builds/silksong/cheats/silksong.cheats.toml` 可用 `cheat_anchor.py` 继续迁移 |
 | iOS 画面模式 | `tools/engine/patch.py`、nxnative `dm/ios` 与 `nvn_mtl.m` | iOS 启动页和 2 键菜单可切换“全屏（保持比例）/ 平铺（裁切边缘）/ 拉伸（铺满屏幕）” | 合并上游或重新拉取引擎后，对对应 nxnative 目录运行 `tools/engine/patch.py`；补丁幂等 |
 | 哈迪斯 II iOS | `work/0100A00019DE0000`、`tools/engine/patch.py` | 1.0.141667 未签名 iOS/iPadOS IPA、默认简体中文、中文启动页、logo、三档画面模式、渲染比例 0.5–3.0 | 使用 `HDS2` 本体/更新与 `prod.keys`；引擎 `nxnative-6e4d6546e0dd` 运行 `patch.py`；输出在 `Downloads/Mac编译/HDS2-ios/output` |
+| 火焰纹章 iOS 特殊版 | `tools/engine/patch.py`（`ios_pad_only()`）、`work/04007EF01F8AE000` | 最新 nxnative `6efda1d72f10` 构建；仅接受实体手柄和屏幕虚拟按键，忽略键盘、禁用 Tap/裸触摸，多个手柄合并到玩家 1；保留连接手柄隐藏虚拟按键的原逻辑；含三档画面模式、中文启动页、logo、默认简体中文 | 使用 `HYWZ` 的 1.1.1 NUP 和 `--env-file work/hywz-special-ios.env`；每次合并/更新引擎后运行 `tools/engine/patch.py`；输出在 `Downloads/Mac编译/HYWZ-ios-special/output` |
+| 旷野之息 iOS | `work/01007EF00011E000`、`tools/engine/patch.py` | 1.9.0 未签名 iOS/iPadOS IPA、默认简体中文、中文启动页、logo、三档画面模式；IPA 内含 19,592 个 iOS 着色器和 2 个 DLC | 使用 `KYZX` 的 XCI、1.9.0 NSP、logo 和 `prod.keys`；引擎 `nxnative-6efda1d72f10` 运行 `patch.py`；输出在 `Downloads/Mac编译/KYZX-ios/output` |
+| 明星大乱斗 | `builds/smash/cheats`、`tools/engine/patch.py`、`work/01006A800016E000` | nxnative `2ce0f133df50` 的 13.0.5 Mac App；中文启动页、自定义 logo、99 个 DLC、13.0.5 中文锚定金手指 | 使用 `MXDLD` 的 1.0.0 本体、13.0.5 更新、99 个 DLC、logo 和 `prod.keys`；构建时传 `--engine nxnative --icon ... --cheats ...` |
 | 通用 nxnative 金手指 | `hermit.py`、`tools/engine/patch.py` | `--cheats` 随 App 打包、自动加载，并汉化 Cheats 菜单/面板 | 构建时传 `--cheats <Atmosphère .txt>`；补丁在每次 `build` 时自动应用 |
 | 超级马力欧 奥德赛 1.4.1 | `builds/odyssey` | nxnative 构建、中文界面、自定义 logo、金手指 | 按 §2g 使用带 title ID 的输入副本；金手指必须匹配 `B424BE15…` |
 | 马车世界 1.9.0 联机版局域网 IP 选择 | `engines/nxnative-033cbe594bf8-lan190/dm/mac/Launcher.swift`、`dm/host/dm_lan*.c` | 启动页“局域网”模式可选择本机网卡/IP；支持 EasyTier 的 `utun` 网卡 | 按 §2k 恢复源码后重编启动器与 `dmhost`；本次源码快照在 `work/restorepoints/mkw-lan190-ip-selector-20261215/source-after/` |
@@ -5042,4 +5045,284 @@ work/restorepoints/mkw190-nolag-ios-reference-20261212
   `RomFS.img.zip` 自动读取 `.z01`，再把解压出的 `RomFS.img` 复制到 App 的
   Documents；不要直接复制 `.z01` 或 `.zip`。
 - 原始未压缩 `RomFS.img` 仍保留，没有删除任何文件。
+
+######## 2026-12-15：《火焰纹章：万缕千丝》1.1.1 iOS/iPadOS 特殊输入版
+
+- 构建前更新：
+  - `git fetch origin --prune`、`git fetch upstream --prune` 已执行，项目主分支
+    与 `upstream/main` 一致；
+  - nxnative 上游当前最新 HEAD 为
+    `6efda1d72f10895107c52b90dc9b09988ee2f33f`，已拉取到
+    `engines/nxnative-6efda1d72f10`；
+  - 该提交比项目当时锁定的 `2ce0f133df50` 新 26 个提交，但火焰纹章
+    `04007EF01F8AE000` 的 profile 完全一致，仍支持本地 NUP 的
+    `1.1.1 / v131072`；
+  - 现有本地输入：`HYWZ/Fire Emblem꞉ Fortune's Weave + Update 1.1.1.nup`，
+    Switch 2 游戏无需密钥。
+- 特殊输入实现：
+  - `tools/engine/patch.py` 新增幂等 `ios_pad_only()`，只在新环境变量
+    `DM_PAD_ONLY=1` 时启用，不影响普通构建；
+  - 物理键盘监听和处理完全跳过，避免再切换为键盘模式；
+  - 禁用 Tap 布局和直接写入游戏触摸屏的路径，空白触摸不再控制游戏；
+  - 在特殊模式下强制 `g_merge=1`，所有实体手柄统一作为玩家 1；
+    虚拟按键通过 `hle_hid.c` 的玩家 1 输入合并路径与实体手柄合并；
+  - **按用户要求保留原逻辑**：`updateControlsVisibility()` 仍然是
+    `_padConnected || _kbHidden`，连接实体手柄后虚拟按键会隐藏，断开后恢复；
+  - 本轮没有把虚拟按键改成手柄连接时始终可见。
+- 启动页与画面：
+  - 运行 `DM_GAME=04007EF01F8AE000 .venv/bin/python tools/engine/patch.py
+    engines/nxnative-6efda1d72f10`；
+  - `ios_launcher_zh()` 共中文化 153 条 iOS 启动页字符串；
+  - 修复启动页版本字段：`Ver.` → “版本”；
+  - 补充 `DM_HDR` 选项翻译：`Game's HDR` → “游戏自带 HDR”；
+  - 加入三档 `DM_PICTURE_FIT`：全屏（保持比例）/ 平铺（裁切边缘）/
+    拉伸（铺满屏幕），默认 `fit`；
+  - App 名“火焰纹章：万缕千丝”，Bundle ID
+    `com.switch2mac.fireemblemfortunesweave`，默认语言 `zh-Hans`，
+    图标来自 `HYWZ/logo.png`；
+  - 包内 `dm/env.txt` 固定写入：
+    `DM_PAD_ONLY=1`、`DM_PAD_MERGE=1`。
+- 构建命令：
+  ```bash
+  .venv/bin/python engines/nxnative-6efda1d72f10/scripts/build_ipa_from_nsp.py \
+    "/Users/amid031799/Downloads/Mac编译/HYWZ/Fire Emblem꞉ Fortune's Weave + Update 1.1.1.nup" \
+    --platform ios \
+    --romfs separate \
+    --shader-files \
+    --keep-extracted \
+    --work-dir "/Users/amid031799/Documents/GitHub/switch2mac/work/04007EF01F8AE000" \
+    --app-name "火焰纹章：万缕千丝" \
+    --bundle-id com.switch2mac.fireemblemfortunesweave \
+    --icon "/Users/amid031799/Downloads/Mac编译/HYWZ/logo.png" \
+    --language zh-Hans \
+    --env-file "/Users/amid031799/Documents/GitHub/switch2mac/work/hywz-special-ios.env" \
+    -o "/Users/amid031799/Downloads/Mac编译/HYWZ-ios-special/output/FireEmblemFortunesWeave-special-unsigned.ipa" \
+    --progress lines
+  ```
+- 构建结果：
+  - 解包 27.1 GB；主程序、subsdk2、sdk 重写成功；
+  - shader chain：`4107b75d96c9`；
+  - 16,888 / 16,888 个 iOS shader 成功（0 个旧链缓存；
+    4,953 个 Metal 库复用，11,999 个新编译）；
+  - Xcode：360 个文件编译成功；
+  - 游戏版本：1.1.1（`v131072`）；
+  - IPA：1,949,222,499 字节（约 1.82 GiB），未签名；
+  - App 名称、Bundle ID、`DMLanguage=zh-Hans`、最低 iOS 26.0、
+    `DMShowFPS=YES`、at least 图标资源均已核验；
+  - IPA 内 `dm/launcher.json` 共 33 项，标签/选项只剩 `HDR` 与
+    `MetalFX` 两个产品/技术名；`Game's HDR` 已汉化为“游戏自带 HDR”；
+  - IPA 内 `dm/env.txt` 已确认包含 `DM_PAD_ONLY=1` 和 `DM_PAD_MERGE=1`；
+  - IPA 内无 `_CodeSignature`、`embedded.mobileprovision`、`CodeResources`；
+    可执行文件为 arm64，保留
+    `com.apple.developer.kernel.increased-memory-limit`。
+- 输出目录：
+  `/Users/amid031799/Downloads/Mac编译/HYWZ-ios-special/output`
+  - `FireEmblemFortunesWeave-special-unsigned.ipa`
+    - SHA-256：
+      `87d05e7ba81df0cdc03cd32d50067068300d830a02cc75305535c22f088b37a7`
+  - `FireEmblemFortunesWeave-special-unsigned.ipa.idx`
+  - `RomFS.img`：29,051,813,685 字节（约 27 GiB），使用 `cp -c` 做 APFS clone
+    - SHA-256：
+      `e1b4e63b5209668203c61619651fead8803c0f0100b1b0940a9a404f502c5d21`
+  - `RomFS.img.id`：
+    `DMROMFSID1 title=04007EF01F8AE000 version=1.1.1 build=v131072 size=29051813685 index=072f2b1c0dbeb366`
+    与 IPA 内 `Payload/DmIOS.app/romfs.id` 一致；
+  - `SHA256SUMS.txt`：IPA 和 RomFS.img 两项均为 `OK`；
+  - `iOS版本使用说明.txt`：按固定 iOS 模板填写，并注明特殊版忽略键盘、
+    禁用 Tap/裸触摸、保留连接手柄隐藏虚拟按键的原逻辑。
+- 完整性验证：
+  - `unzip -t` 无错误；
+  - `/opt/homebrew/bin/7zz t`：`Everything is Ok`（6 个目录、66,651 个文件）；
+  - `shasum -a 256 -c SHA256SUMS.txt` 两项 `OK`；
+  - iOS arm64 DuoHarness 编译检查通过；
+  - 构建缓存 `work/04007EF01F8AE000` 约 32 GiB；输出目录逻辑占用约 29 GiB
+    （RomFS 为 APFS clone），当前磁盘可用约 63 GiB。
+- 本次没有删除旧 `HYWZ-ios/output`、原始 NUP、logo 或其他游戏文件；
+  没有签名、安装或启动新 IPA。
+
+######## 2026-12-15：删除丝之歌已安装 App 与构建缓存
+
+- 按用户要求删除：
+  - `/Applications/Hollow Knight - Silksong.app`，逻辑大小约 7.8 GiB
+  - `/Users/amid031799/Documents/GitHub/switch2mac/builds/silksong`，
+    逻辑大小约 11 GiB
+- 保留：
+  - `~/Library/Application Support/nxnative/010013C00E930000` 存档目录
+    （约 708 KB）
+  - `~/Library/Logs/nxnative/010013C00E930000.log`
+  - `/Users/amid031799/Downloads/Mac编译/SZG` 中的 logo 与金手指文件
+  - 项目中的 `games/hollow-knight-silksong` 配置、引擎和文档
+  - 其他游戏的应用、缓存、ROM、存档和压缩包
+- 删除后确认两个目标路径均不存在；磁盘可用空间从约 116 GiB 增至
+  127 GiB。逻辑删除约 18.8 GiB，实际释放约 11 GiB，差额来自 App 与
+  构建缓存共享的 APFS 数据块。
+
+######## 2026-12-15：删除哈迪斯 II 构建缓存
+
+- 按用户要求删除：
+  - `/Users/amid031799/Documents/GitHub/switch2mac/work/0100A00019DE0000`，
+    约 8.0 GiB
+- `/Applications/Hades II.app` 和 `Downloads/Mac编译/HDS2-ios/output`
+  在操作前已经不存在，本次没有再次修改。
+- 保留：
+  - `/Users/amid031799/Downloads/Mac编译/HDS2`（约 2.1 MiB，现只剩 logo
+    和金手指文件）
+  - `builds/hades-ii`（约 8 KiB，金手指源文件）
+  - `~/Library/Application Support/nxnative/0100A00019DE0000` 存档目录
+    （约 96 KiB）
+  - 其他游戏、引擎、压缩包和文档
+- 删除后磁盘可用空间从约 128 GiB 增至 135 GiB。
+
+######## 2026-12-15：《任天堂明星大乱斗 特别版》13.0.5 nxnative Mac 版
+
+- 输入与路线：
+  - 输入目录：`/Users/amid031799/Downloads/Mac编译/MXDLD`；
+  - 本体：`[本体v1.0.0][01006A800016E000][5.0.0][中文][US].nsp`；
+  - 更新：`[升级档v13.0.5][01006A800016E800][22.5.0][中文][US].nsp`；
+  - DLC：99 个许可用 NSP，全部由构建器提取并写入 App；
+  - 密钥：`/Users/amid031799/Downloads/Mac编译/prod.keys`；
+  - logo：`/Users/amid031799/Downloads/Mac编译/MXDLD/logo.png`；
+  - 引擎：`engines/nxnative-2ce0f133df50`；
+  - 使用 nxnative 的原因：无需 firmware/shared-fonts，自动带上 99 个 DLC，且支持
+    `nn::ldn` 局域网联机基础；MacNativeGames 在 NSP 本体、DLC 传递和联机服务上更受限。
+- 13.0.5 金手指迁移：
+  - 原金手指：`MXDLD/3EAE0063B12FD81E.txt`，属于 13.0.4（`BID 3EAE0063B12FD81E`）；
+  - 临时只读提取废纸篓中旧 13.0.4 更新的 `main`，没有移动、恢复或删除废纸篓文件；
+  - `cheat_anchor.py import` 在 13.0.4 的 `main` 上生成版本无关锚点；
+  - `cheat_anchor.py compile` 在 13.0.5 `main`
+    （`21450C647B8C5940`）上编译，14 个金手指条目全部 `exact` 命中，0 条跳过；
+  - 中文整理为单开关形式（`X - on` / `X - off` 由 nxnative 自动配对）：
+    - 1P 无敌、Boss 不移动、CPU 不移动、一击必杀、伤害 999.0、金币 999999；
+    - 移动速度 ×1.25 / ×1.5 / ×1.75 / ×2；
+    - 跳跃速度 ×1.25 / ×1.5 / ×1.75 / ×2；
+  - 移动速度、跳跃速度分别只能开启一个；伤害 999.0 与金币 999999 共用一处代码，
+    不可同时开启；
+  - 持久化文件：
+    - `builds/smash/cheats/ssbu-1305.cheats.toml`
+    - `builds/smash/cheats/21450C647B8C5940.txt`
+    - `builds/smash/cheats/21450C647B8C5940.meta.tsv`
+  - `21450C647B8C5940.txt` SHA-256：
+    `6e6d22a70410fe2c2f895331c2d2242b98c13c204e28bdd3fda07b7e92806887`。
+- 汉化与通用补丁修正：
+  - `tools/engine/patch.py` 补上 `DM_WINDOW_TOP` 的中文标签“窗口置顶”和中文说明，
+    修复启动页该项仍显示 `Keep the game window on top`；
+  - `tools/engine/patch.py` 增加 nxnative 2ce0 `mac_app(...)` 双行调用形式的传递规则，
+    使 `--cheats` 真正传到 `dm/mac/pack_app.py`；之前命令行收到 `--cheats`，
+    但 nxnative 2ce0 的调用点没有把参数传入打包器，导致 App 没有金手指文件；
+  - `front_mac.m` 的 Cheats 菜单/窗口及 `hle_cheats.c` 的加载报告继续使用中文补丁。
+- 构建命令：
+  ```bash
+  .venv/bin/python hermit.py build \
+    "/Users/amid031799/Downloads/Mac编译/MXDLD" \
+    --engine nxnative \
+    --keys "/Users/amid031799/Downloads/Mac编译/prod.keys" \
+    --icon "/Users/amid031799/Downloads/Mac编译/MXDLD/logo.png" \
+    --cheats "/Users/amid031799/Documents/GitHub/switch2mac/builds/smash/cheats/21450C647B8C5940.txt" \
+    --title-id 01006A800016E000 \
+    --progress lines
+  ```
+- 构建结果：
+  - 首次完整构建：
+    - 13.0.5（`BID 21450C647B8C5940`），拆分 35,012 个 Mac 着色器，
+      35,012 / 35,012 成功，0 失败；
+    - `applegpu_g15s` 管线归档 3.3 GB，prewarm 导出 21,355 个唯一管线，
+      0 条遗留；
+    - 主程序和 98 个 NRO 共 101 个模块重写成功；
+    - Mac App：25.8 GB；
+  - 修正金手指传入后热重建：提取、重写、着色器和管线归档全部复用，
+    App 重新打包并严格签名，耗时约 21 秒；
+  - 输出：`/Users/amid031799/Documents/GitHub/switch2mac/work/Super Smash Bros. Ultimate.app`
+    - `CFBundleDisplayName = Super Smash Bros. Ultimate`；
+    - `CFBundleIdentifier = org.nxnative.01006a800016e000`；
+    - `CFBundleShortVersionString = 13.0.5`；
+    - `CFBundleIconFile = AppIcon`，`AppIcon.icns` 已由 `MXDLD/logo.png` 生成；
+    - `Contents/Resources/cheats/21450C647B8C5940.txt` 已打包，与
+      `builds/smash/cheats/21450C647B8C5940.txt` 逐字节一致；
+    - 启动页 28 项设置的中文标签、说明和选项已核对，保留 `HDR`、`GPU`、
+      `MetalFX`、`BT.2446`、`Xbox`、`Switch 2` 等产品/技术名称；
+    - `DM_WINDOW_TOP` 现为“窗口置顶 / 游戏窗口保持在其他窗口上方；全屏仍可正常使用。”；
+    - `codesign --verify --deep --strict` 通过；
+    - App 内包含 `GameData.bundle`、`AddOnContent.bundle`（99 个 DLC 镜像）、
+      `ShaderLibraries.bundle` 和 `PipelineArchive.bundle`。
+- 占用：
+  - App：约 26 GiB；
+  - 构建缓存 `work/01006A800016E000`：约 31 GiB；
+  - 金手指锚定临时目录：`work/ssbu-cheats` 约 99 MiB，
+    `work/ssbu-cheats-13.0.4-out` 约 3.7 GiB（旧 13.0.4 解压副本，保留未删除）；
+  - 当前磁盘可用约 58 GiB。
+- 本次没有安装或启动游戏；游戏金手指在启动后通过菜单栏“金手指”打开，
+  或按 `⌘⇧C` 调用，仅用于离线/本地游戏。
+
+######## 2026-12-15：《塞尔达传说：旷野之息》1.9.0 iOS/iPadOS 版本
+
+- 输入与引擎：
+  - 游戏输入目录：`/Users/amid031799/Downloads/Mac编译/KYZX`；
+  - 基础游戏：`[XCI][v1.6.0][01007EF00011E000][v786432](1G+1U+2D).xci`；
+  - 更新：`The Legend of Zelda Breath of the Wild 1.9.0 [01007EF00011E800][v1114112].nsp`；
+  - 密钥：`/Users/amid031799/Downloads/Mac编译/prod.keys`；
+  - 引擎：`engines/nxnative-6efda1d72f10`；
+  - 构建前运行 `DM_GAME=01007EF00011E000 .venv/bin/python tools/engine/patch.py
+    engines/nxnative-6efda1d72f10`，应用中文启动页、三档画面模式和权限提示补丁。
+- 构建配置：
+  - iOS 平台；
+  - 应用名：`塞尔达传说：旷野之息`；
+  - Bundle ID：`com.switch2mac.breathofthewild`；
+  - 默认语言：`zh-Hans`（简体中文）；
+  - logo：`/Users/amid031799/Downloads/Mac编译/KYZX/logo.jpg`；
+  - `RomFS.img` 与着色器文件分离存放；
+  - 保留构建缓存 `work/01007EF00011E000`。
+- 构建命令：
+  ```bash
+  .venv/bin/python engines/nxnative-6efda1d72f10/scripts/build_ipa_from_nsp.py \
+    "/Users/amid031799/Downloads/Mac编译/KYZX" \
+    --platform ios \
+    --romfs separate \
+    --shader-files \
+    --keep-extracted \
+    --work-dir "/Users/amid031799/Documents/GitHub/switch2mac/work/01007EF00011E000" \
+    --app-name "塞尔达传说：旷野之息" \
+    --bundle-id com.switch2mac.breathofthewild \
+    --icon "/Users/amid031799/Downloads/Mac编译/KYZX/logo.jpg" \
+    --language zh-Hans \
+    --keys "/Users/amid031799/Downloads/Mac编译/prod.keys" \
+    -o "/Users/amid031799/Downloads/Mac编译/KYZX-ios/output/ZeldaBreathOfTheWild-unsigned.ipa" \
+    --progress lines
+  ```
+- 构建结果：
+  - 版本：1.9.0（`v1114112`）；
+  - 解包大小：14.1 GB，包含 2 个 DLC；
+  - 着色器链：`4107b75d96c9`；
+  - iOS 着色器：19,592 / 19,592 成功，5,642 个 Metal 库复用，13,950 个新编译；
+  - Xcode：360 个文件编译成功；
+  - IPA：3,256,268,401 字节（约 3.03 GiB），未签名；
+  - `RomFS.img`：15,131,699,782 字节（约 14.09 GiB），通过 `cp -c` 使用 APFS clone；
+  - 输出目录逻辑占用约 17 GiB，构建缓存约 20 GiB，当前磁盘可用约 113 GiB。
+- 静态核验：
+  - IPA 通过 `unzip -t` 与 `/opt/homebrew/bin/7zz t`，结果为 `Everything is Ok`；
+  - `CFBundleDisplayName=塞尔达传说：旷野之息`，Bundle ID
+    `com.switch2mac.breathofthewild`，最低系统 iOS/iPadOS 26.0，
+    `DMLanguage=zh-Hans`，版本 1.9.0；
+  - 启动页共 33 项设置，标签和选项均为中文，仅保留 `HDR`、`MetalFX`
+    两个产品名；
+  - `DM_PICTURE_FIT` 默认为 `fit`，支持
+    “全屏（保持比例）/ 平铺（裁切边缘）/ 拉伸（铺满屏幕）”；
+  - App 图标资源为 120×120 PNG；
+  - 主程序为 arm64 iPhoneOS 可执行文件，不含 `_CodeSignature`、
+    `embedded.mobileprovision` 或 `CodeResources`；
+  - 工程签名配置文件保留
+    `com.apple.developer.kernel.increased-memory-limit`；
+  - IPA 内包含 19,592 个 iOS 着色器文件和 `aoc/1.img`、`aoc/2.img`；
+  - IPA 内 `romfs.id` 与输出目录 `RomFS.img.id` 一致：
+    `DMROMFSID1 title=01007EF00011E000 version=1.9.0 build=v1114112 size=15131699782 index=e6eb4caf5ab062d4`；
+  - `SHA256SUMS.txt` 两项均通过校验：
+    - IPA：`74d3e6c146361c7ceffde348cd55a82e1010344936f639ce107818d22af2f4f8`
+    - RomFS.img：`e265bf2c3cd6868dda194f3d80ada34e159ccd39de18c1c1d9f752af938a38e2`
+- 输出目录：`/Users/amid031799/Downloads/Mac编译/KYZX-ios/output`
+  - `ZeldaBreathOfTheWild-unsigned.ipa`
+  - `ZeldaBreathOfTheWild-unsigned.ipa.idx`
+  - `RomFS.img`
+  - `RomFS.img.id`
+  - `SHA256SUMS.txt`
+  - `iOS版本使用说明.txt`
+- 本次没有签名、安装或启动 IPA，没有删除游戏输入、旧构建缓存或其他游戏文件。
 

@@ -115,6 +115,7 @@ def main():
     settings_zh(nx)
     settings_rows_zh(nx)
     picture_modes(nx)
+    ios_pad_only(nx)
     game_marks_zh(nx)
     ios_launcher_zh(nx)
     ios_permissions_zh(nx)
@@ -488,6 +489,8 @@ static void seed_cheats(const char *src, const char *dst) {
          "                (args.gpu or PSO_GPUS).strip(), programs, control, PREBAKE if args.prebake is None else args.prebake, runtime_python=runtime_python, cheats=args.cheats)\n"),
         ("                gpu_opt, programs, control, PREBAKE if args.prebake is None else args.prebake, runtime_python=runtime_python, romfs=romfs)\n",
          "                gpu_opt, programs, control, PREBAKE if args.prebake is None else args.prebake, runtime_python=runtime_python, romfs=romfs, cheats=args.cheats)\n"),
+        ("                gpu_opt, programs, control, prebake, runtime_python=runtime_python, romfs=romfs, romfs_overlay=overlay_spec)\n",
+         "                gpu_opt, programs, control, prebake, runtime_python=runtime_python, romfs=romfs, romfs_overlay=overlay_spec, cheats=args.cheats)\n"),
     )
     for old, new in calls:
         if old in s:
@@ -738,6 +741,7 @@ def settings_rows_zh(nx):   # by variable, not by the whole line: nxnative's cap
         'DM_LANG': '游戏语言',
         'DM_FULLSCREEN': '显示模式',
         'DM_PAUSE_ON_FOCUS_LOSS': '失焦时暂停',
+        'DM_WINDOW_TOP': '窗口置顶',
         'DM_OVERLAY': '性能悬浮层',
         'DM_AUDIO_MUTE': '静音',
         'DM_AUDIO_MIX': '与其他 App 混合音频',
@@ -798,6 +802,7 @@ def settings_rows_zh(nx):   # by variable, not by the whole line: nxnative's cap
         'DM_HDR': '在支持 HDR（EDR）的屏幕上画面更亮。屏幕更亮会增加功耗。',
         'DM_OVERLAY': '游戏中按 1 键循环切换：紧凑（帧率 + 分辨率）→ 详细（图表、GPU、帧时间、CPU、内存）→ 关闭。',
         'DM_PAUSE_ON_FOCUS_LOSS': '游戏窗口失去焦点时暂停游戏、画面和声音，重新激活窗口后继续。',
+        'DM_WINDOW_TOP': '游戏窗口保持在其他窗口上方；全屏仍可正常使用。',
         'DM_KBD_PLAYER': '共享：所有键盘和第一个手柄控制同一名玩家。独立：所有键盘共同控制另一名玩家，并在第一次按下映射按键时加入。每键盘：每个实体键盘都在第一次按下映射按键时加入为独立玩家。可配合“按键加入”决定键盘和手柄的玩家顺序。每键盘模式需要 macOS 的输入监控权限；授权后重新启动 App 生效，未授权时采用独立模式。',
         'DM_PAD_BACKGROUND': '其他窗口位于前台时，手柄仍可继续操作游戏；键盘和鼠标仍会停止。',
         'DM_PAD_LETTERS': '开启后，非任天堂手柄的面键按 Xbox 字母映射：手柄上的 A/B/X/Y 与游戏中的 Xbox 字母对应；关闭时按任天堂手柄的物理位置对应。',
@@ -835,7 +840,7 @@ def settings_rows_zh(nx):   # by variable, not by the whole line: nxnative's cap
     options = (
         ('30 fps', '30 帧'), ('60 fps', '60 帧'), ('120 fps', '120 帧'),
         ('Docked', '底座模式'), ('Handheld', '掌机模式'),
-        ("Game's own", '游戏自带'), ('Standard', '标准'),
+        ("Game's own", '游戏自带'), ("Game's HDR", '游戏自带 HDR'), ('Standard', '标准'),
         ('Window', '窗口'), ('Fullscreen', '全屏'),
         ('Normal', '正常'), ('High', '高'), ('Off', '关闭'),
         ('Classic', '经典'), ('Forest', '森林'),
@@ -1019,6 +1024,80 @@ static inline DmLayout s2m_layout_picture(DmLayout l, CGRect b, int mode, CGFloa
             t = t.replace(anchor + '\n', anchor + '\n' + line, 1)
         if t != s:
             path.write_text(t); print('  nvn_mtl.m: Stretch present viewport')
+
+
+def ios_pad_only(nx):   # switch2mac: optional iOS controller + virtual-pad-only input mode (DM_PAD_ONLY=1)
+    path = nx / 'dm/ios/Sources/DmGamepad.m'
+    if not path.is_file(): return
+    s = path.read_text(); t = s
+    if 'static BOOL s2m_pad_only(void)' not in t:
+        anchor = 'static __weak DmGamepad *g_kbd_owner;\n'
+        if anchor not in t: sys.exit(f'{path}: no g_kbd_owner anchor for the pad-only input mode')
+        helper = '''
+// (switch2mac) Special single-player input: controllers and the on-screen gamepad only.
+// Physical keyboards and direct game touch input are ignored, Tap mode is disabled, and all
+// physical controllers feed player 1. The normal controller-connect visibility rule is kept.
+static BOOL s2m_pad_only(void) {
+    const char *e = getenv("DM_PAD_ONLY");
+    return e && atoi(e) != 0;
+}
+'''
+        t = t.replace(anchor, anchor + helper, 1)
+    tap = '        _tap = l == 2 && dm_opmode() == 0;   // Tap only in handheld mode (env.txt\'s DM_OPMODE may have changed it)\n'
+    if 'if (s2m_pad_only()) _tap = NO;' not in t:
+        if tap not in t: sys.exit(f'{path}: no Tap-mode initialisation for the pad-only input mode')
+        t = t.replace(tap, tap + '        if (s2m_pad_only()) _tap = NO;   // (switch2mac) pad-only never enters Tap mode\n', 1)
+    if '(switch2mac) pad-only keyboard observers' not in t:
+        old = ('        [nc addObserver:self selector:@selector(keyboardChanged:) name:GCKeyboardDidConnectNotification object:nil];\n'
+               '        [nc addObserver:self selector:@selector(keyboardChanged:) name:GCKeyboardDidDisconnectNotification object:nil];\n'
+               '        [nc addObserver:self selector:@selector(windowResignedKey:) name:UIWindowDidResignKeyNotification object:nil];\n'
+               '        for (NSNotificationName name in @[UITextFieldTextDidBeginEditingNotification, UITextFieldTextDidEndEditingNotification,\n'
+               '                                           UITextViewTextDidBeginEditingNotification, UITextViewTextDidEndEditingNotification])\n'
+               '            [nc addObserver:self selector:@selector(keyboardTextChanged:) name:name object:nil];\n')
+        new = ('        if (!s2m_pad_only()) {   // (switch2mac) pad-only keyboard observers: ignore every physical keyboard\n'
+               '            [nc addObserver:self selector:@selector(keyboardChanged:) name:GCKeyboardDidConnectNotification object:nil];\n'
+               '            [nc addObserver:self selector:@selector(keyboardChanged:) name:GCKeyboardDidDisconnectNotification object:nil];\n'
+               '        }\n'
+               '        [nc addObserver:self selector:@selector(windowResignedKey:) name:UIWindowDidResignKeyNotification object:nil];\n'
+               '        if (!s2m_pad_only())\n'
+               '            for (NSNotificationName name in @[UITextFieldTextDidBeginEditingNotification, UITextFieldTextDidEndEditingNotification,\n'
+               '                                               UITextViewTextDidBeginEditingNotification, UITextViewTextDidEndEditingNotification])\n'
+               '                [nc addObserver:self selector:@selector(keyboardTextChanged:) name:name object:nil];\n')
+        if old not in t: sys.exit(f'{path}: no keyboard observer block for the pad-only input mode')
+        t = t.replace(old, new, 1)
+    old = '        [self keyboardChanged:nil];\n'
+    if '(switch2mac) pad-only initial keyboard state' not in t:
+        if old not in t: sys.exit(f'{path}: no keyboardChanged call for the pad-only input mode')
+        t = t.replace(old, '        if (!s2m_pad_only()) [self keyboardChanged:nil];   // (switch2mac) pad-only initial keyboard state\n', 1)
+    old = '    BOOL want = on && dm_opmode() == 0;\n'
+    if old in t and '!s2m_pad_only() && on' not in t:
+        t = t.replace(old, '    BOOL want = !s2m_pad_only() && on && dm_opmode() == 0;\n', 1)
+    old = '        if (_padOff) { game |= [self gameBegin:t]; continue; }\n'
+    if old in t:
+        t = t.replace(old, '        if (_padOff) { if (!s2m_pad_only()) game |= [self gameBegin:t]; continue; }\n', 1)
+    old = '        if (_layout.separated && !CGRectContainsPoint(_layout.controls, p)) { game |= [self gameBegin:t]; continue; }\n'
+    if old in t:
+        t = t.replace(old, '        if (_layout.separated && !CGRectContainsPoint(_layout.controls, p)) { if (!s2m_pad_only()) game |= [self gameBegin:t]; continue; }\n', 1)
+    old = '        if (_tap) { game |= [self gameBegin:t]; continue; }\n'
+    if old in t:
+        t = t.replace(old, '        if (_tap) { if (!s2m_pad_only()) game |= [self gameBegin:t]; continue; }\n', 1)
+    old = '        else game |= [self gameBegin:t];\n'
+    if old in t:
+        t = t.replace(old, '        else if (!s2m_pad_only()) game |= [self gameBegin:t];   // (switch2mac) pad-only has no direct game touch\n', 1)
+    old = '    if (![self keyboardAllowed]) { kbd_reset(); return; }\n'
+    if old in t and 'if (s2m_pad_only()) { kbd_reset(); return; }' not in t:
+        t = t.replace(old, '    if (s2m_pad_only()) { kbd_reset(); return; }   // (switch2mac) pad-only ignores physical keyboards\n' + old, 1)
+    old = '    if (g_view != self) return;\n    GCKeyboard *gone ='
+    if old in t and '(switch2mac) pad-only keyboardChanged guard' not in t:
+        t = t.replace(old, '    if (g_view != self) return;\n    if (s2m_pad_only()) { _keyboard = nil; _kbHidden = NO; kbd_reset(); [self updateControlsVisibility]; return; }   // (switch2mac) pad-only keyboardChanged guard\n    GCKeyboard *gone =', 1)
+    old = '    const char *e = getenv("DM_PAD_MERGE"); g_merge = e && atoi(e);\n'
+    if old in t and 's2m_pad_only() ||' not in t:
+        t = t.replace(old, '    const char *e = getenv("DM_PAD_MERGE"); g_merge = s2m_pad_only() || (e && atoi(e));   // (switch2mac) pad-only merges every controller into player 1\n', 1)
+    old = 'bool dm_pad_tap_offered(void) { return dm_opmode() == 0; }\n'
+    if old in t and '!s2m_pad_only() && dm_opmode' not in t:
+        t = t.replace(old, 'bool dm_pad_tap_offered(void) { return !s2m_pad_only() && dm_opmode() == 0; }   // (switch2mac) pad-only has no Tap mode\n', 1)
+    if t != s:
+        path.write_text(t); print('  DmGamepad.m: optional pad-only input mode')
 
 
 def game_marks_zh(nx):   # the render-scale preset name lives in each game profile, not settings.tsv
