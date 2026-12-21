@@ -1,2 +1,2 @@
-# switch2mac shared shader list	game=0100F2C0115B6000	engine=macnativegames-5a18f62c98bb
-# The Legend of Zelda: Tears of the Kingdom, built with macnativegames at 5a18f62c98bb. Rows: S<TAB>shader key<TAB>stage / C<TAB>compute shader key / R<TAB>render pipeline key (hex): identifiers and render state only, no game data.
+# switch2mac shared shader list	game=0100F2C0115B6000	engine=macnativegames-db65265e96dc
+# The Legend of Zelda: Tears of the Kingdom, built with macnativegames at db65265e96dc. Rows: S<TAB>shader key<TAB>stage / C<TAB>compute shader key / R<TAB>render pipeline key (hex): identifiers and render state only, no game data.
