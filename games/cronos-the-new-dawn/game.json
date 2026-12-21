@@ -1,0 +1,11 @@
+{
+ "title_id": "040023502410A000",
+ "name": "Cronos: The New Dawn",
+ "version": "update v655360",
+ "engine": {
+  "kind": "nxnative",
+  "repo": "https://github.com/seedds/nxnative",
+  "commit": "3721b61cc5e81a37020887c13b3457fe6bd73d13"
+ },
+ "disk_gb": 50
+}
