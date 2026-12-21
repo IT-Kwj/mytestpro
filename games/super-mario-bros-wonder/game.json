@@ -22,7 +22,7 @@
    "engine": {
     "kind": "macnativegames",
     "repo": "https://github.com/ly05010419/MacNativeGames",
-    "commit": "ea590130c1c1e9642e9b36380f79eb16bf691146",
+    "commit": "6edbb187840b035fac29045d4b79b74fb8c8f55f",
     "builder": {
      "script": "games/wonder/scripts/build_wonder.py",
      "cwd": "games/wonder",
