@@ -1,12 +1,12 @@
 # MONSTER HUNTER STORIES 3: TWISTED REFLECTION
 
-Title ID `0400D1E0237CC000`, base game. Added automatically when [nxnative](https://github.com/seedds/nxnative) added its profile: see [nxnative's notes on it](https://github.com/seedds/nxnative/tree/00c3517af5eabb1488442e2812d3757c371ad24a/dm/games/0400D1E0237CC000) for how far it plays and on which Mac.
+Title ID `0400D1E0237CC000`, base game. Added automatically when [nxnative](https://github.com/seedds/nxnative) added its profile: see [nxnative's notes on it](https://github.com/seedds/nxnative/tree/bd596f296d0e14f0d049ca520ad1ff7d3961464e/dm/games/0400D1E0237CC000) for how far it plays and on which Mac.
 
 Built with nxnative's own builder at the commit `game.json` names (fetched once into `./engines`), with Hermit's front end added (`tools/engine/patch.py`): the game starts at once, **key 1** is the performance overlay and **key 2** the settings.
 
 | What | |
 |---|---|
-| Profile and notes | [nxnative `dm/games/0400D1E0237CC000`](https://github.com/seedds/nxnative/tree/00c3517af5eabb1488442e2812d3757c371ad24a/dm/games/0400D1E0237CC000) |
+| Profile and notes | [nxnative `dm/games/0400D1E0237CC000`](https://github.com/seedds/nxnative/tree/bd596f296d0e14f0d049ca520ad1ff7d3961464e/dm/games/0400D1E0237CC000) |
 | Dump folder | `base/` (exefs and romfs) |
 
 ## Shared shader list
