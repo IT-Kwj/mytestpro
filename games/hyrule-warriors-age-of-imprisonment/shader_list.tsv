@@ -1,5 +1,5 @@
-# switch2mac shared shader list	game=04003F40232DE000	engine=nxnative-591afaad88e3
-# Hyrule Warriors: Age of Imprisonment, built with nxnative at 591afaad88e3. Added to nxnative's own seed list (its profile's pso_manifest.tsv) at build time; shipped in the app as pso_manifest.tsv.
+# switch2mac shared shader list	game=04003F40232DE000	engine=nxnative-03ef9bb23b7e
+# Hyrule Warriors: Age of Imprisonment, built with nxnative at 03ef9bb23b7e. Added to nxnative's own seed list (its profile's pso_manifest.tsv) at build time; shipped in the app as pso_manifest.tsv.
 # Rows: S<TAB>shader key<TAB>stage / C<TAB>compute shader key / R<TAB>render pipeline key (hex): identifiers and render state only, no game data. Row order = first-use order; do not sort.
 S	ee1cafd47ae639c4_b	1
 S	97b3b56827e33df2_b	1
