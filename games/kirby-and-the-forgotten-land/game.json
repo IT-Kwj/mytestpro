@@ -10,7 +10,7 @@
    "engine": {
     "kind": "macnativegames",
     "repo": "https://github.com/ly05010419/MacNativeGames",
-    "commit": "9216c8b957f59552fdf1974e20c6030f66badd28",
+    "commit": "016c6a6eda00064604dc867cf47452b3d9f08ae4",
     "builder": {
      "script": "games/kirby/scripts/build_kirby.py",
      "args": [
