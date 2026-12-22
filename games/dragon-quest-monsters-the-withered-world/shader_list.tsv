@@ -1,3 +1,3 @@
-# switch2mac shared shader list	game=01000F1021FB0000	engine=nxnative-00c3517af5ea
-# DRAGON QUEST MONSTERS: The Withered World, built with nxnative at 00c3517af5ea. Added to nxnative's own seed list (its profile's pso_manifest.tsv) at build time.
+# switch2mac shared shader list	game=01000F1021FB0000	engine=nxnative-591afaad88e3
+# DRAGON QUEST MONSTERS: The Withered World, built with nxnative at 591afaad88e3. Added to nxnative's own seed list (its profile's pso_manifest.tsv) at build time.
 # Rows: S<TAB>shader key<TAB>stage / C<TAB>compute shader key / R<TAB>render pipeline key (hex): identifiers and render state only, no game data. Row order = first-use order; do not sort.
