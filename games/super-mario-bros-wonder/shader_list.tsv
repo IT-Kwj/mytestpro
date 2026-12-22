@@ -1,5 +1,5 @@
-# switch2mac shared shader list	game=010015100B514000	engine=nxnative-bd596f296d0e
-# Super Mario Bros. Wonder, built with nxnative at bd596f296d0e. Added to nxnative's own seed list (its profile's pso_manifest.tsv) at build time; shipped in the app as pso_manifest.tsv.
+# switch2mac shared shader list	game=010015100B514000	engine=nxnative-03ef9bb23b7e
+# Super Mario Bros. Wonder, built with nxnative at 03ef9bb23b7e. Added to nxnative's own seed list (its profile's pso_manifest.tsv) at build time; shipped in the app as pso_manifest.tsv.
 # Rows: S<TAB>shader key<TAB>stage / C<TAB>compute shader key / R<TAB>render pipeline key (hex): identifiers and render state only, no game data. Row order = first-use order; do not sort.
 S	68ea18a1b9bbe5f3_b	1
 S	ae7dd7c1c60196f1_b	1
