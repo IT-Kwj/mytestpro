@@ -1,0 +1,27 @@
+{
+ "title_id": "01009D60076F6000",
+ "name": "Enter the Gungeon",
+ "version": "2.1.92",
+ "console": "switch",
+ "check": "daily",
+ "builds": [
+  {
+   "id": "nxnative",
+   "name": "nxnative",
+   "versions": [
+    "v983040"
+   ],
+   "version_names": {
+    "v983040": "2.1.92"
+   },
+   "engine": {
+    "kind": "nxnative",
+    "repo": "https://github.com/seedds/nxnative",
+    "commit": "2c959ba6139275b507783e93230fda47cea7566d"
+   },
+   "shader_list": "shader_list.tsv",
+   "about": "nxnative's profile (2.1.92) with Hermit's overlay and key-2 settings: see its notes for how far it plays."
+  }
+ ],
+ "disk_gb": 30
+}
