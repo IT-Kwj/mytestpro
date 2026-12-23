@@ -12,7 +12,7 @@
    "engine": {
     "kind": "nxnative",
     "repo": "https://github.com/seedds/nxnative",
-    "commit": "5aac12194ecc27109f5dc67f0c3b1c899862ffe2"
+    "commit": "4a90cf72a6b7dd106700bb2fd0302accf8dfe5e1"
    },
    "shader_list": "shader_list.tsv",
    "versions": [
@@ -26,7 +26,7 @@
    "engine": {
     "kind": "nxnative",
     "repo": "https://github.com/seedds/nxnative",
-    "commit": "5aac12194ecc27109f5dc67f0c3b1c899862ffe2"
+    "commit": "4a90cf72a6b7dd106700bb2fd0302accf8dfe5e1"
    },
    "shader_list": "shader_list.tsv",
    "versions": [

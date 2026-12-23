@@ -1,0 +1,27 @@
+{
+ "title_id": "0100D7000C2C6000",
+ "name": "Katamari Damacy REROLL",
+ "version": "1.2",
+ "console": "switch",
+ "check": "daily",
+ "builds": [
+  {
+   "id": "nxnative",
+   "name": "nxnative",
+   "versions": [
+    "v131072"
+   ],
+   "version_names": {
+    "v131072": "1.2"
+   },
+   "engine": {
+    "kind": "nxnative",
+    "repo": "https://github.com/seedds/nxnative",
+    "commit": "0f7310dce1bc9934f43950e2e1429e628795a5d7"
+   },
+   "shader_list": "shader_list.tsv",
+   "about": "nxnative's profile (1.2) with Hermit's overlay and key-2 settings: see its notes for how far it plays."
+  }
+ ],
+ "disk_gb": 30
+}

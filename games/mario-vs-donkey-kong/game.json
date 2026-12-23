@@ -10,7 +10,7 @@
    "engine": {
     "kind": "macnativegames",
     "repo": "https://github.com/ly05010419/MacNativeGames",
-    "commit": "ea590130c1c1e9642e9b36380f79eb16bf691146",
+    "commit": "c009ce7a782d344631247744e578e62b2b3a496a",
     "builder": {
      "script": "games/mvdk/scripts/build_mvdk.py",
      "args": [
@@ -63,7 +63,7 @@
    "engine": {
     "kind": "nxnative",
     "repo": "https://github.com/seedds/nxnative",
-    "commit": "59439b3240346b6fd11c89728978af6a494ef13c"
+    "commit": "03ef9bb23b7edd7df32857e5934a6a500ace4be2"
    },
    "shader_list": "shader_list-nxnative.tsv",
    "about": "nxnative's profile (1.0.1) with Hermit's overlay and key-2 settings.",

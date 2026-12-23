@@ -7138,3 +7138,17 @@ work/restorepoints/mkw190-nolag-ios-reference-20261212
 - 打包前未发现同版本正式上传目录；本次未删除其他文件，未修改已安装
   App、ROM、密钥或存档，也没有把双实例诊断 App 打入正式包。
 
+###### 2026-12-15：解决 main 合并冲突并同步 LAN 引擎
+
+- `games/splatoon-raiders/game.json` 冲突按 main 的引擎更新解决，并保留
+  `app_name`、`language`、`builds` 和 `nxnative-lan` 条目；
+- 三个 LAN 构建统一采用 main 更新后的 nxnative commit：
+  - Splatoon Raiders：`4a90cf72a6b7dd106700bb2fd0302accf8dfe5e1`
+  - Super Smash Bros. Ultimate：`4a90cf72a6b7dd106700bb2fd0302accf8dfe5e1`
+  - Monster Hunter Rise：`591afaad88e3b9d507d1dddbb21bf21a593b6177`
+- 同步更新 `tools/engine/lan/test_monster_hunter_lan_config.py` 中过时的
+  固定 commit 注释；
+- 验证完成：三个 `game.json` 通过 JSON 校验，无残留冲突标记，
+  `make -C tools/engine/lan check` 全部通过；
+- 合并冲突已解决并加入 Git 索引，未自动提交或推送。
+

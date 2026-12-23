@@ -54,7 +54,7 @@ assert "'0100B04011742000': {'nxnative-lan'}" in hermit
 assert "'S2M_LAN_EGLANTINE_GAME_ID': '72251383255146496'" in hermit
 assert "--lan builds do not bundle cheats" not in hermit
 
-# The 5aac LAN engine directory is shared by Smash and Monster Hunter Rise.
+# The nxnative-lan engine directory is shared by Smash and Monster Hunter Rise.
 # Repatching it for MHR must update the existing Info.plist identity fields,
 # not leave Smash's identity in pack_app.py.
 with tempfile.TemporaryDirectory() as directory:

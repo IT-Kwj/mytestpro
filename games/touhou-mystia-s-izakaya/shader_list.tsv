@@ -1,3 +1,3 @@
-# switch2mac shared shader list	game=01000BA01D500000	engine=nxnative-90a49f5caf4d
-# Touhou Mystia's Izakaya, built with nxnative at 90a49f5caf4d. Added to nxnative's own seed list (its profile's pso_manifest.tsv) at build time.
+# switch2mac shared shader list	game=01000BA01D500000	engine=nxnative-03ef9bb23b7e
+# Touhou Mystia's Izakaya, built with nxnative at 03ef9bb23b7e. Added to nxnative's own seed list (its profile's pso_manifest.tsv) at build time.
 # Rows: S<TAB>shader key<TAB>stage / C<TAB>compute shader key / R<TAB>render pipeline key (hex): identifiers and render state only, no game data. Row order = first-use order; do not sort.

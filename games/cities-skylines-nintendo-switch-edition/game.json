@@ -1,0 +1,27 @@
+{
+ "title_id": "0100D8800B87C000",
+ "name": "Cities: Skylines - Nintendo Switch Edition",
+ "version": "1.0.3.37670",
+ "console": "switch",
+ "check": "daily",
+ "builds": [
+  {
+   "id": "nxnative",
+   "name": "nxnative",
+   "versions": [
+    "v196608"
+   ],
+   "version_names": {
+    "v196608": "1.0.3.37670"
+   },
+   "engine": {
+    "kind": "nxnative",
+    "repo": "https://github.com/seedds/nxnative",
+    "commit": "f35e4c8953f75ac75cc76d0566b4604308404e28"
+   },
+   "shader_list": "shader_list.tsv",
+   "about": "nxnative's profile (1.0.3.37670) with Hermit's overlay and key-2 settings: see its notes for how far it plays."
+  }
+ ],
+ "disk_gb": 30
+}

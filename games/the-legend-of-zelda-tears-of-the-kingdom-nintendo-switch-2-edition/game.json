@@ -9,7 +9,7 @@
    "engine": {
     "kind": "nxnative",
     "repo": "https://github.com/seedds/nxnative",
-    "commit": "5aac12194ecc27109f5dc67f0c3b1c899862ffe2"
+    "commit": "4a90cf72a6b7dd106700bb2fd0302accf8dfe5e1"
    },
    "versions": [
     "v0"
@@ -27,7 +27,7 @@
    "engine": {
     "kind": "macnativegames",
     "repo": "https://github.com/ly05010419/MacNativeGames",
-    "commit": "65730ca44d88d134c0a84e3b2849e9b3855ec0a7"
+    "commit": "c009ce7a782d344631247744e578e62b2b3a496a"
    },
    "watch": [
     "games/totk2",
