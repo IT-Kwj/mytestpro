@@ -1,0 +1,27 @@
+{
+ "title_id": "010081B01777C000",
+ "name": "THEATRHYTHM FINAL BAR LINE",
+ "version": "1.0.5",
+ "console": "switch",
+ "check": "daily",
+ "builds": [
+  {
+   "id": "nxnative",
+   "name": "nxnative",
+   "versions": [
+    "v327680"
+   ],
+   "version_names": {
+    "v327680": "1.0.5"
+   },
+   "engine": {
+    "kind": "nxnative",
+    "repo": "https://github.com/seedds/nxnative",
+    "commit": "c9529408c0e19d35e15c0cf2af1bea185dff3ba2"
+   },
+   "shader_list": "shader_list.tsv",
+   "about": "nxnative's profile (1.0.5) with Hermit's overlay and key-2 settings: see its notes for how far it plays."
+  }
+ ],
+ "disk_gb": 30
+}

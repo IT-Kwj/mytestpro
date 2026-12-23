@@ -1,0 +1,25 @@
+{
+ "title_id": "0100C5D01128E000",
+ "name": "OlliOlli World",
+ "version": "1.3.1b",
+ "console": "switch",
+ "check": "daily",
+ "builds": [
+  {
+   "id": "nxnative",
+   "name": "nxnative",
+   "versions": [
+    "v393216"
+   ],
+   "version_names": {},
+   "engine": {
+    "kind": "nxnative",
+    "repo": "https://github.com/seedds/nxnative",
+    "commit": "dc7bcb6d6acd4a015e1b044ed262fe6dfe7f75db"
+   },
+   "shader_list": "shader_list.tsv",
+   "about": "nxnative's profile (1.3.1b) with Hermit's overlay and key-2 settings: see its notes for how far it plays."
+  }
+ ],
+ "disk_gb": 30
+}

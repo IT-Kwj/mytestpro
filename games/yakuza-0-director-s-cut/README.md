@@ -1,12 +1,12 @@
 # Yakuza 0 Director's Cut
 
-Title ID `0400BBB020FF0000`, base game. Added automatically when [nxnative](https://github.com/seedds/nxnative) added its profile: see [nxnative's notes on it](https://github.com/seedds/nxnative/tree/25f56896d79add1e644fa992f1f85a03074daec4/dm/games/0400BBB020FF0000) for how far it plays and on which Mac.
+Title ID `0400BBB020FF0000`, base game. Added automatically when [nxnative](https://github.com/seedds/nxnative) added its profile: see [nxnative's notes on it](https://github.com/seedds/nxnative/tree/03ef9bb23b7edd7df32857e5934a6a500ace4be2/dm/games/0400BBB020FF0000) for how far it plays and on which Mac.
 
 Built with nxnative's own builder at the commit `game.json` names (fetched once into `./engines`), with Hermit's front end added (`tools/engine/patch.py`): the game starts at once, **key 1** is the performance overlay and **key 2** the settings.
 
 | What | |
 |---|---|
-| Profile and notes | [nxnative `dm/games/0400BBB020FF0000`](https://github.com/seedds/nxnative/tree/25f56896d79add1e644fa992f1f85a03074daec4/dm/games/0400BBB020FF0000) |
+| Profile and notes | [nxnative `dm/games/0400BBB020FF0000`](https://github.com/seedds/nxnative/tree/03ef9bb23b7edd7df32857e5934a6a500ace4be2/dm/games/0400BBB020FF0000) |
 | Dump folder | `base/` (exefs and romfs) |
 
 ## Shared shader list

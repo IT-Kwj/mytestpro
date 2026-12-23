@@ -1,12 +1,12 @@
 # Bravely Default Flying Fairy HD Remaster
 
-Title ID `0400DC401FCE6000`, update v131072. Added automatically when [nxnative](https://github.com/seedds/nxnative) added its profile: see [nxnative's notes on it](https://github.com/seedds/nxnative/tree/2d0ac6807d3f1523a70c1e28cfff14fc4b8f961e/dm/games/0400DC401FCE6000) for how far it plays and on which Mac.
+Title ID `0400DC401FCE6000`, update v131072. Added automatically when [nxnative](https://github.com/seedds/nxnative) added its profile: see [nxnative's notes on it](https://github.com/seedds/nxnative/tree/4a90cf72a6b7dd106700bb2fd0302accf8dfe5e1/dm/games/0400DC401FCE6000) for how far it plays and on which Mac.
 
 Built with nxnative's own builder at the commit `game.json` names (fetched once into `./engines`), with Hermit's front end added (`tools/engine/patch.py`): the game starts at once, **key 1** is the performance overlay and **key 2** the settings.
 
 | What | |
 |---|---|
-| Profile and notes | [nxnative `dm/games/0400DC401FCE6000`](https://github.com/seedds/nxnative/tree/2d0ac6807d3f1523a70c1e28cfff14fc4b8f961e/dm/games/0400DC401FCE6000) |
+| Profile and notes | [nxnative `dm/games/0400DC401FCE6000`](https://github.com/seedds/nxnative/tree/4a90cf72a6b7dd106700bb2fd0302accf8dfe5e1/dm/games/0400DC401FCE6000) |
 | Dump folder | `base/` and `updates/131072/` |
 
 ## Shared shader list
