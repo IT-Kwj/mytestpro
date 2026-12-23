@@ -1,0 +1,27 @@
+{
+ "title_id": "0100DC300AC78000",
+ "name": "The Messenger",
+ "version": "2.0.3",
+ "console": "switch",
+ "check": "daily",
+ "builds": [
+  {
+   "id": "nxnative",
+   "name": "nxnative",
+   "versions": [
+    "v589824"
+   ],
+   "version_names": {
+    "v589824": "2.0.3"
+   },
+   "engine": {
+    "kind": "nxnative",
+    "repo": "https://github.com/seedds/nxnative",
+    "commit": "93c0013e051b9e8e3fbbf1082da6bbf1ce3f4e58"
+   },
+   "shader_list": "shader_list.tsv",
+   "about": "nxnative's profile (2.0.3) with Hermit's overlay and key-2 settings: see its notes for how far it plays."
+  }
+ ],
+ "disk_gb": 30
+}
