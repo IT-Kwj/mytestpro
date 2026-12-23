@@ -1,0 +1,11 @@
+{
+ "title_id": "0400B7A02454A000",
+ "name": "Fallout 4 Anniversary Edition",
+ "version": "base game",
+ "engine": {
+  "kind": "nxnative",
+  "repo": "https://github.com/seedds/nxnative",
+  "commit": "8968ed932439a70ef725fa3107edbed2f9e83c8f"
+ },
+ "disk_gb": 50
+}
