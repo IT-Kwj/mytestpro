@@ -1,0 +1,7 @@
+name = "eglantine-lobby-cache"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+
+# The Worker is read-only and caches the fixed Eglantine lobby endpoint.
+# Add a Custom Domain in Cloudflare after `wrangler deploy` if the players'
+# game should use a domain other than the generated workers.dev hostname.

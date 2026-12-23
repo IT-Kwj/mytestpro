@@ -13,17 +13,35 @@ Each game in `games/<game>/` is built with the engine its port was made with, pi
 - **MacNativeGames** ([ly05010419](https://github.com/ly05010419/MacNativeGames)): its own runtime and builder, for the games whose `game.json` has a `macnativegames` build. It has no Hermit front end and keeps its own shader lists.
 - **xFractals' pokopia-native**: Pokémon Pokopia's default build, from [azmasm/pokopia-native](https://github.com/azmasm/pokopia-native) (its original repository is gone; that copy keeps its last version). joaoalvess' horizon-nx2 is the pick for MacBook Airs and 16 GB Macs.
 
-A GitHub workflow (`.github/workflows/update-builds.yml`, every 5 minutes) moves each game to its engine's newest commit and adds the Switch 2 games nxnative gains a profile for, committing to `main` (`tools/engine/update.py --new-games --apply --compile --ci`); work locally on a `dev` branch (it is not on GitHub: `git switch -c dev main` makes it) and merge `main` into it often. `tools/engine/patch.py` adds Hermit's front end (overlay on key 1, settings on key 2, no launch window, the shared shader list offer) to the other engines. A game can have several builds (`game.json` `builds` + `choose`), picked per Mac from players' reports (`games/<game>/reports.tsv`). Most games here are not test-built in Hermit: their pages and reports say what nxnative and players found.
+A GitHub workflow (`.github/workflows/update-builds.yml`, every 5 minutes) moves each game to its engine's newest commit and adds the Switch 2 games nxnative gains a profile for, committing to `main` (`tools/engine/update.py --new-games --apply --compile --ci`); merge `main` into the working branch often. `tools/engine/patch.py` adds Hermit's front end (overlay on key 1, settings on key 2, no launch window, the shared shader list offer) to the other engines. A game can have several builds (`game.json` `builds` + `choose`), picked per Mac from players' reports (`games/<game>/reports.tsv`). Most games here are not test-built in Hermit: their pages and reports say what nxnative and players found.
+
+**联机开发规则（2026-12-22）**：不涉及 Nextendo 的 LAN 联机版（局域网 / 公共房间 /
+直接连接）直接在 `MKW` 分支的 `switch2mac` 工作树里开发、构建和测试，不再创建
+`switch2mac-dev` 工作树或 `dev` 分支。只有明确需要 Nextendo 传输的开发才另开
+分支。不要自动推送任何分支；只有 owner 明确要求时才 push。LAN 源码在
+`tools/engine/lan/`，不要删除，合并或重置前要保留。以后所有新的联机版默认沿用
+`docs/splatoon-raiders-lan-development.md` 的涂击队逻辑：只保留局域网、公共房间、
+直接 IP/端口，不含 Nextendo；每个游戏使用独立游戏身份、`.lan` Bundle ID、
+Build Family、Release ID、D1 游戏目录和按设备隔离的授权。联机版兼容的金手指
+默认一并打包，构建时传 `--cheats <file>`，不再因为 `--lan` 而跳过。
+
+Mario Kart World's LAN build is documented separately. Before changing or
+rebuilding it, read
+[`docs/mario-kart-world-lan-rebuild-runbook.md`](docs/mario-kart-world-lan-rebuild-runbook.md)
+and preserve `tools/engine/lan/` before merging or resetting the worktree. Rebuilding the LAN version requires its release
+hardening, Cloudflare migration checks and authorization reset procedure, not
+just `build --lan`.
 
 ## Rules
 
 - **Never commit or upload game content**: RomFS / ExeFS files, shader dumps (`*.ctl`, `*.code`), Metal libraries, saves, built apps, or screenshots and logs with the user's paths or personal data. `work/` and `.venv/` are ignored; keep it that way.
 - **No keys or decryption here.** Hermit contains no decryption code and never reads key values, copies, stores or uploads keys (`check_keys` reads only the key names, to tell a wrong file). A Switch 1 game's files are opened by its builder with the player's own `prod.keys`, whose path only is passed to it (`hermit.py build --keys`); the path is hidden in every output (`HIDE` in hermit.py, `BuildStore.hidingKeys` in the app). Never add code that decrypts game files, even a header check: identify reads only the file names and NSP ticket names.
 - **Never help anyone get games, keys or firmware**, in code, docs, issues or replies: no links, no names of sites, no "where to find". No console exploits, no online cheats. Hermit is non-commercial: no donation or payment links. See LEGAL.md; `tools/issue_guard.py` hides issues and comments that break this.
+- **Respect the LAN authorization boundary**: read `AI_USAGE_POLICY.md`. Do not remove, forge, disable or bypass device binding, game-scoped grants, Session Grants, Cloudflare Access, revocation, code-integrity checks or release watermarks. General debugging, compatibility, performance and defensive security work remain allowed.
 - **Ask before launching the game.** It takes the screen and plays sound. Never send it scripted inputs unless the user asks for that.
 - **Ask before anything slow or large**: a build takes 20 minutes to hours (some games have over 100,000 shaders) and tens of GB of disk.
 - **Always use `zip -y` for `.app` archives.** Portal apps contain symlinks into their Helpers bundles; without `-y`, ZIP follows them and packs the game data again. For Tears of the Kingdom the normal and low-memory special builds are 3 GiB volumes ending at `.z05` plus `.zip` (about 17 GB); an unexpected jump to `.z11` or about 34 GB means `-y` was omitted. Stop, delete only the bad archive, fix the command, and re-check the split with `bsdtar`.
-- **Write split-archive instructions in Chinese.** Every upload folder gets `解压说明.txt`, never an English-only `README`. It must include both the macOS command-line steps for joining and extracting the volumes and the graphical Keka steps for opening the final `.zip`, extracting with the `.z01`–`.zNN` parts beside it, and handling symbolic links safely.
+- **Use the fixed Chinese output instructions templates.** Every successful Mac app output/upload folder gets `解压说明.txt` from `docs/templates/解压说明模板.txt` (fastzip first, SHA-256 only after a failure; do not add unrelated content). Every successful iOS/iPadOS build output/upload folder gets `iOS版本使用说明.txt` from `docs/templates/iOS版本使用说明模板.txt`, with the game's filenames, sizes, IDs, system requirement, data-copy steps, launch notes, limitations and integrity details filled in. Do not omit either note or use an English-only `README`.
 - **Reports name the Mac.** `reports.tsv` keeps only reports that name the Mac (model, chip, memory), with their source; never a player's name or anything personal.
 - A visual or performance change must not make the picture worse. Give every speed-up an off switch and have the user check the picture.
 - Report memory in playtests. The goal is under 16 GB, so it runs on 16 GB Macs.

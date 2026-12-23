@@ -4,10 +4,44 @@
  "app_name": "斯普拉遁 涂击队",
  "language": "zh-Hans",
  "version": "update v65536",
- "engine": {
-  "kind": "nxnative",
-  "repo": "https://github.com/seedds/nxnative",
-  "commit": "5aac12194ecc27109f5dc67f0c3b1c899862ffe2"
- },
- "disk_gb": 40
+ "disk_gb": 40,
+ "builds": [
+  {
+   "id": "nxnative",
+   "name": "nxnative",
+   "engine": {
+    "kind": "nxnative",
+    "repo": "https://github.com/seedds/nxnative",
+    "commit": "5aac12194ecc27109f5dc67f0c3b1c899862ffe2"
+   },
+   "shader_list": "shader_list.tsv",
+   "versions": [
+    "v65536"
+   ],
+   "about": "Upstream nxnative with Hermit's overlay and key-2 settings."
+  },
+  {
+   "id": "nxnative-lan",
+   "name": "nxnative 联机版",
+   "engine": {
+    "kind": "nxnative",
+    "repo": "https://github.com/seedds/nxnative",
+    "commit": "5aac12194ecc27109f5dc67f0c3b1c899862ffe2"
+   },
+   "shader_list": "shader_list.tsv",
+   "versions": [
+    "v65536"
+   ],
+   "lan_only": true,
+   "language": "zh-Hans",
+   "app_name": "斯普拉遁 涂击队 联机版",
+   "bundle_id": "org.nxnative.0400380020056000.lan",
+   "switches": [
+    "DM_FOCUS_KEEP=1",
+    "DM_NETWORK=off",
+    "DM_LANG=zh-Hans"
+   ],
+   "about": "Hermit LAN build for Splatoon Raiders v65536: local LAN, Eglantine public rooms and direct IP/port only. No Nextendo; compatible host-side cheats can be bundled with --cheats."
+  }
+ ]
 }

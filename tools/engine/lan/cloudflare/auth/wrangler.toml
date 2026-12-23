@@ -1,0 +1,24 @@
+name = "hermit-lan-auth"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+routes = [
+  { pattern = "auth.gamex.de5.net", custom_domain = true }
+]
+
+# Create the database with:
+#   npx wrangler d1 create hermit-lan-auth
+# Replace this placeholder with the database_id printed by that command.
+[[d1_databases]]
+binding = "DB"
+database_name = "hermit-lan-auth"
+database_id = "29faed8f-729f-4792-8b76-569f80141529"
+
+[vars]
+ACCESS_TEAM_DOMAIN = "https://it-k.cloudflareaccess.com"
+ACCESS_AUD = "bfd7585d333f0921d0aed2c2489509c62e3798568293248f4c1197ce39f03766"
+SIGNING_KEY_ID = "lan-auth-2026-12"
+REGISTRATION_DIFFICULTY = "18"
+
+[triggers]
+crons = ["0 3 * * *"]

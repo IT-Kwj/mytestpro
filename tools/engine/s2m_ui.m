@@ -33,6 +33,42 @@ uint64_t mtl_gpu_ms(uint64_t f); int nvn_game_fps(void); void nvn_game_size(int 
 // present without advancing the NVN queue's frame counter, which left the overlay at FPS 0.
 static uint64_t overlay_frame_count(void) { return dm_nvn_frame_count(); }
 uint64_t s2m_fg_shown(void);   // pictures shown after a generated frame (frame generation; 0 on an engine without it): patch.py adds it to nvn_mtl.m
+typedef struct { int active, connected, error; uint32_t fake_ip; } DmRoomStatus;   // dm_lan.h: only a LAN build defines this symbol
+#if __has_include("dm_lan.h")
+void dm_lan_room_status_get(DmRoomStatus *status);
+#else
+static void dm_lan_room_status_get(DmRoomStatus *status) { (void)status; }
+#endif
+typedef struct {
+    unsigned lobby_count;
+    unsigned player_count;
+    char categories[1024];
+} DmNextendoLiveStatus;
+#if __has_include("dm_nextendo.h")
+int dm_nextendo_online_players_json(
+    const char *api_base, const char *client_id, uint64_t program_id,
+    unsigned *out);
+int dm_nextendo_live_status_json(
+    const char *api_base, const char *client_id, const char *title_id,
+    uint64_t program_id, DmNextendoLiveStatus *out);
+int dm_nextendo_network_probe(unsigned *ping_ms, unsigned *loss_permille);
+unsigned dm_nextendo_reconnect_count(void);
+#else
+static int dm_nextendo_online_players_json(
+    const char *api_base, const char *client_id, uint64_t program_id,
+    unsigned *out) {
+    (void)api_base; (void)client_id; (void)program_id; (void)out; return 0;
+}
+static int dm_nextendo_live_status_json(
+    const char *api_base, const char *client_id, const char *title_id,
+    uint64_t program_id, DmNextendoLiveStatus *out) {
+    (void)api_base; (void)client_id; (void)title_id; (void)program_id; (void)out; return 0;
+}
+static int dm_nextendo_network_probe(unsigned *ping_ms, unsigned *loss_permille) {
+    (void)ping_ms; (void)loss_permille; return 0;
+}
+static unsigned dm_nextendo_reconnect_count(void) { return 0; }
+#endif
 #define OV_N 60   // graph samples: 30 s
 static int g_ov_mode = 1;   // 0 off, 1 compact, 2 detailed
 @interface DmOverlay : NSView
@@ -40,20 +76,101 @@ static int g_ov_mode = 1;   // 0 off, 1 compact, 2 detailed
 @end
 @implementation DmOverlay {
     float _fps[OV_N]; int _n; uint64_t _f0; double _t0, _cpu0; NSString *_lines; double _fpsNow, _gpu, _fgNow; uint64_t _fg0;   // _fgNow: generated frames a second (frame generation), shown on top of the game's own
+    BOOL _nextendoAvailable, _nextendoFetching, _nextendoAttempted;
+    NSInteger _nextendoPlayers;
+    NSTimeInterval _nextendoLastFetch;
+    BOOL _nextendoLiveAvailable;
+    unsigned _nextendoLobbyCount;
+    NSString *_nextendoLobbyDetails;
+    BOOL _nextendoMetricsFetching, _nextendoMetricsValid;
+    unsigned _nextendoPingMs, _nextendoLossPermille, _nextendoReconnects;
+    NSTimeInterval _nextendoLastProbe;
 }
 - (instancetype)initWithFrame:(NSRect)r {
     if (!(self = [super initWithFrame:r])) return nil;
     self.wantsLayer = YES; self.layer.backgroundColor = [NSColor colorWithWhite:0.04 alpha:0.72].CGColor; self.layer.cornerRadius = 7;
     self.layer.borderWidth = 1; self.layer.borderColor = [NSColor colorWithWhite:1 alpha:0.14].CGColor;
-    self.label = [NSTextField labelWithString:@""]; self.label.maximumNumberOfLines = 0; [self addSubview:self.label];
+    self.label = [NSTextField labelWithString:@""]; self.label.maximumNumberOfLines = 0;
+    self.label.lineBreakMode = NSLineBreakByCharWrapping;
+    self.label.cell.wraps = YES; self.label.cell.usesSingleLineMode = NO;
+    [self addSubview:self.label];
     self.build = [NSTextField labelWithString:@""]; [self addSubview:self.build];   // the build's name, at the right of the FPS line
     _t0 = CACurrentMediaTime(); _f0 = overlay_frame_count(); _gpu = -1;
+    const char *nextendo = getenv("DM_NEXTENDO");
+    _nextendoAvailable = dm_nextendo_online_players_json &&
+                         nextendo && !strcmp(nextendo, "1");
+    _nextendoPlayers = NSNotFound;
+    _nextendoLastProbe = 0;
     __weak DmOverlay *w = self; [NSTimer scheduledTimerWithTimeInterval:0.5 repeats:YES block:^(NSTimer *t) { (void)t; [w tick]; }];
+    [self refreshNextendoPlayersIfNeeded];
     return self;
 }
 - (NSView *)hitTest:(NSPoint)p { (void)p; return nil; }   // clicks go through to the game (the touchscreen)
 static double cpu_seconds(void) { struct rusage u; getrusage(RUSAGE_SELF, &u); return u.ru_utime.tv_sec + u.ru_stime.tv_sec + (u.ru_utime.tv_usec + u.ru_stime.tv_usec) / 1e6; }
 static double footprint_gb(void) { task_vm_info_data_t vi; mach_msg_type_number_t n = TASK_VM_INFO_COUNT; return task_info(mach_task_self(), TASK_VM_INFO, (task_info_t)&vi, &n) == KERN_SUCCESS ? vi.phys_footprint / 1073741824.0 : 0; }
+- (void)refreshNextendoPlayersIfNeeded {
+    if (!_nextendoAvailable || _nextendoFetching || g_ov_mode == 0) return;
+    NSTimeInterval now = CACurrentMediaTime();
+    if (_nextendoAttempted && now - _nextendoLastFetch < 60) return;
+    NSString *client = [NSBundle.mainBundle objectForInfoDictionaryKey:@"DMNextendoClientID"];
+    NSString *origin = [NSBundle.mainBundle objectForInfoDictionaryKey:@"DMNextendoOrigin"];
+    if (![client isKindOfClass:NSString.class] || !client.length) return;
+    if (![origin isKindOfClass:NSString.class] || !origin.length)
+        origin = @"https://nextendo.network";
+    _nextendoFetching = YES;
+    __weak DmOverlay *w = self;
+    dispatch_async(dispatch_get_global_queue(QOS_CLASS_UTILITY, 0), ^{
+        unsigned players = 0;
+        int ok = dm_nextendo_online_players_json(
+            origin.UTF8String, client.UTF8String, (uint64_t)DM_GAME_PROGRAM_ID,
+            &players);
+        DmNextendoLiveStatus live = {0};
+        int live_ok = dm_nextendo_live_status_json
+            ? dm_nextendo_live_status_json(
+                origin.UTF8String, client.UTF8String,
+                [NSString stringWithFormat:@"%016llX",
+                    (unsigned long long)DM_GAME_PROGRAM_ID].UTF8String,
+                (uint64_t)DM_GAME_PROGRAM_ID, &live)
+            : 0;
+        dispatch_async(dispatch_get_main_queue(), ^{
+            DmOverlay *self = w;
+            if (!self) return;
+            self->_nextendoFetching = NO;
+            self->_nextendoAttempted = YES;
+            self->_nextendoLastFetch = CACurrentMediaTime();
+            self->_nextendoPlayers = ok ? (NSInteger)players : NSNotFound;
+            self->_nextendoLiveAvailable = live_ok != 0;
+            self->_nextendoLobbyCount = live_ok ? live.lobby_count : 0;
+            self->_nextendoLobbyDetails = live_ok && live.categories[0]
+                ? @(live.categories) : nil;
+        });
+    });
+}
+- (void)refreshNextendoMetricsIfNeeded {
+    if (!_nextendoAvailable || !dm_nextendo_network_probe ||
+        _nextendoMetricsFetching || g_ov_mode == 0)
+        return;
+    NSTimeInterval now = CACurrentMediaTime();
+    if (_nextendoLastProbe > 0 && now - _nextendoLastProbe < 5) return;
+    _nextendoMetricsFetching = YES;
+    __weak DmOverlay *w = self;
+    dispatch_async(dispatch_get_global_queue(QOS_CLASS_UTILITY, 0), ^{
+        unsigned ping = 0, loss = 0;
+        int ok = dm_nextendo_network_probe(&ping, &loss);
+        unsigned reconnects = dm_nextendo_reconnect_count
+            ? dm_nextendo_reconnect_count() : 0;
+        dispatch_async(dispatch_get_main_queue(), ^{
+            DmOverlay *self = w;
+            if (!self) return;
+            self->_nextendoMetricsFetching = NO;
+            self->_nextendoMetricsValid = ok != 0;
+            self->_nextendoPingMs = ping;
+            self->_nextendoLossPermille = loss;
+            self->_nextendoReconnects = reconnects;
+            self->_nextendoLastProbe = CACurrentMediaTime();
+        });
+    });
+}
 - (void)tick {
     double t = CACurrentMediaTime(), dt = t - _t0, cpu = cpu_seconds(); uint64_t f = overlay_frame_count();
     if (dt <= 0) return;
@@ -65,6 +182,8 @@ static double footprint_gb(void) { task_vm_info_data_t vi; mach_msg_type_number_
     double cpuPct = _cpu0 > 0 ? (cpu - _cpu0) / dt * 100 : 0;
     _t0 = t; _f0 = f; _cpu0 = cpu;
     if (_n < OV_N) _fps[_n++] = (float)_fpsNow; else { memmove(_fps, _fps + 1, (OV_N - 1) * sizeof *_fps); _fps[OV_N - 1] = (float)_fpsNow; }
+    [self refreshNextendoPlayersIfNeeded];
+    [self refreshNextendoMetricsIfNeeded];
     [self refreshWithCPU:cpuPct];
 }
 // The engine this app was built with (S2M_ENGINE, baked in by hermit.py: "nxnative-84dea6983541", "pokopia-native-160604df414b", "switch2mac"):
@@ -94,6 +213,45 @@ static void engine_name(NSString **name, NSString **version) {
     NSString *fpsText = fgOn ? [NSString stringWithFormat:@"FPS %.0f (%.0f drawn)", shown, _fpsNow] : [NSString stringWithFormat:@"FPS %.0f", _fpsNow];
     line(fpsText, fc);
     line(gw0 > 0 ? [NSString stringWithFormat:@"\n%dx%d", gw0, gh0] : @"\n--", green);
+    if (_nextendoAvailable) {
+        if (_nextendoPlayers != NSNotFound) {
+            NSString *count = _nextendoLiveAvailable
+                ? [NSString stringWithFormat:@"\nNextendo 在线 %ld 人 · %u 个大厅",
+                    (long)_nextendoPlayers, _nextendoLobbyCount]
+                : [NSString stringWithFormat:@"\nNextendo 在线 %ld 人",
+                    (long)_nextendoPlayers];
+            line(count,
+                 _nextendoPlayers > 0 ? green : grey);
+            if (_nextendoLobbyDetails.length)
+                line([NSString stringWithFormat:@"\n大厅：%@",
+                      _nextendoLobbyDetails], grey);
+        } else if (_nextendoAttempted) {
+            line(@"\nNextendo 人数不可用", yellow);
+        } else {
+            line(@"\nNextendo 人数读取中…", grey);
+        }
+        NSString *ping = _nextendoMetricsValid && _nextendoPingMs
+            ? [NSString stringWithFormat:@"%u", _nextendoPingMs] : @"--";
+        NSString *loss = _nextendoMetricsValid
+            ? [NSString stringWithFormat:@"%.1f%%",
+                _nextendoLossPermille / 10.0] : @"--";
+        line([NSString stringWithFormat:
+              @"\nNextendo Ping %@ ms · 丢包 %@ · 重连 %u",
+              ping, loss, _nextendoReconnects],
+             _nextendoMetricsValid ? green : grey);
+    }
+    DmRoomStatus room = {0}; if (dm_lan_room_status_get) dm_lan_room_status_get(&room);
+    if (room.active) {
+        if (room.connected) {
+            unsigned ip = room.fake_ip;
+            line([NSString stringWithFormat:@"\nEglantine 已连接 · %u.%u.%u.%u",
+                  (ip >> 24) & 255u, (ip >> 16) & 255u, (ip >> 8) & 255u, ip & 255u], green);
+        } else if (room.error) {
+            line(@"\nEglantine 已断开", red);
+        } else {
+            line(@"\nEglantine 连接中…", yellow);
+        }
+    }
     if (g_ov_mode == 2) {
         line([NSString stringWithFormat:@"\nGPU %@", gpu], _gpu > 16.7 ? yellow : green);
         line([NSString stringWithFormat:@"\nFrame %.1f ms", _fpsNow > 0 ? 1000 / _fpsNow : 0], green);
@@ -102,10 +260,21 @@ static void engine_name(NSString **name, NSString **version) {
         line([NSString stringWithFormat:@"\nGame pacing %d fps", nvn_game_fps()], grey);
         NSSize px = s_layer.drawableSize; line([NSString stringWithFormat:@"\nOutput %.0fx%.0f", px.width, px.height], grey);
         if (eng.length) line([NSString stringWithFormat:@"\nEngine %@%@%@", eng, engVer.length ? @" " : @"", engVer], grey);
+        const char *release = getenv("S2M_RELEASE_ID");
+        if (release && *release) line([NSString stringWithFormat:@"\nRelease %s", release], grey);
     }
     line(g_ov_mode == 2 ? @"\n1: 隐藏 · 2: 设置" : @"\n1: 更多 · 2: 设置", grey);
+    NSMutableParagraphStyle *wrapped = [NSMutableParagraphStyle new];
+    wrapped.lineBreakMode = NSLineBreakByCharWrapping;
+    [a addAttribute:NSParagraphStyleAttributeName value:wrapped
+              range:NSMakeRange(0, a.length)];
     self.label.attributedStringValue = a;
-    NSSize z = [self.label sizeThatFits:NSMakeSize(CGFLOAT_MAX, CGFLOAT_MAX)];
+    CGFloat textLimit = MIN(360, MAX(160, self.superview.bounds.size.width - 60));
+    NSRect textBounds = [a boundingRectWithSize:NSMakeSize(textLimit, CGFLOAT_MAX)
+                                       options:NSStringDrawingUsesLineFragmentOrigin |
+                                               NSStringDrawingUsesFontLeading];
+    NSSize z = NSMakeSize(ceil(textBounds.size.width) + 1,
+                          ceil(textBounds.size.height) + 1);
     self.build.attributedStringValue = [[NSAttributedString alloc] initWithString:eng attributes:@{NSFontAttributeName: mono, NSForegroundColorAttributeName: [NSColor colorWithWhite:0.6 alpha:1]}];
     self.build.hidden = !eng.length; NSSize bz = [self.build sizeThatFits:NSMakeSize(CGFLOAT_MAX, CGFLOAT_MAX)];
     CGFloat fw = [[NSAttributedString alloc] initWithString:[fpsText stringByAppendingString:@"   "] attributes:@{NSFontAttributeName: mono}].size.width;   // the FPS figure and a gap before the build

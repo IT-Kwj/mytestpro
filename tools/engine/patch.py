@@ -28,6 +28,89 @@ def edit(path, after, add, why):   # add the text after the first line holding `
     print(f'  {path.name}: {why}')
 
 
+def startup_cover(nx):
+    host = nx / 'dm/host'
+    fh = host / 'front.h'
+    s = fh.read_text()
+    if 'void front_loading_done(void);' not in s:
+        anchor = 'extern void (*front_progress_hook)(const char *title, long done, long total);\n'
+        if anchor not in s: print('  front.h: no front_progress_hook anchor; startup cover skipped'); return
+        s = s.replace(anchor, anchor +
+            '// (switch2mac) a dark cover from window creation until the first game frame\n'
+            'void front_loading_done(void);\n', 1)
+        fh.write_text(s); print('  front.h: startup cover')
+
+    fm = host / 'front_mac.m'
+    s = fm.read_text()
+    if 'front_loading_done(void)' not in s:
+        anchor = 'static NSWindow *g_win; static _Atomic int g_match_want;'
+        if anchor not in s: print('  front_mac.m: no g_win anchor; startup cover skipped'); return
+        block = anchor + '''   // the game's window; the frame rate to match (0 = not known yet), written by the present thread only
+static NSView *g_boot_cover;   // (switch2mac) dark cover until the first game frame
+static void boot_cover_show(void) {
+    const char *e = getenv("DM_BOOT_COVER");
+    if (e && !strcmp(e, "0")) return;
+    NSView *cv = g_win.contentView;
+    g_boot_cover = [[NSView alloc] initWithFrame:cv.bounds];
+    g_boot_cover.autoresizingMask = NSViewWidthSizable | NSViewHeightSizable;
+    g_boot_cover.wantsLayer = YES;
+    g_boot_cover.layer.backgroundColor = [NSColor colorWithWhite:0.035 alpha:1].CGColor;
+    NSTextField *label = [NSTextField labelWithString:@"正在进入游戏"];
+    label.frame = NSMakeRect(0, floor(cv.bounds.size.height / 2) + 24, cv.bounds.size.width, 28);
+    label.autoresizingMask = NSViewWidthSizable | NSViewMinYMargin | NSViewMaxYMargin;
+    label.alignment = NSTextAlignmentCenter;
+    label.textColor = [NSColor colorWithWhite:0.92 alpha:1];
+    label.font = [NSFont systemFontOfSize:18 weight:NSFontWeightMedium];
+    NSProgressIndicator *spinner = [[NSProgressIndicator alloc] initWithFrame:NSMakeRect(floor((cv.bounds.size.width - 24) / 2), floor(cv.bounds.size.height / 2) - 24, 24, 24)];
+    spinner.autoresizingMask = NSViewMinXMargin | NSViewMaxXMargin | NSViewMinYMargin | NSViewMaxYMargin;
+    spinner.style = NSProgressIndicatorStyleSpinning;
+    spinner.controlSize = NSControlSizeSmall;
+    [spinner startAnimation:nil];
+    [g_boot_cover addSubview:label];
+    [g_boot_cover addSubview:spinner];
+    [cv addSubview:g_boot_cover];
+}
+void front_loading_done(void) {
+    if (!g_boot_cover) return;
+    dispatch_async(dispatch_get_main_queue(), ^{
+        [g_boot_cover removeFromSuperview];
+        g_boot_cover = nil;
+    });
+}'''
+        # replace only the declaration line, preserving the rest of its comment
+        old = anchor + '   // the game\'s window; the frame rate to match (0 = not known yet), written by the present thread only'
+        if old not in s: print('  front_mac.m: g_win line changed; startup cover skipped'); return
+        s = s.replace(old, block, 1)
+        old_show = ('        [win center];\n'
+                    '        [win makeKeyAndOrderFront:nil];\n'
+                    '        screen_refresh(win.screen ?: NSScreen.mainScreen);\n'
+                    '        g_win = win;\n')
+        new_show = ('        [win center];\n'
+                    '        g_win = win;\n'
+                    '        boot_cover_show();   // (switch2mac) hide the white startup backing\n'
+                    '        [win makeKeyAndOrderFront:nil];\n'
+                    '        screen_refresh(win.screen ?: NSScreen.mainScreen);\n')
+        if old_show in s: s = s.replace(old_show, new_show, 1)
+        else: print('  front_mac.m: window show block changed; cover may not appear')
+        fm.write_text(s); print('  front_mac.m: startup cover')
+
+    mtl = nx / 'dm/gfx/nvn/nvn_mtl.m'
+    s = mtl.read_text()
+    if 'front_loading_done(void)' not in s:
+        anchor = '__attribute__((weak)) void front_progress(const char *title, long done, long total) { (void)title; (void)done; (void)total; }'
+        if anchor not in s: print('  nvn_mtl.m: no front_progress weak anchor; startup cover skipped'); return
+        line_end = s.find('\n', s.find(anchor)) + 1
+        s = s[:line_end] + ('void front_loading_done(void);\n'
+                            '__attribute__((weak)) void front_loading_done(void) {}   // (switch2mac) first-frame cover\n') + s[line_end:]
+        start = s.find('static int present_now(')
+        get = s.find('    if (!dr) return 0;\n', start)
+        if start >= 0 and get >= 0:
+            insert = get + len('    if (!dr) return 0;\n')
+            s = s[:insert] + '    if (g_present_n == 1) front_loading_done();   // (switch2mac) first frame is about to be drawn\n' + s[insert:]
+        else: print('  nvn_mtl.m: present_now drawable check changed; cover may stay visible')
+        mtl.write_text(s); print('  nvn_mtl.m: remove startup cover at first present')
+
+
 def main():
     if len(sys.argv) != 2: sys.exit(__doc__)
     nx = Path(sys.argv[1]).resolve(); host = nx / 'dm/host'; nvn = nx / 'dm/gfx/nvn'
@@ -119,17 +202,47 @@ def main():
     game_marks_zh(nx)
     ios_launcher_zh(nx)
     ios_permissions_zh(nx)
+    ios_slim_shaders(nx)
     pokopia_language_zh(nx)
+    known_display_versions(nx)
     opt_out_prewarm_upload(nx)
     clone_chain_shader_image(nx)
     nvn_size_query_stub(nx)
     wonder_dlc_ounce(nx)
-    raiders_mods(nx)
-    hle_net_poll(nx)
+    if os.environ.get('S2M_LAN') == '1':
+        lan_network(nx)
+    else:
+        raiders_mods(nx)
+        hle_net_poll(nx)
     no_lag_pso_batch(nx)
     ea_fc27_f570(nx)
     cheats_bundle(nx)
     cheats_zh(nx)
+    startup_cover(nx)
+
+
+def known_display_versions(nx):   # a dump has no NACP: profiles may name the display version of a main build the build rows do not list (Mario Kart World's 1.8.0)
+    path = nx / 'dm/games/game.py'; s = path.read_text()
+    if 'def display_versions(self):' in s: return
+    marker = '    def build_modules(self):\n'
+    if marker not in s: sys.exit(f'{path}: no build_modules method ({marker!r}): this engine version is not one Hermit knows')
+    method = (
+        "    def display_versions(self):   # (switch2mac) {main build ID: display version}, including profiles' known_display rows\n"
+        "        out = {b['main'].lower(): b['display'] for b in self.builds().values() if 'main' in b}\n"
+        "        for row in self.values('known_display'):\n"
+        "            for item in row:\n"
+        "                for pair in item.split():\n"
+        "                    build, sep, display = pair.partition('=')\n"
+        "                    if not sep or not re.fullmatch(r'[0-9a-fA-F]{32}', build) or not display:\n"
+        "                        sys.exit(f'{self.dir / \"game.tsv\"}: known_display needs <32-digit main build ID>=<display version>: {pair}')\n"
+        "                    out[build.lower()] = display\n"
+        "        return out\n\n")
+    s = s.replace(marker, method + marker, 1)
+    old_vers = "    vers = ', '.join('{' + q(b['main']) + ', ' + q(b['display']) + '}' for b in g.builds().values() if 'main' in b)\n"
+    new_vers = "    vers = ', '.join('{' + q(build) + ', ' + q(display) + '}' for build, display in g.display_versions().items())\n"
+    if old_vers not in s: sys.exit(f'{path}: no display-version table of the known form')
+    path.write_text(s.replace(old_vers, new_vers, 1))
+    print('  game.py: known_display rows enter DM_GAME_DISPLAY_VERSIONS')
 
 
 def opt_out_prewarm_upload(nx):   # switch2mac: never send pso_user.tsv to the nxnative Apps Script inbox without an explicit opt-in
@@ -617,6 +730,13 @@ def ea_fc27_f570(nx):   # port codeVerine/nxnative PR #2's still-needed v524288 
     if t != s:
         path.write_text(t)
         print('  EA SPORTS FC 27: register update 1.8d.f570 (v524288)')
+
+
+def lan_network(nx):
+    path = ROOT / 'tools/engine/lan/patch.py'
+    if not path.is_file(): sys.exit(f'{path}: no LAN host patch')
+    import subprocess
+    subprocess.run([sys.executable, str(path), str(nx)], check=True)
 
 
 def settings_zh(nx):   # switch2mac's Chinese labels/notes for the generic rows a game's key-2 panel shows (idempotent: the English lines are gone after the first run)
@@ -1336,6 +1456,37 @@ def ios_permissions_zh(nx):   # switch2mac: Chinese iOS permission prompts (stri
         t = t.replace(old, new, 1)
     if t != s:
         path.write_text(t); print('  dm/ios/project.yml: Chinese permission prompts')
+
+
+def ios_slim_shaders(nx):   # switch2mac: slim IPAs leave msl/ to Documents/msl/b-<chain>.img
+    path = nx / 'dm/ios/tools/build_ipa.sh'
+    if not path.is_file(): return
+    s = path.read_text()
+    if '(switch2mac slim)' in s: return
+    anchor = 'if [ -n "${DM_ENV_FILE:-}" ]; then cp "$DM_ENV_FILE" Gen/dm/env.txt'
+    if anchor not in s:
+        sys.exit(f'{path}: no DM_ENV_FILE line for slim shader mode')
+    i = s.find(anchor)
+    j = s.index('\n', i) + 1
+    block = (
+        '# (switch2mac slim) DM_SHADERS_IN_DOCS=1 leaves msl out of the IPA; the app loads Documents/msl/b-<chain>.img\n'
+        'if [ "${DM_SHADERS_IN_DOCS:-0}" = 1 ]; then\n'
+        '  [ -z "${PROGRAMS_TSV:-}" ] || die "DM_SHADERS_IN_DOCS=1 does not support PROGRAMS_TSV"\n'
+        '  mkdir -p Gen/dm && printf \'\\nDM_MSL_DIR=msl\\n\' >> Gen/dm/env.txt || die "write DM_MSL_DIR=msl"\n'
+        '  t "shader library: external Documents/msl (DM_SHADERS_IN_DOCS=1)"\n'
+        'fi\n'
+    )
+    s = s[:j] + block + s[j:]
+    old_map = 'if [ "$MSLDIR" != none ]; then MAPS+=("$P/msl/$MSLDIR=$MSL_IOS/$MSLDIR"); fi\n'
+    new_map = 'if [ "${DM_SHADERS_IN_DOCS:-0}" != 1 ] && [ "$MSLDIR" != none ]; then MAPS+=("$P/msl/$MSLDIR=$MSL_IOS/$MSLDIR"); fi   # (switch2mac slim)\n'
+    if old_map not in s:
+        sys.exit(f'{path}: no single-program msl mapping for slim shader mode')
+    s = s.replace(old_map, new_map, 1)
+    old_gl = 'if [ "$GFXAPI" = nvn ] && [ -s "$GD/gl_capture.tsv" ]; then MAPS+=("$P/msl/gl=$MSL_IOS/gl"); fi\n'
+    new_gl = 'if [ "${DM_SHADERS_IN_DOCS:-0}" != 1 ] && [ "$GFXAPI" = nvn ] && [ -s "$GD/gl_capture.tsv" ]; then MAPS+=("$P/msl/gl=$MSL_IOS/gl"); fi   # (switch2mac slim)\n'
+    if old_gl in s: s = s.replace(old_gl, new_gl, 1)
+    path.write_text(s)
+    print('  build_ipa.sh: DM_SHADERS_IN_DOCS=1 slim IPA')
 
 
 def pokopia_language_zh(nx):   # Pokopia's generated control data lists only English; expose the game's language choices and default to Chinese

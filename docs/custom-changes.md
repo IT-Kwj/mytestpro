@@ -2,7 +2,7 @@
 
 本文档记录在本机对 switch2mac 项目做的自定义修改。合并上游最新代码、或引擎被重新拉取后，按这里的说明恢复这些改动。
 
-更新时间：2026-12-18
+更新时间：2026-12-22
 
 ## 修改总览
 
@@ -11,6 +11,11 @@
 | 中文化 | `tools/engine/patch.py`、`tools/engine/s2m_ui.m` | 设置面板、通用设置、语言名中文 | 已提交 git；`build` 时 `patch.py` 幂等自动应用 |
 | 默认游戏语言 | `games/donkey-kong-bananza/game.json`、`hermit.py` | 打包时默认简体中文（`zh-Hans`） | `build` 自动应用；改 `game.json` 的 `language` 即可 |
 | poll 卡顿修复 | `tools/engine/patch.py`（`hle_net_poll()`） | 引擎 `hle_net.c` 的 poll 空等上限 100 ms | `build` 时 `patch.py` 自动应用 |
+| 马车世界局域网联机 | `hermit.py`、`tools/engine/lan/` | No Lag Kart 1.8.0 与 1.9.0 的独立 LAN 构建、本地局域网直连、Eglantine 公共/直连房间、LDN 和虚拟 socket 后端；1.9.0 不含 Nextendo 入口或传输 | 用 `build --engine no-lag-kart --lan` 构建 1.8.0，或用 `--engine no-lag-kart-190 --lan` 构建 1.9.0；正式打包见重建 Runbook |
+| 涂击队局域网联机 | `games/splatoon-raiders/game.json`、`hermit.py`、`tools/engine/lan/` | `nxnative-lan` 独立 LAN 构建，默认中文、独立 Bundle ID、LAN / 公共房间 / 直连，无 Nextendo；已安装版支持选择本机网卡（含 EasyTier `utun`） | 用 `build --engine nxnative-lan --lan` 构建；详见 [splatoon-raiders-lan-development.md](splatoon-raiders-lan-development.md) |
+| 大乱斗局域网联机 | `games/super-smash-bros-ultimate/game.json`、`hermit.py`、`tools/engine/lan/` | nxnative `5aac12194ecc` 的 13.0.5 `nxnative-lan` 构建；LAN / Eglantine 公共房间 / IP 直连，无 Nextendo 和金手指；局域网模式支持选择本机网卡（含 EasyTier `utun`） | 在 `MKW` 分支直接用 `build --engine nxnative-lan --lan` 构建；详见 [super-smash-bros-ultimate-lan-development.md](super-smash-bros-ultimate-lan-development.md) |
+| 多游戏 LAN 在线授权 | [mario-kart-world-lan-authorization.md](mario-kart-world-lan-authorization.md)、[重建 Runbook](mario-kart-world-lan-rebuild-runbook.md)、`tools/engine/lan/cloudflare/auth/`、`tools/engine/lan/dm_lan_auth.m` | Cloudflare Worker + D1 + Access 的设备身份、按设备×游戏独立审批、Session Grant、撤销、Rate Limit、管理页和容量设计 | 控制面已部署到 `auth.gamex.de5.net`；Mac 启动页申请、Keychain P-256 身份、主机验签、代码签名检查和心跳门禁已接入；Release ID、AI 使用规则和联机条款随 App 打包；任一游戏授权不能解锁其他游戏；`dev` 永久本地保留、不推送 |
+| Nextendo 联机接入 | [nextendo-integration.md](nextendo-integration.md)、`tools/engine/lan/dm_nextendo*`、`tools/engine/lan/hle_nextendo_ssl.m`、`tools/engine/lan/nextendo/`、`tools/engine/s2m_launcher.swift` | 独立 Nextendo 标签、OAuth PKCE、Keychain 刷新令牌、游戏令牌/网络配置、`nextendo-v1` 按游戏授权和主机门禁 | 账号、ID Token、nifm/socket/DNS Nextendo 分支、域名路由、首版 Network.framework TLS 桥、本地契约服务、TCP/TLS 探针已实现；固定 LAN 引擎的 `dmhost` 已完整链接，游戏内 TLS 路径和 Pia 尚待验证；当前构建明确显示“传输层开发中”，不能开始 Nextendo 对局 |
 | 麦克风授权兼容修复 | `tools/engine/s2m_launcher.swift` | 补齐 `launcher.c` 引用的 `dm_mac_microphone_consent`，避免 Mac App 链接失败 | `build` 时 `launcher_window()` 自动应用到引擎 |
 | 勇者斗恶龙 VII 中文与帧率 | `tools/engine/patch.py`、`builds/dq7/.../profile/.../game.tsv` | 中文 App 名称、默认简体中文、启动页与 2 面板的 30/60 帧选项 | 按 §2c 保留临时 profile 的 `fps_target 60`，构建时传 `--language zh-Hans --app-name "勇者斗恶龙 VII 重制版"` |
 | EA SPORTS FC 27 1.8d.f570 | `games/ea-sports-fc-27/`、`tools/engine/patch.py` | 移植 PR 的 `v524288` profile 行、默认简体中文、logo、中文启动页/2 键面板与权限说明、简体中文解说 DLC | 构建时 `patch.py` 的 `ea_fc27_f570()` 幂等补上 `v524288`；传 `--icon`、`--language` 由 `game.json` 自动应用，并用 `--add` 加入 `1DLC` |
@@ -20,12 +25,120 @@
 | 哈迪斯 II iOS | `work/0100A00019DE0000`、`tools/engine/patch.py` | 1.0.141667 未签名 iOS/iPadOS IPA、默认简体中文、中文启动页、logo、三档画面模式、渲染比例 0.5–3.0 | 使用 `HDS2` 本体/更新与 `prod.keys`；引擎 `nxnative-6e4d6546e0dd` 运行 `patch.py`；输出在 `Downloads/Mac编译/HDS2-ios/output` |
 | 火焰纹章 iOS 特殊版 | `tools/engine/patch.py`（`ios_pad_only()`）、`work/04007EF01F8AE000` | 最新 nxnative `6efda1d72f10` 构建；仅接受实体手柄和屏幕虚拟按键，忽略键盘、禁用 Tap/裸触摸，多个手柄合并到玩家 1；保留连接手柄隐藏虚拟按键的原逻辑；含三档画面模式、中文启动页、logo、默认简体中文 | 使用 `HYWZ` 的 1.1.1 NUP 和 `--env-file work/hywz-special-ios.env`；每次合并/更新引擎后运行 `tools/engine/patch.py`；输出在 `Downloads/Mac编译/HYWZ-ios-special/output` |
 | 旷野之息 iOS | `work/01007EF00011E000`、`tools/engine/patch.py` | 1.9.0 未签名 iOS/iPadOS IPA、默认简体中文、中文启动页、logo、三档画面模式；IPA 内含 19,592 个 iOS 着色器和 2 个 DLC | 使用 `KYZX` 的 XCI、1.9.0 NSP、logo 和 `prod.keys`；引擎 `nxnative-6efda1d72f10` 运行 `patch.py`；输出在 `Downloads/Mac编译/KYZX-ios/output` |
-| 明星大乱斗 | `builds/smash/cheats`、`tools/engine/patch.py`、`work/01006A800016E000` | nxnative `2ce0f133df50` 的 13.0.5 Mac App；中文启动页、自定义 logo、99 个 DLC、13.0.5 中文锚定金手指 | 使用 `MXDLD` 的 1.0.0 本体、13.0.5 更新、99 个 DLC、logo 和 `prod.keys`；构建时传 `--engine nxnative --icon ... --cheats ...` |
+| 明星大乱斗 | `builds/smash/cheats`、`tools/engine/patch.py`、`work/01006A800016E000` | nxnative `5aac12194ecc` 的 13.0.5 Mac App 与未签名 iOS/iPadOS 版；中文启动页、默认简体中文、自定义 logo、三档画面模式、99 个 DLC、13.0.5 中文锚定金手指 | Mac 版使用 `MXDLD` 的 1.0.0 本体、13.0.5 更新、99 个 DLC、logo 和 `prod.keys`；iOS 版复用 `work/01006A800016E000`，采用 `--platform ios --romfs separate --shader-files --keep-extracted --language zh-Hans --icon ...`；输出在 `Downloads/Mac编译/MXDLD-ios/output` |
 | 通用 nxnative 金手指 | `hermit.py`、`tools/engine/patch.py` | `--cheats` 随 App 打包、自动加载，并汉化 Cheats 菜单/面板 | 构建时传 `--cheats <Atmosphère .txt>`；补丁在每次 `build` 时自动应用 |
 | 超级马力欧 奥德赛 1.4.1 | `builds/odyssey` | nxnative 构建、中文界面、自定义 logo、金手指 | 按 §2g 使用带 title ID 的输入副本；金手指必须匹配 `B424BE15…` |
 | 马车世界 1.9.0 联机版局域网 IP 选择 | `engines/nxnative-033cbe594bf8-lan190/dm/mac/Launcher.swift`、`dm/host/dm_lan*.c` | 启动页“局域网”模式可选择本机网卡/IP；支持 EasyTier 的 `utun` 网卡 | 按 §2k 恢复源码后重编启动器与 `dmhost`；本次源码快照在 `work/restorepoints/mkw-lan190-ip-selector-20261215/source-after/` |
 | 游戏图标（每次构建必做） | 源 logo → `builds/<游戏>/<tid>/extract/v<版本>/icon.jpg` | 自定义 App 图标，构建后必须验证非空白 | 构建前手动生成 `icon.jpg`，见 §3 |
 | 存档迁移 | 旧 `work/run/save/` → nxnative App 存档目录 | 恢复旧进度 | 手动复制 `account.sav` |
+
+## 0. 马车世界局域网联机
+
+LAN 构建与普通离线构建分开：
+
+```bash
+./hermit.py build "<Mario Kart World 1.8.0 dump>" --engine no-lag-kart --lan
+```
+
+- 它使用独立的 `engines/nxnative-033cbe594bf8-lan`，不会污染现有 No Lag Kart 构建。
+- 设置面板新增“局域网联机”（`DM_LDN`），默认关闭。
+- 启动页“联机房间”增加同级 `Nextendo` 标签；使用独立的
+  `nextendo-v1` 能力，不复用 LAN/Eglantine 授权。
+- 当前实现 `nn::ldn` 的初始化、建房、扫描、加入、节点同步和状态事件，并有独立的真实 UDP/TCP socket 后端；`DM_LDN_TRACE=1` 输出控制面日志。
+- 当前 LAN 路径不应用 100 ms `poll` 上限；普通离线构建仍保留该修复。
+- `tools/engine/lan/` 的 host-only 测试用两个 loopback 实例验证加入和离开，不启动游戏：
+
+```bash
+make -C tools/engine/lan check
+```
+
+socket 后端已经编入固定 commit 的完整 host，并通过本地双实例 Pia 联机验证。
+
+**2026-12-14：马车世界 1.9.0 高性能无 Nextendo 联机开发**
+
+- 新增独立构建 `no-lag-kart-190`，只接受 Mario Kart World 1.9.0 的
+  `.nup` 和 `--lan`；使用 No Lag Kart 同一高性能 commit
+  `033cbe594bf8e0553320bc1dc343869921b541d2`。
+- 构建隔离目录为 `engines/nxnative-033cbe594bf8-lan190`，不会覆盖
+  1.8.0 的 `-lan` 或普通 `-nolag190`。
+- 1.9.0 profile 固化为 `tools/engine/lan/profiles/mkw190/`：
+  - 主程序 `f5d2aabbe31e639e38132f8d23aa5e3d`
+  - 帧步进指纹
+    `35677550be2457ef3b0a27d14426c7b9412bf7e1d6107a779bfdbc30a8fd26ca`
+  - `fps_target 60`、`fps_step_max 2`、`fps_hold off`
+  - `pso_whole on`
+  - `fs_split 765844f5609bb11b:4096 4744589bb8f9f7dd:64`
+  - `enc_thread on`、`present_upscale metalfx`、`gpu_keep full`
+  - `nvn_cut 8`、`up_copy 128`
+- 预热列表
+  `games/mario-kart-world/shader_list-no-lag-kart-190.tsv` 含
+  12,523 行：12,265 R、241 C、17 M；`tools/shader_list.py` 增加 M
+  task/mesh pipeline 行的校验和搬运。
+- `build --engine no-lag-kart-190 --lan` 使用上述 profile 和列表；
+  不再混入 1.8.0 的 base manifest。
+- Nextendo 产品入口关闭：
+  - `hermit.py` 不再接受 `--nextendo-client-id`
+  - 马车世界 LAN 构建固定 `S2M_LAN_NEXTENDO=0`
+  - 启动页只有在 `DMNextendoReady=1` 且运行环境
+    `S2M_LAN_NEXTENDO=1` 时才可能显示 Nextendo；本构建两者都不成立
+  - 主机不链接 `dm_nextendo_auth.m`、`hle_nextendo_ssl.m`、
+    Nextendo friends/nsd/socket HLE，也不链接 Network.framework
+  - 保留少量不启用的兼容符号，仅用于让共用 LAN socket 代码链接；
+    `dm_nextendo_enabled()` 无权访问 Nextendo，因此不会启动其连接
+- 新增 `test_mkw190_profile.py`，验证 1.9 profile 安装、构建家族、
+  Nextendo 关闭、启动页运行门禁和 12,523 条预热行。
+- 集成验证：
+  - `python3 tools/engine/lan/test_mkw190_profile.py` 通过
+  - `make -C tools/engine/lan check` 全部通过
+  - `tools/shader_list.py ship ... --build no-lag-kart-190` 输出
+    12,523 行
+  - `lan190` 的 `dmhost` 使用 release/LAN 参数完整编译通过
+  - Mac 启动页的 `Launcher.swift`、`LauncherSettings.swift` 和
+    `LauncherRow.swift` Swift 类型检查通过
+  - `otool` 确认没有链接 Network.framework
+  - 未开始完整 NUP 解包、shader 编译和 App 打包，也未启动游戏
+
+**2026-12-01：Eglantine Room 兼容**
+
+- 启动窗口新增“局域网 / 公共房间 / 直接连接”三种模式；设置写入
+  `Application Support/nxnative/<title ID>/lan-room.env`，Finder 双击启动也会生效。
+- 公共房间列表读取 Eglantine `/lobby`。`tools/engine/lan/cloudflare/` 提供只读
+  Cloudflare Worker，原样缓存上游 JSON 25 秒，避免免费计划 10 ms CPU 限制。
+- Eglantine 的 LDN、虚拟 IPv4、UDP、广播和 raw ICMP 使用独立协议后端；原有本地
+  局域网直连代码保持不变。ENet 固定 v1.3.18，Zstandard 固定 v1.5.7，均记录在
+  `NOTICE.md`。
+- LAN 构建的 `env.txt` 固定写入 `DM_LDN=1`，不再依赖设置面板里的局域网开关。
+- 公共列表只读，不向 Eglantine 注册房间。以下是在线授权接入前的历史状态；后续
+  Grant 已增加
+  `direct-lan` 与 `eglantine-room-v1` 能力位，检查点在 `dm_lan_create()` 选择
+  transport 之前。
+- 启动页的 Eglantine 天线按钮会执行真实 ENet 加入，显示成功虚拟 IP、密码错误、
+  房间已满、版本不符或超时；测试后立即断开，不占用游戏房间。
+- 游戏内 `1` 键悬浮层显示 Eglantine 已连接/已断开和虚拟 IP。房间错误会让启动器在
+  游戏退出后弹出中文原因。
+
+**2026-12-02：Eglantine 小组发现修复**
+
+- 房间聊天能连接但游戏内看不到小组，是 Pia 的 UDP `35000` 和 `49152` 仍只在
+  物理网卡收发导致的。整 socket 虚拟化会让 Pia 初始化报连接错误，因此现在保留
+  真实 socket，只把虚拟网段和广播流量镜像进 Eglantine，并把房间回包送回原
+  socket；直接局域网模式不受影响。
+- 实际游戏日志没有使用 `12345`，该旧代理端口已移除。
+- Eglantine 在加入成功后会再次发送房间信息包；旧代码把状态从“已加入”降回
+  “等待加入”，导致代理发送被拒绝。现在加入后的房间信息不再降低状态。
+- `dm_lan_eglantine-test` 验证 `35000`、`49152`、广播和回包，完整
+  `make -C tools/engine/lan check` 通过。
+
+**2026-12-02：正式包发布清理**
+
+- LAN 正式 `dmhost` 使用 `DM_LAN_RELEASE=1` 构建，编译掉单机双实例开关和
+  `DM_LDN_TRACE` 环境变量路径；最终 `nxnative` 和 `dmhost` 都执行 `strip -x -S`。
+- Keychain 设备标识换成中性值 `org.nxnative.lan-device.v2`。旧授权数据已从 D1 清空，
+  需要重新申请。
+- 着色器贡献文件标题改为 `# native shader list contribution`，读取器仍兼容旧标题；
+  正式包不再包含项目仓库链接或项目名标识。
+- 授权 D1 保留 `game_catalog` 和活动 `releases`，旧设备、Grant、申请、Session、
+  nonce 和审计记录全部删除。
 
 ## 1. 中文化（中文界面）
 
@@ -3418,6 +3531,17 @@ macOS App 分卷压缩包
 - `<基名>.sha256` 覆盖 5 个分卷、最后 `.zip`、中文说明和群图片；
   `shasum -a 256 -c` 逐项复核全部为 `OK`
 
+##### 2026-11-30：从已安装 App 恢复马车世界 logo
+
+- 原源图 `Downloads/Mac编译/MKWROM/Mario Kart World.png` 丢失后，从
+  `/Applications/Mario Kart World.app/Contents/Resources/AppIcon.icns` 提取并还原
+- 输出为 1024×1024 RGB PNG，约 2.0 MB；内容是马车世界官方主视觉和
+  `MARIO KART WORLD` 标志
+- 已放回：
+  `Downloads/Mac编译/MKWROM/Mario Kart World.png`
+- 以后重新构建马车世界时必须继续用 `--icon` 指向这张图，否则 NUP 或 dump
+  没有 control data 时会退回空白/默认图标
+
 ###### 2026-11-30：删除王国之泪 App 与构建缓存
 
 - 按用户要求只删除：
@@ -4315,6 +4439,132 @@ work/restorepoints/mkw190-nolag-ios-reference-20261212
   - 保留 `save/SigmaSave`、金手指配置和 `Downloads/Mac编译/HPKZ`
   - 删除后 App Support 剩余约 1.5 MB；磁盘可用空间约 59 GiB
   - 上传分包目录在处理前已不在原路径，本次没有改动其内容
+
+#### 2026-12-14：Mario Kart World 1.9.0 No Lag Kart LAN 正式测试包
+
+- 用户确认继续使用既定高性能方案：
+  - 构建 ID `no-lag-kart-190`
+  - No Lag Kart `033cbe594bf8e0553320bc1dc343869921b541d2`
+  - 独立引擎目录 `engines/nxnative-033cbe594bf8-lan190`
+- 输入：`Downloads/Mac编译/MKWROM/Mario Kart World (v1.9.0).nup`
+- 构建命令：
+  `.venv/bin/python hermit.py build <NUP> --engine no-lag-kart-190 --lan`
+  并附带 `MKWROM/Mario Kart World.png` 图标
+- 1.9.0 profile 已确认：
+  - `fps_target 60`
+  - `pso_whole on`
+  - layered reflection split
+  - MetalFX、Game Mode
+  - `nvn_cut 8`
+  - `up_copy 128`
+- 预热列表 `games/mario-kart-world/shader_list-no-lag-kart-190.tsv`
+  共 12,523 行：12,265 R、241 C、17 M
+- 构建结果：
+  - Release ID `lan-40608907c6e1`
+  - Build family `no-lag-kart-1.9.0-lan`
+  - 11,601 / 11,601 个 Mac shader 成功，chain
+    `d167000758c5`
+  - pipeline archive `applegpu_g15s`，约 501.4 MB
+  - App 约 24.2 GB，ad-hoc 签名
+  - 正式包：
+    `work/release/马车世界 1.9.0 联机版.app`
+- LAN 边界：
+  - 启动页只保留局域网、公共房间、直接连接
+  - 不启用 Nextendo；Info.plist 无 `DMNextendoReady`
+  - `env.txt` 包含 `DM_LDN=1`、`S2M_RELEASE_ID=lan-40608907c6e1`
+  - 移除了固定 `DM_FULLSCREEN=1`；启动页“显示模式”可切换，
+    默认仍由 profile 的 `fullscreen on` 设为“全屏”
+  - `LAN_EULA.md`、`AI_USAGE_POLICY.md` 已随包打包
+- 已修复并记录的构建问题：
+  - `engine_dir()` 只接受 `.git` 目录，无法复用 Git worktree；
+    现在同时校验 `.git` 文件和 HEAD 是否等于固定 commit
+  - LAN 打包在 `Contents/Resources` 创建前复制政策文件；
+    现在先创建目录再复制
+  - 启动器模板已含 `dm_prewarm_manifest_update_cli`，旧逻辑重复追加；
+    现在模板已有钩子时不重复添加
+  - Worker 测试仍假定 Splatoon Raiders 默认禁用；
+    测试现在显式设置禁用后再验证启用流程，不改变生产授权规则
+- 验证：
+  - `make -C tools/engine/lan check` 通过
+  - Worker 7/7 回归测试通过
+  - Wrangler `deploy --dry-run` 通过
+  - 启动器 Swift typecheck 通过
+  - 两个 Mach-O 已执行 `strip -x -S`
+  - `codesign --verify --deep --strict` 通过
+  - 正式包内无日志、`.DS_Store`、dSYM 或 profiling 文件
+- 本次没有安装或启动游戏；新 Release 将在第一次启动时登记。
+
+##### 管理页增加删除授权
+
+- 管理页授权行新增“删除授权”按钮，仅在 Cloudflare Access 后可用。
+- 新端点 `POST /admin/api/grants/:id/delete`：
+  - 按外键顺序删除该 Grant 的 Session、申请记录和 Grant
+  - 释放同一设备、同一游戏的唯一授权位置，便于切换构建版本
+  - 保留设备身份、Release、其他游戏授权
+  - 写入 `grant.deleted` 审计事件，并按安全事件保留
+- Worker 回归测试 8/8 通过；已部署到 `auth.gamex.de5.net`。
+
+######## 2026-12-15：修复联机授权点击开始游戏偶发无法连接
+
+- 现象：启动页状态显示“已授权”，点击“开始游戏”偶发提示
+  “无法连接授权服务”。
+- 原因：启动页状态查询与开始游戏 Session 获取是两个独立 HTTPS
+  请求；原客户端单次超时只有 15 秒，而当时到
+  `auth.gamex.de5.net` 的连接出现 14–30 秒延迟或 TLS 超时。
+- `dm_lan_auth.m`：
+  - 单次请求超时从 15 秒提高到 45 秒，等待上限提高到 50 秒
+  - 对超时、连接丢失、DNS、连接失败、TLS 握手失败等临时网络错误
+    最多重试 2 次，每次间隔 1 秒
+- `s2m_launcher.swift`：
+  - 点击“开始游戏”不再先重复调用一次状态刷新
+  - 直接由 `--lan-auth-start` 完成当前状态确认与 Session 获取
+- 重新构建并更新：
+  `work/release/马车世界 1.9.0 联机版.app`
+- 验证：
+  - Swift 启动器 typecheck 通过
+  - `make -C tools/engine/lan check` 通过
+  - 正式 App 已重新剥离两个 Mach-O 并通过严格 ad-hoc 签名
+  - 验证时本机到 Cloudflare 仍有短时 TLS 超时；持续阻断时仍需
+    使用可用网络或代理
+
+######## 2026-12-15：马车世界 1.9.0 联机版分卷包
+
+- 从 `work/release/马车世界 1.9.0 联机版.app` 使用
+  `zip -q -y -fz -n .img -s 3g -r` 生成 3 GiB 分卷
+- 上传目录：
+  `Downloads/Mac编译/MKWROM/马车世界 1.9.0 联机版 macOS upload`
+- 分卷基名 `马车世界 1.9.0 联机版 macOS`；文件为 `.z01` 至 `.z07`
+  加最后 `.zip`，共 8 个数据文件、约 24 GiB
+- `7zz t` 完整测试通过：9 个目录、46 个文件，
+  解压后 25,968,110,301 字节，压缩后 25,573,126,660 字节
+- 上传目录已放入指定微信图片；`解压说明.txt` 严格使用固定 fastzip
+  模板，只替换标题、分卷、SHA-256 文件名和 App 文件名
+- `<基名>.sha256` 覆盖 7 个分卷、最后 `.zip`、中文说明和群图片；
+  `shasum -a 256 -c` 全部为 `OK`
+- 本次没有删除工作 App、构建缓存、ROM 或存档
+
+######## 2026-12-15：安装马车世界 1.9.0 联机版并清理构建缓存
+
+- 将正式构建安装到：
+  `/Applications/马车世界 1.9.0 联机版.app`
+- 安装副本与 `work/release` 副本的 CDHash 一致：
+  `4f2620150b9ad7fa7a48934c2a603fb54494d7e7`
+- 通过 `codesign --verify --deep --strict`，版本 `1.9.0`，
+  Release ID `lan-40608907c6e1`
+- 删除：
+  - `work/0400C3F00006E000` 构建缓存，约 27 GB
+  - `work/马车世界 1.9.0 联机版.app` 工作副本，约 24 GB
+  - `work/release/马车世界 1.9.0 联机版.app` 安装前副本，约 24 GB
+- 保留：
+  - `/Applications/马车世界 1.9.0 联机版.app`
+  - `Downloads/Mac编译/MKWROM/马车世界 1.9.0 联机版 macOS upload`
+    分包、说明、图片和 SHA-256
+  - 原始 `Mario Kart World (v1.9.0).nup`
+  - `Library/Application Support/nxnative/0400C3F00006E000` 的存档与配置
+  - `engines/nxnative-033cbe594bf8-lan190` 引擎源码，便于后续重建
+  - `work/马车世界 1.9.0 联机版.app.key`
+- APFS 克隆使工作副本、缓存和安装 App 共享数据块，逻辑删除约 75 GB；
+  磁盘可用空间从约 34 GiB 增至约 36 GiB
 
 #### 2026-12-14：火焰纹章：万缕千丝 iPadOS 中文启动页版本
 
@@ -5253,6 +5503,171 @@ work/restorepoints/mkw190-nolag-ios-reference-20261212
 - 本次没有安装或启动游戏；游戏金手指在启动后通过菜单栏“金手指”打开，
   或按 `⌘⇧C` 调用，仅用于离线/本地游戏。
 
+###### 2026-12-15：升级到 nxnative `5aac12194ecc` 重新构建
+
+- 按项目当前锁定的最新 nxnative `5aac12194ecc27109f5dc67f0c3b1c899862ffe2`
+  重新构建普通 Mac 版，输入文件和 99 个 DLC 不变；
+- 构建前自动应用 `tools/engine/patch.py`：
+  - 中文启动页、`DM_WINDOW_TOP`“窗口置顶”、中文金手指窗口和报告；
+  - `--cheats` 正确传给 nxnative 5aac 的 `mac_app(...)` 与 `pack_app.py`；
+- 构建过程：
+  - 提取文件与 99 个 DLC 全部复用；
+  - 主程序、subsdk0、sdk 和 98 个 NRO 重新改写，101 个模块耗时 10:36；
+  - 着色器链更新：`c0e6d4725a27` → `77c1752da8cd`；
+  - Mac 着色器：35,012 / 35,012 成功（2,201 个新编译，32,868 个库复用），0 失败；
+  - `applegpu_g15s` 管线归档重建，3.3 GB；prewarm
+    42,094 行导出 21,368 个唯一管线，0 个遗留，耗时 12:04；
+  - Mac App 重新打包与严格签名，大小 25.8 GB；
+- 最终核验：
+  - `Info.plist`：版本 `13.0.5`，`DMCommit=5aac12194ecc+dirty`，
+    `DMChain=77c1752da8cd`，Bundle ID `org.nxnative.01006a800016e000`；
+  - 99 个 DLC、`AppIcon.icns` 和
+    `Contents/Resources/cheats/21450C647B8C5940.txt` 均在 App 内；
+  - 金手指文件与 `builds/smash/cheats/21450C647B8C5940.txt` 逐字节一致，
+    SHA-256 仍为
+    `6e6d22a70410fe2c2f895331c2d2242b98c13c204e28bdd3fda07b7e92806887`；
+  - `DM_WINDOW_TOP`、`DM_LANG`、`DM_FULLSCREEN` 等启动页项目均为中文；
+  - `codesign --verify --deep --strict` 通过。
+- 当前输出仍为：
+  `/Users/amid031799/Documents/GitHub/switch2mac/work/Super Smash Bros. Ultimate.app`
+- 占用：
+  - App：约 26 GiB；
+  - 构建缓存 `work/01006A800016E000`：约 38 GiB；
+  - 其中旧着色器缓存移到 `work/01006A800016E000/obsolete`，约 7.3 GiB，
+    本次没有删除；构建器提示下次成功构建后会自动清理；
+  - 新引擎源码 `engines/nxnative-5aac12194ecc`：约 447 MiB；
+  - 当前磁盘可用约 47 GiB。
+- 本次没有安装或启动游戏，也没有删除输入文件、旧 App 或其他游戏文件。
+
+###### 2026-12-15：明星大乱斗 13.0.5 金手指版 macOS 分包压缩
+
+- 源 App：
+  `/Users/amid031799/Documents/GitHub/switch2mac/work/Super Smash Bros. Ultimate.app`；
+- 上传目录：
+  `/Users/amid031799/Downloads/Mac编译/Super Smash Bros. Ultimate 13.0.5 金手指 macOS upload`；
+- 压缩包基名：
+  `Super Smash Bros. Ultimate 13.0.5 金手指 macOS`
+  （同时包含版本号 `13.0.5` 和“金手指”字样）；
+- 使用当前的小体积无损分卷规则，未加 `-n .img`：
+  ```bash
+  /usr/bin/zip -y -fz -s 3g -r \
+    "/Users/amid031799/Downloads/Mac编译/Super Smash Bros. Ultimate 13.0.5 金手指 macOS upload/Super Smash Bros. Ultimate 13.0.5 金手指 macOS.zip" \
+    "Super Smash Bros. Ultimate.app" \
+    -x '*.DS_Store'
+  ```
+- 输出：
+  - 3 GiB 分卷：`.z01` 至 `.z06`，每卷 3,221,225,472 字节；
+  - 最后卷：`.zip`，1,390,788,331 字节；
+  - 压缩总量：20,718,141,163 字节（约 19.29 GiB）；
+  - 上传目录逻辑占用约 19 GiB；
+  - `.sha256`、中文 `解压说明.txt` 和
+    `加微信进群获取免费更新，请备注mac原生游戏.png` 已放入上传目录；
+- 验证结果：
+  - `file`：`.z01` 为 `Zip multi-volume archive data, at least PKZIP v2.50 to extract`；
+  - `/opt/homebrew/bin/7zz t`：
+    - `Everything is Ok`
+    - `Volumes = 7`
+    - `Folders = 193`，`Files = 5,715`
+    - 解压后 27,712,037,752 字节，压缩后 20,718,141,163 字节；
+  - 按 `.z01` 至 `.z06`、`.zip` 顺序拼接并通过
+    `bsdtar -xOf - > /dev/null` 流式检查；
+  - `shasum -a 256 -c` 对 6 个分卷、最后 `.zip`、`解压说明.txt` 和群图片共
+    9 项全部为 `OK`；
+  - 使用 `7zz x` 实际解压到临时目录：
+    - 解压后的 `Super Smash Bros. Ultimate.app` 通过
+      `codesign --verify --deep --strict`；
+    - `nxnative`、`dmhost`、金手指
+      `21450C647B8C5940.txt` 和 `romfs.img` 与原 App 逐字节一致；
+    - 解压后的 App 版本仍为 `13.0.5`、`DMCommit=5aac12194ecc+dirty`、
+      `DMChain=77c1752da8cd`；
+  - 用于验证的临时解压目录 `/tmp/ssbu-archive-verify.gaiO64` 已删除；
+- 本次没有删除源 App、构建缓存、输入游戏、金手指源文件或其他游戏文件；
+  分包后当前磁盘可用约 114 GiB。
+
+###### 2026-12-15：明星大乱斗 13.0.5 iOS/iPadOS 未签名构建
+
+- 输入与引擎：
+  - 直接复用现有构建目录
+    `work/01006A800016E000`：
+    - `extract/v2031616` 完整 RomFS、ExeFS 和 HTML；
+    - 99 个 `aoc/*.img`（`aoc.sources` 与现有 DLC 一致）；
+    - 已改写的 `main`、`subsdk0`、`sdk` 和 98 个 NRO；
+    - 已拆分的 35,012 条着色器；
+  - 引擎：`engines/nxnative-5aac12194ecc`
+    （`5aac12194ecc27109f5dc67f0c3b1c899862ffe2`）；
+  - 构建前重新运行
+    `.venv/bin/python tools/engine/patch.py engines/nxnative-5aac12194ecc`，
+    确认中文启动页、三档画面模式、中文权限提示和 iOS 设置项均已应用；
+  - 图标：`/Users/amid031799/Downloads/Mac编译/MXDLD/logo.png`。
+- 构建命令：
+  ```bash
+  .venv/bin/python engines/nxnative-5aac12194ecc/scripts/build_ipa_from_nsp.py \
+    "/Users/amid031799/Documents/GitHub/switch2mac/work/01006A800016E000" \
+    --platform ios \
+    --romfs separate \
+    --shader-files \
+    --keep-extracted \
+    --language zh-Hans \
+    --icon "/Users/amid031799/Downloads/Mac编译/MXDLD/logo.png" \
+    -o "/Users/amid031799/Downloads/Mac编译/MXDLD-ios/output/SuperSmashBrosUltimate-unsigned.ipa" \
+    --progress lines
+  ```
+  - 采用独立 `RomFS.img` 和分文件 shader：IPA 较小，适合通过侧载工具签名；
+    `RomFS.img` 复制到 App 的 `Documents` 后离线运行；
+  - 没有使用 `--gpu` 预构建管线归档，设备首次进入角色或战斗时会按需构建管线；
+  - 没有签名、安装或启动 IPA。
+- 构建结果：
+  - 模块改写、着色器拆分、99 个 DLC 均复用现有缓存；
+  - iOS 着色器：35,012 / 35,012 成功，耗时 18 分 31 秒；
+    Metal 库复用 45,306 个，新编译 24,832 个；
+  - Xcode 27.2 / iOS SDK 27.2，360 个文件编译并链接成功；
+  - IPA：3,808.0 MiB（4,076,626,894 字节），保持未签名；
+  - IPA 内含：
+    - 99 个 `aoc/*.img`；
+    - 137,557 个独立 iOS shader 文件（35,012 条着色器库及配套表）；
+    - 98 个运行时 NRO 内嵌在 Mach-O 的
+      `__dm_nro_x0`、`__dm_nro_x1`、`__dm_nro_tab` 段和表中；
+    - `romfs.id`，不内嵌 RomFS；
+  - `Info.plist`：
+    - `CFBundleShortVersionString = 13.0.5`；
+    - `CFBundleIdentifier = org.nxnative.01006a800016e000`；
+    - `MinimumOSVersion = 26.0`；
+    - `UIDeviceFamily = [1, 2]`（iPhone、iPad）；
+    - `DMLanguage = zh-Hans`；
+    - 蓝牙、本地网络、照片图库权限提示均为中文；
+    - 应用图标为 `MXDLD/logo.png`（1176×1176），IPA 内含 iPhone/iPad 图标和
+      `Assets.car`；
+  - 启动页 `dm/launcher.json` 共 30 项：
+    - `DM_LANG` 默认 `zh-Hans`，选项含简体中文、繁体中文、英语、日语、韩语等；
+    - `DM_PICTURE_FIT` 标签为“画面模式”，选项为
+      `全屏（保持比例）` / `平铺（裁切边缘）` / `拉伸（铺满屏幕）`，
+      默认 `fit`；
+    - `DM_METAL_HUD` 标签为“性能悬浮层”，选项为“开启/隐藏”；
+    - 可见标签和说明中剩余英文仅限 HDR、MetalFX、Metal 4、Switch 2、Xbox
+      等产品名或技术名，没有未翻译的设置项。
+- 输出目录：
+  `/Users/amid031799/Downloads/Mac编译/MXDLD-ios/output`
+  - `SuperSmashBrosUltimate-unsigned.ipa`
+  - `SuperSmashBrosUltimate-unsigned.ipa.idx`
+  - `RomFS.img`（16.39 GiB，17,600,938,983 字节，APFS 克隆）
+  - `RomFS.img.id`
+  - `iOS版本使用说明.txt`（按固定 iOS/iPadOS 模板填写）
+  - `SHA256SUMS.txt`
+- 校验结果：
+  - `/opt/homebrew/bin/7zz t`：`Everything is Ok`，
+    172 个目录、143,002 个文件；
+  - `unzip -tq`：`No errors detected in compressed data`；
+  - IPA 内没有 `_CodeSignature`、`embedded.mobileprovision` 或
+    `CodeResources`；
+  - IPA SHA-256：
+    `fb5ceef5b37aaa306a9aa78c5451938de18adc650b356d5c8b5b9605a2184315`；
+  - `RomFS.img` SHA-256：
+    `f57ae4c5969bafddd982ee913e81d3fbf67d6736c36900b90eae23d696941f99`；
+  - `RomFS.img.id` 与 IPA 内 `romfs.id` 一致：
+    `DMROMFSID1 title=01006A800016E000 version=13.0.5 build=v2031616 size=17600938983 index=4e3bab6a021d153e`。
+- 本次没有删除原始 ROM、DLC、Mac App、存档或其他游戏文件；输出 `RomFS.img`
+  使用 APFS 克隆，构建后磁盘逻辑占用增加约 3.8 GiB。
+
 ######## 2026-12-15：《塞尔达传说：旷野之息》1.9.0 iOS/iPadOS 版本
 
 - 输入与引擎：
@@ -5325,4 +5740,1401 @@ work/restorepoints/mkw190-nolag-ios-reference-20261212
   - `SHA256SUMS.txt`
   - `iOS版本使用说明.txt`
 - 本次没有签名、安装或启动 IPA，没有删除游戏输入、旧构建缓存或其他游戏文件。
+######## 2026-12-15：Splatoon Raiders v65536 独立联机构建配置
+
+- `games/splatoon-raiders/game.json` 从单一 `engine` 改为两个独立构建：
+  - `nxnative`：保持普通离线构建
+  - `nxnative-lan`：涂击队专用联机构建，`lan_only`，默认
+    `zh-Hans`，App 名 `斯普拉遁 涂击队 联机版`
+- 联机构建使用 nxnative `8e92abc30c206c247c2d53b14e30a29cea13e8fa`，
+  独立引擎目录 `engines/nxnative-8e92abc30c20-lan/`，构建族
+  `nxnative-v65536-lan`，当前 Release ID `lan-2a8904f93105`
+- 联机构建固定 `DM_FOCUS_KEEP=1`、`DM_NETWORK=off`、
+  `DM_LANG=zh-Hans`；`hermit.py` 额外写入 `DM_LDN=1`、
+  `S2M_RELEASE_ID` 和 `S2M_LAN_NEXTENDO=0`
+- 联机构建使用独立 Bundle ID
+  `org.nxnative.0400380020056000.lan`，避免继承普通离线版的偏好设置
+- `hermit.py` 增加通用的构建级 `bundle_id` 传递；同时把马车世界
+  `no-lag-kart-190` 已记录的
+  `org.nxnative.0400c3f00006e000.nolag190` 写回 `game.json`
+- `hermit.py` 的 `--lan` 白名单改为只接受
+  `--engine nxnative-lan --lan`；`--lan` 与 `--cheats` 同时使用时拒绝，
+  防止联机版打包金手指
+- `tools/engine/patch.py` 在 `S2M_LAN=1` 时不再应用涂击队离线宿主金手指，
+  普通离线构建仍保留全部宿主金手指
+- `tools/shader_list.py` 允许共享同一 shader list 的两个同引擎构建归属到
+  该 list，避免新增 `nxnative-lan` 后贡献文件无法归档
+- 新增 `tools/engine/lan/test_splatoon_lan_config.py` 并接入
+  `make -C tools/engine/lan check`；授权 Worker 测试改用真实构建族
+  `nxnative-v65536-lan`
+- `tools/engine/lan/run_single_mac.py` 的涂击队默认 App 更新为
+  `work/斯普拉遁 涂击队 联机版.app`，匹配名包含 `splatoon raiders,涂击队`
+- 同步更新 `docs/splatoon-raiders-lan-development.md`、
+  `games/splatoon-raiders/README.md` 和授权 README
+- 修复联机版读不到普通版存档的问题：
+  - 旧 LAN 补丁把 `nn::account` 本地用户 UID 改成局域网地址派生值，
+    游戏因此按另一个用户查找存档
+  - 新版 nxnative 自带 `DM_UID0`/`DM_UID1` 的持久用户槽位，LAN 构建现在
+    保持与普通离线版相同的本地 UID；只保留按 LAN 主机身份派生的网络账号 ID
+  - 对已被旧补丁改过的引擎目录会自动恢复原始 `DM_UID0`/`DM_UID1`
+  - 新增回归测试覆盖新引擎和旧补丁引擎两种情况
+- `tools/engine/lan/patch.py` 同时覆盖 nxnative 新版本已有的英文
+  `NSLocalNetworkUsageDescription`，重写为对应游戏的中文说明
+- 验证：
+  - `python3 tools/engine/lan/test_splatoon_lan_config.py` 通过
+  - `python3 tools/engine/lan/test_mkw190_profile.py` 通过
+  - 授权 Worker 测试 8/8 通过
+  - LAN 回环、Eglantine 和虚拟 socket 现有二进制测试通过
+  - 已在 `engines/nxnative-8e92abc30c20-lan/` 完整应用 Hermit 与 LAN 补丁
+  - `dmhost` 编译成功并通过 `--check-tables`
+  - 启动页 Swift 源码 `swiftc -typecheck` 通过
+- 修复后增量重建：
+  - 复用 27,190 个 Mac shader 和 `applegpu_g15s` pipeline archive
+  - App：`work/斯普拉遁 涂击队 联机版.app`，22.7 GB
+  - 严格签名通过，CDHash
+    `236257621a2115d0c1a3c19843e01fee358966b7`
+  - 未安装；启动页已重新打开，等待实机确认读取到现有存档
+- 未安装到 `/Applications`，也未自动发送键盘或手柄操作
+
+######## 2026-12-16：修复 Splatoon Raiders 本地联机 2318-0008
+
+- 根因：`nn::ldn::GetNetworkInfo` 在初始化后、尚未创建/加入网络的阶段
+  返回了通用 `RES_FAIL=0x2A2`。真实的 LDN 应返回
+  `InvalidState=0x40CB`（模块 `0xCB`、描述 `32`，界面显示为
+  `2203-0032`）；Pia 将错误模块码转换为自身的 `InvalidState`
+  `2318-0008`。
+- 代码修改：
+  - `tools/engine/lan/hle_ldn.c` 新增
+    `RES_LDN_INVALID_STATE (0xCBu | (32u << 9))` 和 `ldn_result()`；
+    `Open/Close/Scan/Create/Connect/GetNetworkInfo` 等 LDN 状态相关调用
+    失败时返回正确模块码；`GetNetworkInfo` 失败时清零 0x480 输出。
+  - `tools/engine/lan/dm_lan.c` 建房前保留 `accept_policy`，并让
+    `dm_lan_scan` 仅允许在 3/4/5 状态执行。
+  - `tools/engine/lan/test_dm_lan.c` 增加 accept policy 保留断言；
+    `tools/engine/lan/test_splatoon_lan_config.py` 增加 LDN 错误码回归检查。
+  - 引擎 `engines/nxnative-8e92abc30c20-lan/` 通过
+    `tools/engine/lan/patch.py` 重新同步；重新编译发布版 `dmhost`，
+    不启用 `DM_LDN_TRACE`。
+  - `work/斯普拉遁 涂击队 联机版.app` 替换 `Contents/MacOS/dmhost`
+    并重新 ad-hoc 签名，严格签名检查通过。
+- 实机验证：
+  - 点击“本地联机”不再弹出 `2318-0008`，正常进入本地房间搜索页。
+  - 按 Y 后成功创建房间，监听 `172.16.145.2:11452` UDP/TCP，Pia 创建
+    UDP 12345 数据 socket；房间广播返回 `Splatoon Raiders LAN`、
+    `node_count_max=4`。
+  - 协议级模拟客户端连接成功，收到 `LDN_PACKET_SYNC` 且 `node_count=2`。
+- 测试：
+  - `make -C tools/engine/lan check` 全部通过。
+  - `python3 tools/engine/lan/test_splatoon_lan_config.py` 通过。
+- 说明：不安装到 `/Applications`；本次临时诊断克隆
+  `work/斯普拉遁 涂击队 联机版 诊断.app` 已清理。
+
+######## 2026-12-16：兼容 Lichii / Eglantine 涂击队联机
+
+- Direct LAN 兼容：
+  - Lichii/Eglantine 的 `DirectLan` 使用 ldn_mitm 帧格式，较大帧会用
+    零字节 run-length 压缩（`compressed=1`，`raw_size` 为解压长度）。
+  - `tools/engine/lan/dm_lan.c` 增加 `decompress_zero_run` 和
+    `dm_lan_packet_decode_into`；UDP/TCP 读取路径使用独立 `decoded`
+    缓冲解析压缩帧，兼容 Lichii 发送的 ScanResponse/Connect/SyncNetwork。
+  - `tools/engine/lan/dm_lan.h` 导出测试用解码接口；
+    `test_dm_lan.c` 增加压缩帧与截断帧回归测试。
+- Eglantine 房间兼容：
+  - 当时误判 `ID_PROXY_PACKET` 的 payload 是明文 `vector<u8>`，不是
+    zstd；后续核对 Lichii/Eglantine 的 `ProxySocket::SendTo` 与
+    `BSD_USA::OnProxyPacketReceived` 确认代理载荷实际使用 zstd 压缩，已在
+    同日的 `2318-0533` 修复条目中更正。
+  - `tools/engine/lan/dm_eglantine.c` 保留对压缩与旧 raw 载荷的接收兼容；
+    客户端 ENet MTU 对齐为 1200。
+  - 更新 `test_dm_eglantine.c`、`test_dm_lan_eglantine.c`，
+    测试服务器校验代理载荷的 zstd 解压结果并模拟 1200 MTU。
+- 兼容边界：
+  - Lichii 需开启 `LAN play` 才会启用 Direct LAN；当前本机配置已为 true。
+  - Direct LAN 需要两台机器，同机两个进程会争用 11452。
+  - Eglantine 房间模式可以跨 Lichii/Eglantine，使用房间服务器 24872。
+- 验证：
+  - `make -C tools/engine/lan check` 全部通过，包含压缩 `Connect` 帧的
+    实际 TCP 加入测试、zstd proxy、旧 raw proxy 兼容和 1200 MTU 模拟。
+  - `work/斯普拉遁 涂击队 联机版.app` 已更新发布版 `dmhost` 并严格签名通过。
+
+######## 2026-12-16：修复涂击队 Eglantine 房间 Pia 代理载荷导致 2318-0533
+
+- 现象：
+  - 原生 Mac 版和 Lichii 加入同一个 Eglantine 房间
+    `106.14.163.246:5013` 后，Lichii 能扫描到房间并进入
+    LDN `state=5`，但约 8 秒后游戏主动 `Disconnect` 并调用
+    `ShowError 2318-0533 (result 0x00042b3e)`。
+  - Lichii 之后在渲染错误 applet 时触发 `FrontRunMacro / uninitialized
+    register read` GPU 报错，画面变黑；黑屏是错误弹窗渲染失败的次级现象，
+    不是网络层没有连上。
+- 根因：
+  - Lichii/Eglantine 的 `ProxySocket::SendTo` 会把 Pia 的 UDP/raw ICMP
+    payload 用 zstd 压缩后放进 `ID_PROXY_PACKET`，接收端
+    `BSD_USA::OnProxyPacketReceived` 会调用 `TryDecompressDataZSTD`，
+    解压失败就直接丢弃。
+  - switch2mac 的接收路径已经会解压 Lichii 的 payload，但发送路径仍发送
+    未压缩数据；因此 Lichii 收不到咱们发出的 Pia 数据，最终超时报
+    `2318-0533`。
+- 修复：
+  - `tools/engine/lan/dm_eglantine.c` 新增 `compress_packet()`，
+    `dm_eglantine_send_proxy()` 先用 `ZSTD_compress()` 压缩载荷，再写入
+    `u32 compressed_size + compressed_bytes`。
+  - 接收端继续同时接受 zstd 载荷和旧 raw 载荷。
+  - 首次重试仍黑屏后继续定位到第二处问题：Splatoon Raiders 的 Pia 首先
+    绑定 UDP `12345`，但 `dm_lan_socket.c` 的 `room_udp_port()` 只镜像
+    `35000`/`49152`，导致 `12345` 未经过 Eglantine 房间代理。现已把
+    `12345` 加入房间 UDP 镜像端口。
+  - 更新 `test_dm_eglantine.c` 与 `test_dm_lan_eglantine.c`，测试现在会
+    解压并校验 switch2mac 发出的代理载荷，并验证 `12345`、`35000`、
+    `49152` 都进入 Eglantine 代理；`test_splatoon_lan_config.py` 的静态检查
+    同步更新。
+  - 重新运行 `DM_GAME=0400380020056000 python3
+    tools/engine/lan/patch.py engines/nxnative-8e92abc30c20-lan` 同步引擎。
+  - 以 `DM_LAN_RELEASE=1` 重新编译 `dmhost`，通过 `--check-tables`；替换
+    `work/斯普拉遁 涂击队 联机版.app/Contents/MacOS/dmhost` 并重新
+    ad-hoc 签名，`codesign --verify --deep --strict` 通过。
+- 验证：
+  - `make -C tools/engine/lan check` 全部通过。
+  - 最终 `dmhost` SHA-256：
+    `e43346eb302fed5d8acd1c984b0895a096e9500f2209e961c3ed63489fbc6458`
+  - 当前正在运行的是替换前的旧进程；退出游戏并重新启动后才会加载修复版。
+  - 本次没有安装到 `/Applications`，没有删除存档或原始游戏文件。
+
+######## 2026-12-16：修复 Splatoon Raiders Eglantine 房间选图后连接错误
+
+- 现象：
+  - Mac 原生联机版与 Lichii 加入同一个 Eglantine 房间后，Lichii 可以扫描、
+    同步并进入选图阶段；点击进入对局时提示“发生连接错误”。
+- 根因：
+  - Lichii 的房间模式会把所有非回环 socket 都交给 `ProxySocket`，并按
+    `MatchesPacket` 的协议、绑定端口和广播标志投递房间包。
+  - switch2mac 旧实现只镜像固定 UDP 端口白名单，且真实 fd 直接使用
+    Eglantine 虚拟 IP 执行 `bind()`；若 Pia 绑定虚拟 IP，macOS 没有对应网卡
+    地址会返回 `EADDRNOTAVAIL`。旧接收匹配还额外要求虚拟 IP 与 connected
+    peer 一致，与 Lichii 行为不同。
+- 修复：
+  - `tools/engine/lan/dm_lan_socket.c` 将 Eglantine 房间 UDP 镜像从
+    `12345`/`35000`/`49152` 白名单改为所有非回环 UDP；端口为 0 时分配稳定
+    的 guest 临时端口。
+  - 房间 UDP 的宿主真实 fd 改为绑定 `INADDR_ANY`，同时在 guest slot 中保留
+    游戏请求的虚拟本地 IP 和 guest 端口，保证 `getsockname` 等接口对游戏
+    返回一致的虚拟端点。
+  - 发送房间代理包时始终以当前 Eglantine 虚拟 IP 作为本地端点；接收时对
+    `room_udp` 按 Lichii 语义只检查协议、绑定端口和广播权限，不再因虚拟
+    IP 或 connect 状态不一致丢包。
+  - `test_dm_lan_eglantine.c` 增加绑定自有虚拟 IP、任意 UDP 端口镜像、guest
+    端点查验和双向代理回归测试。
+- 验证：
+  - `make -C tools/engine/lan check` 全部通过。
+  - 使用 `DM_LDN_TRACE=1` 诊断版实测：本机房间地址 `192.168.38.147`，
+    Lichii `192.168.73.223`，双方在 UDP `12345` 上持续完成广播和单播双向
+    收发；Lichii 保持 `state=5`，未再出现 `2318-0533` 或主动断开，游戏正常
+    进入对局。
+  - 启动页“公共房间”和“直接连接”最终都写 `mode=eglantine`，只是房间地址
+    来源不同，因此共用本次修复后的房间连接与 Pia 代理路径。
+  - 已换回以 `DM_LAN_RELEASE=1` 编译的正式版 `dmhost` 并重新
+    ad-hoc 签名，`codesign --verify --deep --strict` 通过。
+  - 最终 `dmhost` SHA-256：
+    `cad1aee1f14d0f8f86b10c0d87e35abeba62c922bff06792a97ce1e544b22c2b`
+  - 本次没有安装到 `/Applications`，没有删除存档或原始游戏文件。
+
+######## 2026-12-16：修复火焰纹章：万缕千丝 iPadOS 输入层
+
+- 问题：
+  - 未连接手柄时屏幕虚拟按键无效。
+  - 连接手柄可以游玩，但一段时间后手柄和虚拟按键同时失效；没有出现
+    系统文字输入框。
+- 根因：NX2Apple `v1.5.4` 的 nxnative
+  `100a5f2fe9e5ec6425ac80c54e3ea555ca089baf` 在旧
+  `DmGamepad.m` 中用 `_padConnected || _keyboard != nil` 控制虚拟按键
+  是否显示。只要 iPadOS 报告存在 `GCKeyboard`，即使只是吸附或折叠的
+  键盘保护套、没有蓝牙连接，也会隐藏并清空虚拟手柄。该问题对应上游
+  `seedds/nxnative#3767`，修复提交为 `7cae87bee4cd`，晚于本构建固定
+  的引擎版本。
+- 代码修改：
+  - 新增 `tools/engine/nx2apple_ios_input.py`，用于向 NX2Apple
+    `v1.5.4` 引擎幂等回移 `7cae87bee4cd` 的输入层修复。
+  - `dm/ios/Sources/DmGamepad.m` 改为仅在按下映射过的物理键盘键后隐藏
+    虚拟手柄；未映射键、修饰键、Command 快捷键和松键不触发隐藏。
+  - 下一次直接屏幕触摸会立即恢复虚拟手柄，并让该次触摸正常命中按键；
+    Magic Keyboard 触控板等间接指针事件不触发恢复。
+  - 键盘断开、切换键盘或最后一只物理手柄断开时清除键盘隐藏状态；
+    没有物理手柄时虚拟按键可以重新接管游戏。
+  - 继续使用此前验证过的 `tools/engine/nx2apple_zh.py` 补全启动页中文
+    文案和设置项。
+- 构建：
+  - NX2Apple `v1.5.4` App SHA-256：
+    `057ad714f683563218c6f0a7036f3d7e7638b3bf908d6d1cafee0126efcc7fc5`
+  - NX2Apple `v1.5.4` engine SHA-256：
+    `ab789d4f9cbec2ac43868c24dc2bbd99c40d219b750269c7c0bd136f0f1fe214`
+  - 复用本机火纹构建种子
+    `Library/Application Support/nxnative/build-seeds/04007EF01F8AE000`，
+    `16,888 / 16,888` 个 iOS shader 直接复用，没有重新编译 shader。
+  - 使用 `pack_nup.py` 从同一份 1.1.1 NUP 重新生成 `RomFS.img`。
+  - 输出目录：
+    `Downloads/Mac编译/HYWZ-ios/output`
+  - IPA：
+    `FireEmblemFortunesWeave-unsigned.ipa`
+    - 1,797,244,312 字节，约 1.7 GiB
+    - SHA-256
+      `df1a22ea6004c9ab2caccc3e7cb5abde0aaa6b1b0335523fb8345fde1a0e8580`
+  - `RomFS.img`
+    - 29,051,813,685 字节，约 27 GiB
+    - SHA-256
+      `e1b4e63b5209668203c61619651fead8803c0f0100b1b0940a9a404f502c5d21`
+    - 与上次 1.1.1 构建完全一致
+  - `RomFS.img.id`：
+    `DMROMFSID1 title=04007EF01F8AE000 version=1.1.1 build=v131072 size=29051813685 index=072f2b1c0dbeb366`
+  - `SHA256SUMS.txt` 使用相对文件名，可在输出目录直接执行
+    `shasum -a 256 -c SHA256SUMS.txt`。
+- 验证：
+  - `GAME=04007EF01F8AE000` 的 `dm/ios/tools/compile_check.py` 三种
+    模式均为 `354 files, 0 failed`。
+  - iOS App 构建编译 `355` 个源文件；成品二进制中已包含 `_kbHidden`
+    和现有 `_padOff` / `_padConnected` 输入状态。
+  - IPA 保留 App 名 `火焰纹章：万缕千丝`、Bundle ID
+    `com.switch2mac.fireemblemfortunesweave`、版本 `1.1.1`、默认语言
+    `zh-Hans`，并保留 `increased-memory-limit` entitlement。
+  - IPA 内没有 `romfs.img`、`romfs/`、`_CodeSignature`、
+    `embedded.mobileprovision` 或 `CodeResources`，仍为未签名版。
+  - IPA 内包含 `57,199` 个独立 shader 文件。
+  - 本次没有签名、安装或启动 iPadOS App。
+
+######## 2026-12-16：固定 iOS/iPadOS 使用说明模板
+
+- 以用户提供的
+  `Downloads/Mac编译/MKW ios1.9.0/iOS版本使用说明.txt` 为结构参考，
+  新增固定模板 `docs/templates/iOS版本使用说明模板.txt`。
+- 以后规则与 Mac 解压说明对应：
+  - macOS App 打包成功后，在输出或上传文件夹放置
+    `解压说明.txt`，严格使用 `docs/templates/解压说明模板.txt`。
+  - iOS/iPadOS 打包成功后，在输出或上传文件夹放置
+    `iOS版本使用说明.txt`，严格使用
+    `docs/templates/iOS版本使用说明模板.txt`，只替换游戏相关字段。
+  - 不再省略使用说明，也不使用英文 `README` 代替。
+- 模板固定覆盖：
+  - IPA、RomFS、独立或内嵌 shader、校验文件的用途和大小。
+  - 游戏版本、Title ID、Bundle ID、最低系统和支持设备。
+  - `com.apple.developer.kernel.increased-memory-limit` 权限要求。
+  - 使用 Apple ID 重签、安装、Finder 复制 `RomFS.img` 到 Documents。
+  - 首次启动、默认中文、手柄和虚拟按键说明、常见问题。
+  - 不能使用 iOS 模拟器或 macOS 直接运行的限制。
+  - `RomFS.img.id` 完整性信息或校验方法。
+- 已为火纹 iPadOS 修复版生成：
+  `Downloads/Mac编译/HYWZ-ios/output/iOS版本使用说明.txt`
+  - IPA 为 `FireEmblemFortunesWeave-unsigned.ipa`，约 1.7 GiB，
+    shader 已内嵌在 IPA 中，不需要额外 `msl` 目录。
+  - `RomFS.img` 约 27 GiB，需要复制到 App 的 Documents 根目录。
+  - 游戏版本 `1.1.1`，Title ID `04007EF01F8AE000`，Bundle ID
+    `com.switch2mac.fireemblemfortunesweave`，最低系统
+    iOS/iPadOS 26.0，支持 iPhone 和 iPad。
+  - 文末包含 `DMROMFSID1` 完整性信息和
+    `shasum -a 256 -c "SHA256SUMS.txt"` 校验命令。
+
+######## 2026-12-17：修复涂击队 Direct LAN 局域网发现
+
+- 现象与根因：
+  - 涂击队联机版创建局域网房间后，其他设备扫描不到房间。
+  - macOS 不会把发往网段广播地址的 UDP 数据投递给绑定单个本机 IP 的
+    socket；旧代码将 LDN UDP `11452` 绑定到本机 IP，导致其他 Mac 和
+    Lichii 的广播 `SCAN` 无法被主机收到。
+  - 同时，`DM_LAN_MODE=lan` 没有覆盖 `lan-room.env` 中残留的
+    `mode=eglantine`，测试脚本可能误走公网房间模式。
+- 代码修改：
+  - `tools/engine/lan/dm_lan.c`：Direct LAN 的 LDN UDP socket 改为绑定
+    `INADDR_ANY`；发送仍用本机 IP 和掩码计算网段广播地址。
+  - `tools/engine/lan/dm_lan_config.c`：`DM_LAN_MODE=lan/direct` 现在
+    优先将模式设为 Direct，覆盖旧配置文件。
+  - 增加直连 UDP `SCAN`、响应和模式覆盖的 trace；非发布测试版才启用，
+    发布版 `DM_LAN_RELEASE=1` 仍将 trace 关闭。
+  - `tools/engine/lan/dm_lan.h` 和 `test_dm_lan.c` 增加测试访问器及
+    通配地址绑定回归断言。
+- 验证：
+  - `make -C tools/engine/lan dm_lan-test` 通过；
+  - `python3 tools/engine/lan/test_splatoon_lan_config.py` 通过；
+  - 用实际网卡对 `dm_lan` 主机发送广播 `SCAN`，收到
+    `SCAN_RESPONSE`（SSID=Splatoon Raiders LAN），确认修复生效；
+  - `DM_GAME=0400380020056000` 重新应用 `tools/engine/lan/patch.py`
+    到 `engines/nxnative-8e92abc30c20-lan/`，增量重编发布版
+    `dmhost`，`--check-tables` 通过；
+  - `work/斯普拉遁 涂击队 联机版.app/Contents/MacOS/dmhost` 已替换为
+    新版本并重新 ad-hoc 签名，严格校验通过；新 `dmhost` SHA-256：
+    `1f2b1d056c970b6cf7ae09d63705acbfb51fd8dff21d9f399b24e500038af5d9`。
+- 待实机确认（需要两台网络端点）：
+  1. 本机联机版 ↔ Lichii，同一 Wi-Fi，Lichii 开启 `LAN play`；
+  2. 两台 Mac 均运行本机联机版，均授权并选择“局域网”。
+  - Direct LAN 使用 `11452`，同一 Mac 的两个实例不能作为真实局域网测试。
+
+######## 2026-12-17：涂击队单 Mac 临时联机测试版
+
+- 用户只有一台 Mac，为了先验证 Direct LAN 协议链路，新增仅非发布构建
+  使用的单 Mac 双实例映射：
+  - `DM_LAN_INSTANCE=0/1` 时 LDN 对游戏分别使用 `10.77.0.2` /
+    `10.77.0.3`；
+  - LDN UDP/TCP socket 绑定 `127.0.0.1:11452` / `127.0.0.1:11453`，
+    扫描时使用另一个实例的回环端口单播；
+  - Pia 端口测试映射补充 `12345`，并保留 `11452`、`35000`、`49152`；
+  - 重复的源端口/地址重写仍然只存在于非发布测试路径。
+- `test_dm_lan.c` 增加单进程模拟实例 0/1 的 Direct LAN
+  创建房间、扫描、响应、加入和同步测试；`test_dm_lan_socket.c` 增加
+  UDP `12345` 双向映射测试。
+- 临时 host 使用独立对象目录
+  `engines/nxnative-8e92abc30c20-lan/dm/host/gen/0400380020056000/test-obj`
+  和不带 `DM_LAN_RELEASE=1` 的编译参数，输出
+  `gen/0400380020056000/dmhost-test`。正式 `dmhost` 和正式 App 未被覆盖。
+- 创建临时 App：
+  `work/斯普拉遁 涂击队 联机版 单Mac测试.app`
+  - `dmhost-test` SHA-256：
+    `c938a8bd213ede1c8ea04e89ae44db2bae8575f702f6accd5b8111dc9d069740`
+  - 临时 App 已重新 ad-hoc 签名，严格校验通过。
+- 使用命令：
+  `python3 tools/engine/lan/run_single_mac.py --title-id 0400380020056000 --app "work/斯普拉遁 涂击队 联机版 单Mac测试.app" --fresh`
+- 修正单 Mac 测试脚本：
+  - 先复制 `save` 再创建必要的空目录，避免预先创建空 `save` 导致
+    `clone_tree` 跳过存档复制；
+  - 自动调用应用的 `dmhost --lan-auth-start` 获取已批准设备的 Session
+    Grant，并把 `DM_LAN_SESSION` 传给两个实例；
+  - 额外传入 `-window.show NO`，跳过图形启动页直接进入游戏。
+- 单 Mac 实机链路验证：
+  - 两个测试实例均从应用程序使用的
+    `~/Library/Application Support/nxnative/0400380020056000/save/save.dat`
+    独立复制存档，原存档校验未改变；
+  - 实例 A 创建房间，实例 B 扫描到 1 个网络并收到 `SCAN_RESPONSE`，
+    LDN 进入 `DM_LAN_STA_CONNECTED`（状态 5），实例 A 收到
+    `node 1 joined`；
+  - 两个实例的 TCP `127.0.0.1:11452` 连接已建立，UDP 测试映射
+    `12345/12346` 持续互发，日志未出现 `2318-*` 或主动断线错误。
+- 临时版只用于单 Mac 链路验证；正式版仍为双 Mac 构建，编译时定义
+  `DM_LAN_RELEASE=1`，不包含这些测试开关。
+
+######## 2026-12-17：涂击队单 Mac 联机实测与窗口遮挡排查
+
+- 用户确认单 Mac 双实例联机成功：两个实例保持窗口可见、不切到其他
+  应用时可以正常建房、扫描、加入并进入对局。
+- 一次对局约 3 分 15 秒后出现“发生连接错误”的排查结果：
+  - 当时有两个同时被遮挡的游戏窗口；静音的加入实例
+    （`10.77.0.3`，Pia 实际端口 `12346`）在 `window covered` 后进入
+    `present pacing mode 1 → 0`，随后 frame 16504 的整帧耗时
+    `981.1 ms`（submit+present 仅 `14.3 ms`，GPU `10.6 ms`）。
+  - 该实例随后关闭 Pia UDP socket，LDN 状态 `5 → 4 → 1 → 0`；建房实例
+    （`10.77.0.2`，Pia 实际端口 `12345`）回完最后一个包后停止发送。
+  - 断开后每次窗口再次被遮挡，该实例都会重复出现约 1 秒的长帧
+    （`977.6 ms`、`994.8 ms`、`1012.2 ms`、`961.5 ms`、`995.2 ms`），
+    都出现在 `window covered` 后 5～7 帧，确认是 macOS Metal
+    `nextDrawable` 在窗口遮挡时的等待超时，不是 LDN 扫描或 Pia 端口映射
+    失败。两个完整实例同时运行时内存压力很大（可用内存低于 1 GB、
+    压缩内存 7～9 GB），会放大卡顿。
+- 规避方式：单 Mac 联机测试时两个游戏窗口必须保持可见（并排、不被其他
+  窗口覆盖）；不要在联机对局中切换到 Codex/其他应用把窗口盖住。
+- 这是一次实机排查记录，未改动引擎的通用 present 路径；正式联机版仍建议
+  玩家在对局中避免最小化、切换 Space 或让游戏窗口被完全遮挡。
+
+######## 2026-12-17：斯普拉遁 涂击队联机版正式包
+
+- 在单 Mac 双实例联机验证通过后，按正式发布流程重建并硬化：
+  - 重新应用 `tools/engine/patch.py`、`hermit.launcher_window()` 和
+    `tools/engine/lan/patch.py` 到
+    `engines/nxnative-8e92abc30c20-lan/`。
+  - 重新编译发布版 `dmhost`（`-O2 -g0 -DNDEBUG -DDM_LAN_RELEASE=1`），
+    包含 Direct LAN 通配地址绑定、`DM_LAN_MODE=lan/direct` 覆盖、
+    LDN `InvalidState` 错误码和 Eglantine 代理修复；通过
+    `--check-tables`。测试路径与 `DM_LDN_TRACE` 均被编译排除。
+  - 把 `tools/engine/s2m_launcher.swift` 中 `--update-prewarm` 的提示
+    字符串改为不含项目名的中性文本
+    `launcher: prewarm manifest updates are disabled in this build`，
+    并重新构建 `nxnative` 启动器。
+  - 两个 Mach-O 均执行 `strip -x -S`，移除本地符号和调试表；删除正式
+    App 内的 `.DS_Store`；执行 `codesign --force --deep --sign -` 并
+    严格校验通过。
+- 正式包信息：
+  - Release ID：`lan-2a8904f93105`
+  - Build family：`nxnative-v65536-lan`
+  - Bundle ID：`org.nxnative.0400380020056000.lan`
+  - 默认语言：`zh-Hans`；App 名称：`斯普拉遁 涂击队 联机版`
+  - 正式包：`work/release/斯普拉遁 涂击队 联机版.app`，约 23 GB
+  - 工作副本：`work/斯普拉遁 涂击队 联机版.app`，与正式包为同卷
+    APFS 克隆
+  - `dmhost`（剥离后）SHA-256：
+    `8fa69a614fe339dac97fb321f02ea05b0652ac087c535cbe12ae9eef9aecdceb`
+  - `nxnative`（剥离后）SHA-256：
+    `a2c79dc353131ed2b26b4fc45c04dd3f5303e5c9f26aa4aac38581d3b5eb5415`
+  - `codesign` CDHash：
+    `ea5c1b3c060abec48f72f7eff341f7beeb108b62`
+- 包内检查：
+  - `AI_USAGE_POLICY.md`、`LAN_EULA.md` 已随包存在；
+  - `Contents/Resources/cheats` 不存在，没有打包金手指；
+  - 无 `DMNextendoReady`，启动页不包含 Nextendo；
+  - 无 `.log`、`lan-last-error.txt`、`.DS_Store`、`._*`、`.dSYM`、
+    profiling 文件；
+  - 两个二进制均不再包含 `hermit`、`switch2mac`、`github.com/azmasm`、
+    `DM_LAN_INSTANCE`、`DM_LDN_TRACE` 或本机路径字符串。
+- 验证：
+  - `make -C tools/engine/lan check` 通过（`dm_lan_auth` 在线测试因未设置
+    `DM_LAN_AUTH_TEST_TOKEN` 仍按原样跳过）；
+  - `python3 tools/engine/lan/test_splatoon_lan_config.py` 通过；
+  - `codesign --verify --deep --strict` 对工作副本和正式包均通过；
+  - 使用正式包内 `dmhost --lan-auth-start https://auth.gamex.de5.net
+    0400380020056000 nxnative-v65536-lan` 返回 `active: true`，
+    `release_id: lan-2a8904f93105`，能力为 `direct-lan` 与
+    `eglantine-room-v1`。
+- 保留 `work/斯普拉遁 涂击队 联机版 单Mac测试.app` 和
+  `work/lan-single-mac-raiders/` 测试存档副本，未改动原存档；
+  未安装、未启动正式包。
+
+######## 2026-12-17：斯普拉遁 涂击队 1.0 联机版 macOS 分卷包
+
+- 从正式包 `work/release/斯普拉遁 涂击队 联机版.app` 使用
+  `zip -q -y -fz -n .img -s 3g -r` 生成 3 GiB 分卷；
+  `-y` 保留 macOS 符号链接语义，归档过程未修改 App。
+- 上传目录：
+  `Downloads/Mac编译/TJD/斯普拉遁 涂击队 1.0 联机版 macOS upload`
+- 分卷基名 `斯普拉遁 涂击队 1.0 联机版 macOS`；文件为 `.z01` 至
+  `.z06` 加最后 `.zip`，共 7 个数据文件，上传目录约 21 GiB。
+- `7zz t` 完整测试通过：22 个目录、83 个文件，解压后
+  `24,333,051,412` 字节，压缩后 `22,110,907,417` 字节，
+  `Volumes = 7`，`Everything is Ok`。
+- 归档内包含期望的 `斯普拉遁 涂击队 联机版.app`，两个 Mach-O 保留
+  `rwxr-xr-x` 可执行权限；无 `.DS_Store`、日志、`lan-last-error.txt`
+  或 `.dSYM`。
+- 上传目录已放入指定微信图片
+  `加微信进群获取免费更新，请备注mac原生游戏.png`。
+- `解压说明.txt` 严格使用 `docs/templates/解压说明模板.txt` 的
+  fastzip 版本，只替换标题、分卷基名、实际 `.z01` 至 `.z06` 数量、
+  SHA-256 文件名和 App 文件名，没有增改其他正文。
+- `斯普拉遁 涂击队 1.0 联机版 macOS.sha256` 覆盖 6 个分卷、最后的
+  `.zip`、`解压说明.txt` 和群图片；`shasum -a 256 -c` 逐项复核全部为
+  `OK`。
+- 本次未删除正式包、工作副本、构建缓存、ROM 或存档。
+
+######## 2026-12-17：删除丝之歌 App 与构建缓存
+
+- 按用户要求只删除：
+  - `/Applications/Hollow Knight - Silksong.app`（约 7.8 GB）
+  - `builds/silksong/010013C00E930000` 构建缓存（约 8.7 GB，含解包
+    ROM、shader 与 IPA 中间产物）
+  - `builds/silksong/switch-files`（指向 `SZG` 原始 NSP 的构建符号链接）
+- 保留：
+  - `Downloads/Mac编译/SZG` 的原始本体、更新 NSP、logo 和金手指原文件
+  - `Downloads/Mac编译/SZG-ios` 的 IPA、RomFS、说明和校验文件
+  - `Library/Application Support/nxnative/010013C00E930000`
+    （存档、金手指运行状态和 shader 记录）
+  - `builds/silksong/cheats`（整理后的金手指副本）和少量构建元数据
+  - 共用引擎 `engines/nxnative-8e92abc30c20`（其他游戏也在使用）
+  - 其他游戏的 App、构建缓存、引擎和存档
+- 删除后磁盘可用空间约 41 GiB；逻辑删除约 16.5 GB，实际可用空间变化
+  受 APFS 共享数据块和其他系统活动影响。
+
+######## 2026-12-15：任天堂明星大乱斗 特别版 13.0.5 联机版构建
+
+- 开发分支与工作目录：
+  - 使用独立 Git worktree
+    `/Users/amid031799/Documents/GitHub/switch2mac-dev`（分支 `dev`）；
+  - 当前 `MKW` 工作目录及其中未提交文件未改动。
+- 构建配置：
+  - `games/super-smash-bros-ultimate/game.json` 的 nxnative 引擎升级到
+    `5aac12194ecc27109f5dc67f0c3b1c899862ffe2`；
+  - 新增 `nxnative-lan`：
+    - App 名称 `任天堂明星大乱斗 特别版 联机版`；
+    - Bundle ID `org.nxnative.01006a800016e000.lan`；
+    - 默认语言 `zh-Hans`；
+    - `lan_only`，只允许 `--lan` 构建；
+    - `DM_FOCUS_KEEP=1`、`DM_NETWORK=off`、`DM_LANG=zh-Hans`；
+    - 与普通 nxnative 构建共用 `shader_list-nxnative.tsv`；
+  - `hermit.py` 增加大乱斗 LAN 构建映射和身份：
+    - 构建族 `nxnative-v2031616-lan`；
+    - SSID `Super Smash Bros. Ultimate LAN`；
+    - Eglantine game ID `72174692027785216`（与公共大厅
+      `preferredGameId` 一致）；
+  - `tools/engine/lan/patch.py` 增加大乱斗身份，不启用 Nextendo；
+  - `tools/engine/patch.py` 同步当前 5aac 的启动页中文设置项，包括
+    `DM_WINDOW_TOP`“窗口置顶”等。
+- 联机兼容补丁：
+  - `tools/engine/lan/hle_ldn.c` 增加
+    `SetWirelessControllerRestriction`、`GetNetworkInfo` 更新版兼容入口和
+    `ClearAcceptFilter`；
+  - `SetWirelessControllerRestriction` 仅接受 0/1，并要求 LDN 处于
+    `LDN_INIT`，解决大乱斗建房/本地无线初始化的服务限制调用；
+  - `tools/engine/lan/hle_lan_socket.c` 补充旧版
+    `GetAddrInfo`、`FreeAddrInfo`、`GAIStrError`；
+  - `tools/engine/lan/run_single_mac.py` 增加大乱斗单 Mac 双实例配置；
+  - 新增 `tools/engine/lan/test_smash_lan_config.py`。
+- 授权：
+  - `schema.sql` 增加大乱斗目录项；
+  - 新增 `migrations/0006-super-smash-bros-ultimate-lan.sql`；
+  - 已通过 Wrangler 对远程 `hermit-lan-auth` D1 执行迁移并查询确认：
+    - `game_id = 01006A800016E000`；
+    - `enabled = 1`；
+    - `default_capabilities = ["direct-lan","eglantine-room-v1"]`；
+  - 仅为目录启用，没有自动批准任何设备 Grant。
+- 测试：
+  - `python3 tools/engine/lan/test_smash_lan_config.py` 通过；
+  - `python3 tools/engine/lan/test_splatoon_lan_config.py` 通过；
+  - `python3 tools/engine/lan/test_mkw190_profile.py` 通过；
+  - `node --test tools/engine/lan/cloudflare/auth/test/worker.test.mjs`
+    8/8 通过；
+  - `make -C tools/engine/lan check` 全套通过
+    （`dm_lan_auth` 在线测试因未设置 token 仍按原设计跳过）；
+  - 在最新 `5aac12194ecc` 临时引擎副本上成功完整编译 LAN `dmhost`，
+    包含大乱斗 profile、新增 LDN/socket 钩子和 `--check-tables`。
+- 正式构建命令：
+  ```bash
+  /Users/amid031799/Documents/GitHub/switch2mac/.venv/bin/python hermit.py build \
+    "/Users/amid031799/Downloads/Mac编译/MXDLD" \
+    --engine nxnative-lan --lan \
+    --keys "/Users/amid031799/Downloads/Mac编译/prod.keys" \
+    --icon "/Users/amid031799/Downloads/Mac编译/MXDLD/logo.png" \
+    --title-id 01006A800016E000
+  ```
+  - 拉取新引擎时 GitHub 下载过慢，改为从本机已有同 commit
+    `engines/nxnative-5aac12194ecc` APFS 克隆到 dev worktree 的
+    `engines/nxnative-5aac12194ecc-lan`，随后由补丁流程完整处理；
+  - 现有提取、99 个 DLC、98 个 NRO 和编译库复用成功；
+  - Mac 着色器：35,012 / 35,012 成功，Metal 库复用 35,069 个；
+  - 管线归档：`applegpu_g15s` 3.3 GB，21,368 条唯一管线，0 条遗漏；
+  - LAN host 编译、链接和 `--check-tables` 通过；
+  - App 签名 `codesign --verify --deep --strict` 通过。
+- 构建结果：
+  - 工作副本：
+    `/Users/amid031799/Documents/GitHub/switch2mac-dev/work/任天堂明星大乱斗 特别版 联机版.app`
+  - 大小约 25.8 GB；
+  - `CFBundleDisplayName = 任天堂明星大乱斗 特别版 联机版`；
+  - `CFBundleIdentifier = org.nxnative.01006a800016e000.lan`；
+  - `CFBundleShortVersionString = 13.0.5`；
+  - `DMBuildFamily = nxnative-v2031616-lan`；
+  - `DMReleaseID = lan-c18435638bb4`；
+  - `DMEGlantineGameID = 72174692027785216`；
+  - `DMLanguage = zh-Hans`，启动页 29 项可见标签/说明保持中文；
+  - 99 个 DLC 在 App 内，无金手指目录；
+  - 无 `DMNextendo*` 键，无 `.log` / `.dSYM` 文件；
+  - `Contents/Resources/dm/env.txt` 含 `DM_LDN=1`、`DM_NETWORK=off`、
+    `DM_LANG=zh-Hans` 和 `S2M_RELEASE_ID=lan-c18435638bb4`。
+- 授权申请：
+  - 调用工作副本内 `dmhost --lan-auth-refresh` 时，进程在本机 macOS
+    dyld 初次校验阶段停住，未产生待审批记录，已停止该进程；
+  - 没有启动游戏窗口、没有修改存档；后续从启动页申请并批准即可。
+- 本次没有安装、压缩或启动大乱斗联机版，没有删除或修改原 Mac App、
+  iOS IPA、ROM、DLC 或存档。
+
+###### 2026-12-15：大乱斗联机版读完条闪退修复
+
+- 现象：
+  - App 启动并读完进度条后直接退出；
+  - 日志为
+    `[RED] sf: the game connects to service friend:u itself, which the host does not serve`；
+  - 随后 `Break#1 reason=0 Result=0xe15`，launcher 记录
+    `host exited with 42`；
+  - 日志中的 `[lan-auth] host token check: valid` 说明授权本身正常。
+- 根因：
+  - `tools/engine/lan/patch.py` 的 `remove_call()` 在删除新版
+    `nifm::GetCurrentIpConfigInfo` SDK 21 函数时，只判断首行末尾是否
+    有 `}`；
+  - 该函数下一行才闭合，旧逻辑一直找到下一个独占一行的 `}`，把中间的
+    `hle_offline.c` 中 `friends::GetFriendList` 带 `Uid` 空列表钩子和
+    `ngc` 新版钩子一起删除；
+  - 大乱斗因此进入 SDK 自己的 `friends::GetFriendList` 并连接未实现的
+    `friend:u`。
+- 修复：
+  - `remove_call()` 改为按花括号嵌套、字符串和注释解析完整函数体；
+  - `tools/engine/lan/test_smash_lan_config.py` 增加回归测试，验证只删除
+    目标函数、不删除后续 `friends`/`ngc` 钩子；
+  - 从主引擎恢复
+    `engines/nxnative-5aac12194ecc-lan/dm/host/hle_offline.c` 和
+    `hle_net.c`，重新应用固定后的 LAN 补丁；
+  - 重新编译 LAN `dmhost` 并通过 `--check-tables`；
+  - 替换
+    `work/任天堂明星大乱斗 特别版 联机版.app/Contents/MacOS/dmhost`，
+    重签内部 host 和整个 App；`codesign --verify --deep --strict` 通过。
+- 本次没有重编着色器或管线归档，没有启动游戏，也没有修改 ROM、存档和
+  其他游戏文件。
+
+###### 2026-12-22：大乱斗联机版创建房间连接错误修复
+
+- 现象：
+  - 进入本地联机并点击“创建房间”时，游戏提示“发生连接错误”；
+  - 授权检查正常（`[lan-auth] host token check: valid`）；
+  - 正式 Release host 编译掉了 `DM_LDN_TRACE`，原日志无法区分是
+    账号检查、LDN 建房还是 Pia 网络层失败。
+- 诊断方式：
+  - 单独编译一份不带 `DM_LAN_RELEASE=1` 的 `dmhost`，只在工作副本的
+    `Contents/Resources/dm/env.txt` 增加 `DM_LDN_TRACE=1`，重签后复现；
+  - 诊断日志确认 LDN 已执行：
+    - `ldn Initialize -> 0`；
+    - `ldn GetState -> 1`；
+    - `UDP sent SCAN broadcast=...:11452`；
+    - `state 1 -> 2`（OpenAccessPoint）、`state 2 -> 3`（CreateNetwork）；
+    - `created network on 172.16.145.2:11452`；
+    - Pia 随后创建 UDP socket 并成功绑定 `0.0.0.0:12345`。
+- 根因与修复：
+  - 大乱斗建房时传入的 `LocalCommunicationId` 可能为
+    `UINT64_MAX`（AutoLocalCommunicationId），旧 host 直接原样写入
+    `NetworkInfo`，且固定使用 LDN version 1；
+  - `tools/engine/lan/hle_ldn.c` 新增 `ldn_resolve_lcid()`：优先读取
+    `control.nacp` 偏移 `0x30B0` 的 local communication id，读不到或为 0
+    时回退 `DM_GAME_PROGRAM_ID`；`ldn_normalize_config()` 和
+    `ldn_normalize_filter()` 对 `NetworkConfig`、`ScanFilter` 的 LCID 做
+    归一化，并保留配置中的 `lc_version`（缺省回退 1）；
+  - `CreateNetwork` / `CreateNetworkPrivate` / `ConnectPrivate` / `Scan` /
+    `ScanPrivate` 统一使用归一化后的参数；失败时返回 LDN 的
+    `RES_LDN_INVALID_STATE` / `RES_LDN_INVALID_ARG`，并在读接口失败时清零
+    输出缓冲区；
+  - `tools/engine/lan/patch.py` 增加 `patch_friends_lan()`：在 LAN 构建中
+    允许 Pia 的 `friends::GetPlayHistoryRegistrationKey` 和
+    `friends::AddPlayHistory` 路径，避免建房时落到 `friend:u`；
+  - 大乱斗还依赖的 `SetWirelessControllerRestriction`、
+    `ClearAcceptFilter` 和 `GetNetworkInfo(NetworkInfo, NodeLatestUpdate, int)`
+    已在 `hle_ldn.c` 中覆盖。
+- 验证：
+  - 诊断版复现时成功到达 `created network ...:11452`，用户确认建房正常；
+  - `python3 tools/engine/lan/test_smash_lan_config.py` 通过；
+  - `make -C tools/engine/lan check` 全套通过（未设置 token 的在线测试
+    按原设计跳过）；
+  - `dmhost --check-tables` 通过，App `codesign --verify --deep --strict`
+    通过。
+- 当前工作副本状态：
+  - 为了方便继续测试加入房间/直连等功能，工作副本暂时保留不带
+    `DM_LAN_RELEASE=1` 的诊断 `dmhost` 和 `DM_LDN_TRACE=1`；
+  - 测试完成后、发布正式包之前，必须重新编译带
+    `-DDM_LAN_RELEASE=1` 的 `dmhost`、移除 `DM_LDN_TRACE=1` 并重签。
+- 本次没有重编着色器或管线归档，没有修改 ROM、DLC、存档或其他游戏文件。
+
+###### 2026-12-22：LAN 开发统一到 MKW 分支并重构大乱斗联机版
+
+- 规则变更：
+  - 不涉及 Nextendo 的 LAN 联机版（局域网 / 公共房间 / 直接连接）今后直接
+    在 `MKW` 分支的 `switch2mac` 工作树里开发，不再创建
+    `switch2mac-dev` 工作树或 `dev` 分支；
+  - 只有明确需要 Nextendo 传输的开发才另开分支，不自动 push。
+- 迁移：
+  - `switch2mac-dev` 的联机 App、`work/01006A800016E000` 构建缓存/元数据
+    合并到 `switch2mac`，LAN 引擎移到
+    `engines/nxnative-5aac12194ecc-lan/`；
+  - `tools/engine/lan/`、`hermit.py`、`tools/engine/s2m_launcher.swift`、
+    `tools/engine/s2m_ui.m`、`tools/engine/s2m_share.m`、
+    `tools/shader_list.py`、LAN 相关 patch 和文档合入 `MKW`；
+  - 删除 `switch2mac-dev` 目录和本地 `dev` 分支；`git worktree list`
+    只剩 `switch2mac`。
+- 联机逻辑对齐马车世界联机版：
+  - `tools/engine/s2m_launcher.swift` 的“局域网”模式新增“本机网络”下拉框，
+    支持 `utun*` 等虚拟网卡并写入 `lan.ip` / `lan-room.env` 的 `ip=`；
+  - `dm_lan_config.h/.c` 增加 `local_ip` 与 `DM_LAN_IP` 覆盖；
+  - `dm_lan.c` 的 `dm_lan_interface()` 在显式选择 IP 时允许 `utun*` 和
+    点对点接口，自动模式仍只选物理网卡；
+  - 增加 `test_dm_lan.c` 的 `ip=` / `DM_LAN_IP` / 显式网卡回归测试；
+  - 同步马车世界 `no-lag-kart-190`、`shader_list-no-lag-kart-190.tsv`，
+    涂击队 `nxnative-lan` 构建定义，以及大乱斗 `nxnative-lan` 构建定义。
+- 重构构建：
+  - 使用 nxnative `5aac12194ecc`，复用大乱斗 35,012 个 Mac 着色器和
+    21,368 条管线归档；
+  - 新 App：`work/任天堂明星大乱斗 特别版 联机版.app`，25.8 GB；
+  - `codesign --verify --deep --strict` 通过；
+  - 验证 `make -C tools/engine/lan check` 通过（含新增测试）。
+- 当前工作副本为继续测试联机日志保留诊断 `dmhost` 与
+  `DM_LDN_TRACE=1`；正式发布前需要编译带 `-DDM_LAN_RELEASE=1` 的
+  `dmhost`，移除该环境变量并重签。
+
+###### 2026-12-22：构建并安装《宝可梦传说 Z-A》MonZaMac 中文版
+
+- 输入：`/Users/amid031799/Downloads/Mac编译/ZA`（本体 1.0.0、更新 2.0.2、
+  DLC 2、`logo.png`、`B1F12FD919EAE86A.txt`、`prod.keys` 使用
+  `/Users/amid031799/Downloads/Mac编译/prod.keys`）。
+- 项目流程构建 MonZaMac v0.4.8：
+  ```bash
+  .venv/bin/python hermit.py build "/Users/amid031799/Downloads/Mac编译/ZA" \
+    --engine monzamac \
+    --keys "/Users/amid031799/Downloads/Mac编译/prod.keys" \
+    --icon "/Users/amid031799/Downloads/Mac编译/ZA/logo.png"
+  ```
+  - 下载并校验 `MonZaMac-v0.4.8-Online-macOS.dmg`（SHA-256 与项目锁定值一致）；
+  - 解包为 `work/宝可梦传说 Z-A.app`，约 351 MB；
+  - 已安装副本：`/Applications/宝可梦传说 Z-A.app`。
+- 启动页与界面汉化（MonZaMac 自带 `zh-Hans` 词典）：
+  - `Contents/Resources/i18n/zh-Hans.tsv` 补齐启动页缺失的
+    `Pokémon Legends: Z-A · Apple Silicon` 和
+    `Nintendo Switch  ·  v2.0.2  ·  %s` 两条中文；
+  - 中文译文里的 `Pokémon Legends: Z-A` 和 `MonZaMac` 品牌显示统一改为
+    `宝可梦传说 Z-A`，词典英文 key 保持不变；
+  - `Info.plist` 的 `CFBundleDisplayName`、`CFBundleName` 改为
+    `宝可梦传说 Z-A`，`CFBundleDevelopmentRegion` 改为 `zh-Hans`，
+    麦克风权限说明改为中文。
+- logo：
+  - 使用 `ZA/logo.png`（2412×2412）生成 1024×1024 的
+    `Contents/Resources/icon.png`（启动页顶部 logo）和全套
+    `Contents/Resources/icon.icns`（Finder/Dock 图标）。
+- 默认中文（新机器也生效）：
+  - 原 `Contents/MacOS/monzamac` 重命名为 `monzamac-real`，入口换成同目录的
+    小型 arm64 Mach-O 包装器 `monzamac`；
+  - 仅在
+    `~/Library/Application Support/com.monzamac.app/larecomp.ini`
+    不存在时创建默认配置：
+    ```ini
+    ui_language = zh-Hans
+    language = zh-CN
+    ```
+  - 已存在的配置不会被覆盖，`LARECOMP_DATA_ROOT` 和 `LARECOMP_SETTINGS`
+    仍按 MonZaMac 原逻辑生效；然后执行 `monzamac-real`；
+  - 这样首次启动的 MonZaMac 界面为简体中文，游戏文本默认也为简体中文，
+    同时保留用户之后在界面中切换语言的能力。
+- 校验与说明：
+  - `codesign --verify --deep --strict` 对工作副本和
+    `/Applications/宝可梦传说 Z-A.app` 均通过；
+  - 未启动游戏，未把 ROM、密钥或游戏数据复制进 App；
+  - 首次打开还需在 MonZaMac 的“配置游戏文件”里选择 ZA 的游戏文件、
+    更新和 `prod.keys`（约需 27 GB 空间）；这是 MonZaMac 自己的确认流程；
+  - MonZaMac 默认 1080p 渲染，F1 菜单可改到 4x 内部渲染分辨率；
+    该版本非公证 App，若系统拦截需在“隐私与安全性”中允许打开。
+  - 以后若重新运行 `hermit.py build --engine monzamac`，会重新解包官方
+    App 并覆盖上述汉化、图标和默认中文包装器，需要按本节重新应用。
+
+###### 2026-12-22：宝可梦传说 Z-A NSZ 转 NSP
+
+- 使用项目 `.venv` 中的 `nsz 5.0.0` 和
+  `/Users/amid031799/Downloads/Mac编译/prod.keys`，只解压 NSZ 容器，
+  不删除原始 NSZ：
+  ```bash
+  .venv/bin/nsz --keys "/Users/amid031799/Downloads/Mac编译/prod.keys" -D \
+    -o "/Users/amid031799/Downloads/Mac编译/ZA/NSP" "<file.nsz>"
+  ```
+- 输出（位于 `/Users/amid031799/Downloads/Mac编译/ZA/NSP/`）：
+  - `Pokémon Legends Z-A v1.0.0[0100F43008C44000][v0][APP].nsp`，约 4.0 GB；
+  - `Pokémon Legends Z-A v2.0.2 [0100F43008C44800][v393216][UPD].nsp`，约 2.0 GB；
+- `nsz -V` 复核：NCA 哈希和整个 NSP 的 SHA-256 均通过：
+  - 本体：`ddad8eaaa9d3f35b714f1fffaefb854c756125a85996f0e8385e71e9340e7eda`
+  - 更新：`2d1f155264d78d0776b384ed938f70b19997cb9e034a3fa805c22e73d3748e8c`
+- `hermit.py identify` 仍能正常识别 `ZA` 目录；原始 NSZ、更新、DLC、logo
+  和金手指文件均保留。
+
+###### 2026-12-22：重新构建并安装《宝可梦传说 Z-A》nxnative 版（含金手指）
+
+- 构建命令：
+  ```bash
+  .venv/bin/python hermit.py build "/Users/amid031799/Downloads/Mac编译/ZA" \
+    --engine nxnative \
+    --keys "/Users/amid031799/Downloads/Mac编译/prod.keys" \
+    --icon "/Users/amid031799/Downloads/Mac编译/ZA/logo.png" \
+    --cheats "/Users/amid031799/Downloads/Mac编译/ZA/B1F12FD919EAE86A.txt"
+  ```
+- 构建内容：
+  - 引擎 nxnative `00c3517af5ea`，游戏 2.0.2（`v393216`），含 1 个 DLC（DLC 2）；
+  - 28,603 个 Mac 着色器全部成功；
+  - 管线归档 `applegpu_g15s` 约 3.1 GB，预热 8,895 条管线、0 条遗漏；
+  - App 约 13.4 GB；
+  - 启动页 `launcher.json` 共 28 项设置，标签/说明均为中文，`DM_LANG` 默认
+    `zh-Hans`（简体中文）；
+  - 自定义 logo 已生成 `AppIcon.icns`（约 2.8 MB）；
+  - 金手指 `Contents/Resources/cheats/B1F12FD919EAE86A.txt` 与源文件
+    SHA-256 一致：`348dec309e86da82720f969ffeb96ba28ea50689d09a5ab076f93812c6a8a705`；
+  - `codesign --verify --deep --strict` 通过。
+- 兼容修复：
+  - `tools/engine/s2m_ui.m` 中 LAN/Nextendo overlay 的弱符号引用改为
+    `__has_include("dm_lan.h")` / `__has_include("dm_nextendo.h")` 条件声明：
+    LAN 引擎调用真实实现，普通 nxnative 引擎使用内联空实现，避免普通构建
+    链接时缺少 `dm_lan_room_status_get`、`dm_nextendo_*` 符号。
+- 安装结果：
+  - nxnative 版：`/Applications/宝可梦传说 Z-A.app`，Bundle ID
+    `org.nxnative.0100f43008c44000`；
+  - 原 MonZaMac 版保留并改名为
+    `/Applications/宝可梦传说 Z-A MonZaMac版.app`；
+  - 工作副本对应为 `work/宝可梦传说 Z-A.app`（nxnative）和
+    `work/宝可梦传说 Z-A MonZaMac版.app`。
+- 本次没有启动游戏；构建缓存保留在 `work/0100F43008C44000`。
+
+###### 2026-12-22：《宝可梦传说 Z-A》2.0.2 金手指 nxnative 版 macOS 分包压缩
+
+- 源 App：`work/宝可梦传说 Z-A.app`（nxnative `00c3517af5ea`，2.0.2，含金手指）。
+- 上传目录：
+  `/Users/amid031799/Downloads/Mac编译/宝可梦传说 Z-A 2.0.2 金手指 nxnative版 macOS upload`。
+- 压缩包基名：
+  `宝可梦传说 Z-A 2.0.2 金手指 nxnative版 macOS`
+  （同时包含版本号、金手指和 nxnative 构建标识）。
+- 使用当前的小体积无损分卷规则，未加 `-n .img`：
+  ```bash
+  /usr/bin/zip -q -y -fz -s 3g -r \
+    ".../宝可梦传说 Z-A 2.0.2 金手指 nxnative版 macOS upload/宝可梦传说 Z-A 2.0.2 金手指 nxnative版 macOS.zip" \
+    "宝可梦传说 Z-A.app" -x '*.DS_Store'
+  ```
+- 输出：
+  - `.z01`、`.z02`，各 3,221,225,472 字节（3 GiB）；
+  - 最后 `.zip`，2,170,457,044 字节；
+  - 上传目录逻辑占用约 8.0 GiB；
+  - 已放入中文 `解压说明.txt`、`加微信进群获取免费更新，请备注mac原生游戏.png`、
+    `.sha256`。
+- 验证：
+  - `/opt/homebrew/bin/7zz t`：`Everything is Ok`，`Volumes = 3`，
+    43 个目录、118 个文件，解压后 14,410,016,624 字节，压缩后 8,612,907,988 字节；
+  - `shasum -a 256 -c`：两个分卷、最后 `.zip`、说明和群图片共 5 项全部 `OK`；
+  - 使用 `7zz x -y -snld` 实际解压到临时目录，解压后的 App 通过
+    `codesign --verify --deep --strict`，App 名、Bundle ID
+    `org.nxnative.0100f43008c44000`、版本 2.0.2 均正确；
+  - 解压后金手指 `B1F12FD919EAE86A.txt` 与源 App 的 SHA-256 一致，
+    `AppIcon.icns` 约 2.8 MB；
+  - 临时解压目录已清理。
+- 源 App、构建缓存、输入 ROM、密钥和已安装 App 均保留。
+
+###### 2026-12-22：《宝可梦传说 Z-A》2.0.2 iOS/iPadOS 未签名构建
+
+- 引擎与输入：
+  - 引擎 nxnative `00c3517af5ea`，复用 Mac 构建的
+    `work/0100F43008C44000`（本体 1.0.0 + 2.0.2 更新 `v393216` +
+    DLC 2）；
+  - 构建前重新运行 `.venv/bin/python tools/engine/patch.py
+    engines/nxnative-00c3517af5ea`，确认 iOS 中文界面、三档画面模式和中文
+    权限说明补丁已应用。
+- 构建命令：
+  ```bash
+  .venv/bin/python engines/nxnative-00c3517af5ea/scripts/build_ipa_from_nsp.py \
+    "/Users/amid031799/Documents/GitHub/switch2mac/work/0100F43008C44000" \
+    --platform ios --romfs separate --shader-files --keep-extracted \
+    --language zh-Hans \
+    --icon "/Users/amid031799/Downloads/Mac编译/ZA/logo.png" \
+    --app-name "宝可梦传说 Z-A" \
+    -o "/Users/amid031799/Downloads/Mac编译/ZA-ios/output/PokemonLegendsZA-unsigned.ipa" \
+    --progress lines
+  ```
+- 构建结果：
+  - 改写模块复用；iOS 着色器 28,603 / 28,603 全部成功，chain
+    `dbb13e1fcd48`；Xcode 27.2 / iOS SDK 27.2，360 个源文件编译成功；
+  - IPA 大小 2,928,654,230 字节（约 2.7 GB），保持未签名，无
+    `_CodeSignature`、`embedded.mobileprovision`、`CodeResources`；
+  - 可执行文件保留
+    `com.apple.developer.kernel.increased-memory-limit`；
+  - Bundle ID `org.nxnative.0100f43008c44000`，版本 2.0.2，最低
+    iOS/iPadOS 26.0，`UIDeviceFamily=[1,2]`（iPhone + iPad）；
+  - 已内嵌 28,603 个 iOS 着色器独立文件、`aoc/2.img` 和 `romfs.id`；
+    IPA 不内嵌 RomFS。
+- 启动页与语言核验：
+  - IPA 内 `Payload/DmIOS.app/dm/launcher.json` 共 30 项设置，所有
+    label/note 均为中文（仅保留 HDR、Switch 2 等产品名）；
+  - `DM_LANG` 默认 `zh-Hans`（简体中文）；
+  - `DM_PICTURE_FIT` 为“画面模式”，提供：
+    - `全屏（保持比例）`（fit，默认）
+    - `平铺（裁切边缘）`（fill）
+    - `拉伸（铺满屏幕）`（stretch）
+  - `Info.plist`：`CFBundleDisplayName=宝可梦传说 Z-A`、
+    `DMLanguage=zh-Hans`、`DMShowFPS=YES`；蓝牙、本地网络、相册权限说明
+    均为中文；
+  - 应用图标来自 `ZA/logo.png`，IPA 内包含 `Assets.car` 及
+    `AppIcon60x60@2x.png`、`AppIcon76x76@2x~ipad.png`；
+  - 可执行文件字符串检查包含“开始游戏”“高级设置”等中文界面文案。
+- 输出目录：`/Users/amid031799/Downloads/Mac编译/ZA-ios/output`
+  - `PokemonLegendsZA-unsigned.ipa`：2,928,654,230 字节
+    - SHA-256 `e284b78be31506b550a59252e9a5b4fa026c8fdb36c50c35382d9a2e2a1e08b3`
+  - `PokemonLegendsZA-unsigned.ipa.idx`：安装工具索引
+  - `RomFS.img`：5,989,103,860 字节（APFS clone），
+    SHA-256 `79d06a957592dba997dbcd086c44940c8ca582d249186070792ab74647168075`
+  - `RomFS.img.id`：
+    `DMROMFSID1 title=0100F43008C44000 version=2.0.2 build=v393216 size=5989103860 index=a730d63efd58c43f`
+    与 IPA 内 `Payload/DmIOS.app/romfs.id` 一致；
+  - `SHA256SUMS.txt`：IPA 和 RomFS.img 校验均通过；
+  - `iOS版本使用说明.txt`：按固定 iOS/iPadOS 使用说明模板填写。
+- IPA `unzip -t` 全部通过；本次未签名、安装或启动 iOS App，未删除原始
+  ROM、密钥、Mac App 或构建缓存。
+
+###### 2026-12-22：删除 Z-A 的 MonZaMac 与 nxnative Mac 游戏及构建缓存
+
+- 删除：
+  - `/Applications/宝可梦传说 Z-A.app`（nxnative Mac 版，13 GB）
+  - `/Applications/宝可梦传说 Z-A MonZaMac版.app`（354 MB）
+  - `work/宝可梦传说 Z-A.app`、`work/宝可梦传说 Z-A MonZaMac版.app`
+  - nxnative 构建缓存 `work/0100F43008C44000`（22 GB）和
+    `work/0100F43008C44000-engine-seed.tsv`
+  - MonZaMac 本机编译数据
+    `~/Library/Application Support/com.monzamac.app`（13 GB，含
+    `extracted/lasgame.dylib`、romfs、缓存等；其 `saves` 目录为空）
+  - nxnative 运行时缓存/日志：`pso_archive`、`pso_user.tsv`、
+    `shader-list-contribution.txt`、`cheats`、`temp`、`last_build.json`、
+    `lan-room.env`、`0100F43008C44000.log/.prev.log`
+- 保留：
+  - nxnative 存档 `~/Library/Application Support/nxnative/0100F43008C44000/save`、
+    `save.work`、`save-backups`；
+  - `Downloads/Mac编译/ZA` 原始 NSZ、DLC、NSP、logo、金手指和
+    `prod.keys`；
+  - `Downloads/Mac编译/ZA-ios/output` 的未签名 IPA、RomFS.img、说明和校验；
+  - `engines/nxnative-00c3517af5ea`（多个游戏共用的 nxnative 引擎源码）。
+- 清理后磁盘可用空间约 82 GiB（实际释放约 35 GiB）。
+
+###### 2026-12-22：删除火焰纹章与旷野之息构建缓存
+
+- 删除：
+  - `work/04007EF01F8AE000`（火焰纹章：万缕千丝，32 GB）
+  - `work/01007EF00011E000`（塞尔达传说：旷野之息，20 GB）
+- `/Applications` 中没有这两个游戏的已安装 Mac App；`Library/Application
+  Support/nxnative` 中没有对应运行时缓存目录。
+- 保留：
+  - `Downloads/Mac编译/HYWZ`、`Downloads/Mac编译/KYZX` 原始游戏文件和密钥；
+  - 这两个游戏已有的 iOS 输出/分包文件；
+  - 其余游戏和缓存（目前只剩大乱斗构建缓存 `work/01006A800016E000`）。
+- 清理后磁盘可用空间约 133 GiB（实际释放约 51 GiB）。
+
+###### 2026-12-22：构建《怪物猎人：崛起》16.0.2 Mac 版（GWLR，临时 profile）
+
+- 输入：`/Users/amid031799/Downloads/Mac编译/GWLR/MONSTER HUNTER RISE [0100559011740000] [v2228224] (1G+1U+273D).nsp`
+  （1 本体 + 1 更新 + 273 DLC，约 21.26 GB）、`GWLR/logo.png`、
+  `GWLR/D2FD97779381FB9A.txt`、`/Users/amid031799/Downloads/Mac编译/prod.keys`。
+- 说明：
+  - 该文件的 Title ID 是 `0100559011740000`，项目正式登记的怪物猎人
+    Rise profile 是 `0100B04011742000`；两者主模块 Build ID 不同
+    （日版/其他区为 `d2fd97779381fb9a...`，已登记版为
+    `c9a3dd7702075ecd...`），因此 nxnative 进入自动 survey，使用临时
+    provisional profile；
+  - 构建引擎 nxnative `5aac12194ecc`，先运行 `tools/engine/patch.py`；
+  - survey 后给临时 profile 补齐了已知启动关键参数：
+    `pad_layout full`、`fps_target 60`、`present_interval display`、
+    `mem_used 0x14800000`；
+  - 离线管线归档预计 812 个批次、4 小时以上，改用了
+    `--gpu none --no-prebake`，因此 App 不含离线管线归档，首次进入场景/战斗
+    时会按需生成管线；63,111 个 Mac 着色器已全部编译完成并打入 App；
+  - 构建命令（在 `GWLR` 目录下运行）：
+    ```bash
+    .venv/bin/python engines/nxnative-5aac12194ecc/scripts/build_ipa_from_nsp.py \
+      "/Users/amid031799/Downloads/Mac编译/GWLR" \
+      --platform mac-app --gpu none --no-prebake \
+      --keys "/Users/amid031799/Downloads/Mac编译/prod.keys" \
+      --icon "/Users/amid031799/Downloads/Mac编译/GWLR/logo.png" \
+      --cheats "/Users/amid031799/Downloads/Mac编译/GWLR/D2FD97779381FB9A.txt" \
+      --language zh-Hans --app-name "怪物猎人：崛起" \
+      -o "work/怪物猎人：崛起.app" --progress lines
+    ```
+- 构建与核验：
+  - 工作副本 `work/怪物猎人：崛起.app`，30.3 GB；已安装为
+    `/Applications/怪物猎人：崛起.app`；
+  - Bundle ID `org.nxnative.0100559011740000`，版本 16.0.2；
+  - 启动页 `launcher.json` 共 30 项，标签/说明中文，`DM_LANG` 默认
+    `zh-Hans`，`DM_FPS_TARGET` 默认 60（可切换 30/60）；
+  - 自定义 `logo.png` 已生成 `AppIcon.icns`；
+  - 金手指 `Contents/Resources/cheats/D2FD97779381FB9A.txt` 与源文件
+    SHA-256 一致（`2eca077cd3b75997fd5e1dd2be3496b8327e6511321169808b677c744c487c47`）；
+  - `codesign --verify --deep --strict` 通过。
+- 注意：这是未登记的 provisional profile 构建，游戏可能仍无法启动；
+  临时 profile 位于
+  `/Users/amid031799/Downloads/Mac编译/GWLR/0100559011740000_build/profile/0100559011740000/`，
+  构建缓存位于
+  `/Users/amid031799/Downloads/Mac编译/GWLR/0100559011740000_build/`（约 37 GB）。
+  本次没有启动游戏；如需正式支持，仍需按项目流程对日版 Build ID 做 profile
+  bring-up。
+
+###### 2026-12-22：《怪物猎人：崛起》16.0.2 金手指版 macOS 分包压缩
+
+- 源 App：`work/怪物猎人：崛起.app`（16.0.2，provisional profile，无离线管线归档）。
+- 上传目录：
+  `/Users/amid031799/Downloads/Mac编译/怪物猎人：崛起 16.0.2 金手指版 macOS upload`。
+- 压缩包基名：
+  `怪物猎人：崛起 16.0.2 金手指版 macOS`
+  （同时包含版本号 `16.0.2` 和“金手指”字样）。
+- 小体积无损分卷命令（未加 `-n .img`）：
+  ```bash
+  /usr/bin/zip -q -y -fz -s 3g -r \
+    ".../怪物猎人：崛起 16.0.2 金手指版 macOS upload/怪物猎人：崛起 16.0.2 金手指版 macOS.zip" \
+    "怪物猎人：崛起.app" -x '*.DS_Store'
+  ```
+- 输出：
+  - `.z01` 至 `.z07`，各 3,221,225,472 字节；
+  - 最后 `.zip`，2,887,445,103 字节；
+  - 压缩总量 25,436,023,407 字节（约 23.7 GiB）；
+  - 上传目录约 24 GiB；
+  - 目录内包含中文 `解压说明.txt`、指定微信图片和 `.sha256`。
+- 验证：
+  - `/opt/homebrew/bin/7zz t`：`Everything is Ok`，`Volumes = 8`，
+    36 个目录、359 个文件，解压后 32,529,275,593 字节；
+  - `shasum -a 256 -c`：7 个分卷、最后 `.zip`、说明和群图片共 10 项全部 `OK`；
+  - 使用 `7zz x -y -snld` 实际解压到临时目录，解压后的 App 通过
+    `codesign --verify --deep --strict`，App 名 `怪物猎人：崛起`、Bundle ID
+    `org.nxnative.0100559011740000`、版本 16.0.2 正确；
+  - 解压后金手指 `D2FD97779381FB9A.txt` 与源 App 的 SHA-256 一致；
+  - 临时解压目录已清理。
+- 源 App、构建缓存、原始 ROM/密钥和其他游戏文件未删除。
+
+###### 2026-12-22：《怪物猎人：崛起》16.0.2 iOS/iPadOS 未签名构建
+
+- 引擎与输入：
+  - nxnative `5aac12194ecc`，复用 `GWLR/0100559011740000_build` 提取；
+  - 输入 Title ID `0100559011740000`（GWLR 日版/其他区），使用已补充
+    `mem_used`、`pad_layout full`、`fps_target 60`、`present_interval display`
+    的临时 provisional profile；
+- 构建命令：
+  ```bash
+  .venv/bin/python engines/nxnative-5aac12194ecc/scripts/build_ipa_from_nsp.py \
+    "/Users/amid031799/Downloads/Mac编译/GWLR" \
+    --platform ios --romfs separate --shader-files --keep-extracted \
+    --keys "/Users/amid031799/Downloads/Mac编译/prod.keys" \
+    --icon "/Users/amid031799/Downloads/Mac编译/GWLR/logo.png" \
+    --language zh-Hans --app-name "怪物猎人：崛起" \
+    -o "/Users/amid031799/Downloads/Mac编译/GWLR-ios/output/MonsterHunterRise-unsigned.ipa" \
+    --progress lines
+  ```
+- 构建结果：
+  - iOS 着色器 63,111 / 63,111 全部成功，chain `77c1752da8cd`
+    （101,015 个 Metal 库复用，33,395 个编译）；
+  - Xcode 27.2 / iOS SDK 27.2，360 个源文件编译成功；
+  - IPA：12,010,407,879 字节（约 11.2 GB），保持未签名，无
+    `_CodeSignature`、`embedded.mobileprovision`、`CodeResources`；
+  - 含 273 个 DLC（IPA 内 `aoc` 共 274 项，含目录）和 63,111 个独立
+    iOS shader 文件，不含 RomFS；
+  - 可执行文件保留
+    `com.apple.developer.kernel.increased-memory-limit`；
+  - Bundle ID `org.nxnative.0100559011740000`、版本 16.0.2、最低
+    iOS/iPadOS 26.0、`UIDeviceFamily=[1,2]`。
+- 启动页与语言核验：
+  - IPA 内 `dm/launcher.json` 共 32 项设置，所有 label 中文；
+  - `DM_LANG` 默认 `zh-Hans`；
+  - `DM_FPS_TARGET` 默认 60，可切 30/60；
+  - `DM_PICTURE_FIT` 提供全屏（保持比例）/ 平铺（裁切边缘）/ 拉伸（铺满）；
+  - `Info.plist` 的 `CFBundleDisplayName=怪物猎人：崛起`、`DMLanguage=zh-Hans`、
+    `DMShowFPS=YES`，蓝牙/本地网络/相册权限说明均为中文；
+  - 图标来自 `GWLR/logo.png`，包含 `Assets.car` 和 iPhone/iPad 图标；
+  - 可执行文件包含“开始游戏”“高级设置”中文文案。
+- 输出目录：`/Users/amid031799/Downloads/Mac编译/GWLR-ios/output`
+  - `MonsterHunterRise-unsigned.ipa`：12,010,407,879 字节
+    - SHA-256 `49d61a8b9ca158a02f8e24a2b458f43c7ce352921fa39b564fb0025ca45cae0d`
+  - `MonsterHunterRise-unsigned.ipa.idx`
+  - `RomFS.img`：21,026,187,862 字节（APFS clone）
+    - SHA-256 `7ef914d113fd502c95726c1a79afb5a726588b0215a8750875bd58c461f168c6`
+  - `RomFS.img.id`：
+    `DMROMFSID1 title=0100559011740000 version=16.0.2 build=v2228224 size=21026187862 index=f2a0960d0d47855d`
+    与 IPA 内 `romfs.id` 一致；
+  - `SHA256SUMS.txt`：IPA 和 RomFS.img 校验均通过；
+  - `iOS版本使用说明.txt`：按固定模板填写。
+- IPA `unzip -t` 全部通过；本次未签名、安装或启动 iOS App。
+- 注意：仍使用临时 provisional profile，iOS 实机兼容性未验证，游戏可能无法启动。
+
+###### 2026-12-22：iOS/iPadOS 默认改为瘦 IPA + 外部 msl + 外部 RomFS
+
+- 长期规则：
+  - 以后所有 iOS/iPadOS 构建默认采用瘦 IPA：
+    - IPA 不内嵌 `Payload/DmIOS.app/msl/`；
+    - 着色器以外部文件 `msl/b-<chain>.img` 放在上传目录；
+    - `RomFS.img` 放在上传目录，不内嵌进 IPA；
+    - IPA 内 `Payload/DmIOS.app/dm/env.txt` 写入 `DM_MSL_DIR=msl`；
+    - App 启动时在 `Documents` 下读取 `RomFS.img` 和
+      `msl/b-<chain>.img`；
+    - 用户只需重新签名小的 `*-slim.ipa`，外部 `msl` 和 `RomFS.img`
+      是运行时数据，不参与 IPA 签名。
+  - 仍需保留 `com.apple.developer.kernel.increased-memory-limit`；
+    不加入 `DM_AOC_DIR=aoc`，避免丢掉 IPA 内嵌的 DLC。
+  - 除非用户明确要求，否则不回到内嵌独立 shader 文件的整包 IPA。
+- 可复用实现：
+  - `tools/engine/patch.py` 新增 `ios_slim_shaders(nx)`，对
+    `dm/ios/tools/build_ipa.sh` 增加 `DM_SHADERS_IN_DOCS=1` 支持：
+    - 在 `Gen/dm/env.txt` 追加 `DM_MSL_DIR=msl`；
+    - 打包 IPA 时跳过 `$P/msl/$MSLDIR` 和补充 GL shader 映射；
+    - 当前仅支持单程序 IPA；多程序应用设置该开关会明确报错。
+  - 已对当前引擎 `engines/nxnative-5aac12194ecc` 运行
+    `.venv/bin/python tools/engine/patch.py engines/nxnative-5aac12194ecc`，
+    `build_ipa.sh` 语法检查通过。
+- 本次重新构建《怪物猎人：崛起》16.0.2 iOS 版：
+  - 输入与旧构建完全一致，复用 `GWLR/0100559011740000_build`：
+    - 63,111 / 63,111 个 iOS shader 复用；
+    - 273 个 DLC 复用；
+    - Title ID `0100559011740000`，Bundle ID
+      `org.nxnative.0100559011740000`，版本 16.0.2；
+    - shader chain `77c1752da8cd`。
+  - 构建命令：
+    ```bash
+    DM_SHADERS_IN_DOCS=1 .venv/bin/python \
+      engines/nxnative-5aac12194ecc/scripts/build_ipa_from_nsp.py \
+      "/Users/amid031799/Downloads/Mac编译/GWLR" \
+      --platform ios --romfs separate --keep-extracted \
+      --keys "/Users/amid031799/Downloads/Mac编译/prod.keys" \
+      --icon "/Users/amid031799/Downloads/Mac编译/GWLR/logo.png" \
+      --language zh-Hans --app-name "怪物猎人：崛起" \
+      -o "/Users/amid031799/Downloads/Mac编译/GWLR-ios/output-slim/MonsterHunterRise-slim.ipa" \
+      --progress lines
+    ```
+  - 快速重新打包耗时约 37 秒，Xcode 只重编译 1 个文件；输出目录为
+    `/Users/amid031799/Downloads/Mac编译/GWLR-ios/output-slim`：
+    - `MonsterHunterRise-slim.ipa`：114,760,099 字节（约 109.4 MiB）
+      - SHA-256
+        `fdd82f6acf90f1a3eb45f5b67089912372ac2cab0837abd9c359e5623f967783`
+    - `msl/b-77c1752da8cd.img`：6,242,103,600 字节（约 5.8 GiB，APFS 克隆）
+      - 226,533 个 app 文件，其中 163,103 个 Metal 库；
+      - SHA-256
+        `069fdb2f1b6f99f75d8d81f309275db658a3a4c2685545506a51a4cf1ead1dbc`
+    - `RomFS.img`：21,026,187,862 字节（约 19.6 GiB，APFS 克隆）
+      - SHA-256
+        `7ef914d113fd502c95726c1a79afb5a726588b0215a8750875bd58c461f168c6`
+    - `RomFS.img.id`：
+      `DMROMFSID1 title=0100559011740000 version=16.0.2 build=v2228224 size=21026187862 index=f2a0960d0d47855d`
+    - `SHA256SUMS.txt`：包含上述 IPA、msl 镜像和 RomFS 三项；
+    - `iOS版本使用说明.txt`：按固定模板改写，明确外部 `msl` 与
+      `RomFS.img` 复制到 `Documents` 的目录结构。
+  - `.ipa.idx` 已移到构建缓存，不放进上传目录。
+  - 验证：
+    - `unzip -tq`：通过；
+    - `/opt/homebrew/bin/7zz t`：`Everything is Ok`，18 个目录、337 个
+      文件；
+    - IPA 内 `Payload/DmIOS.app/msl/` 条目数为 0；
+    - IPA 内 `dm/env.txt` 为 `DM_MSL_DIR=msl`；
+    - IPA 内保留 273 个 DLC；
+    - `Info.plist`：`CFBundleDisplayName=怪物猎人：崛起`、版本 16.0.2、
+      `DMChain=77c1752da8cd`、`DMLanguage=zh-Hans`、`DMShowFPS=YES`；
+    - `launcher.json` 共 32 项，默认语言简体中文、默认 60 帧、画面模式
+      包含全屏/平铺/拉伸；
+    - 可执行文件保留
+      `com.apple.developer.kernel.increased-memory-limit`；
+    - `shasum -a 256 -c SHA256SUMS.txt`：IPA、msl、RomFS 三项均为
+      `OK`。
+  - 旧的 `/Users/amid031799/Downloads/Mac编译/GWLR-ios/output` 完整包保留未动；
+    新瘦包在 `.../GWLR-ios/output-slim`。
+  - 本次没有签名、安装或启动 iOS App；该构建仍使用 provisional profile，
+    实机兼容性未验证。
+
+###### 2026-12-22：永久规则与《怪物猎人：崛起》Mac 联机版
+
+- 长期规则：以后所有联机版默认沿用
+  `docs/splatoon-raiders-lan-development.md` 的涂击队联机逻辑：
+  - 只提供局域网、Eglantine 公共房间、直接 IP/端口三种方式；
+  - 不提供 Nextendo 入口、不启用 `nextendo-v1`；
+  - 每个游戏使用独立的 `.lan` Bundle ID、Build Family、Release ID、
+    按 Title ID 转十进制的 Eglantine game ID、D1 `game_catalog` 条目和
+    按 `device_id + game_id` 隔离的授权 Grant；
+  - 普通离线版保持独立；联机版默认 `zh-Hans`，兼容的金手指默认一并
+    打包（2026-12-22 按用户要求更新，见下一节）。
+- 代码与测试：
+  - `tools/engine/lan/patch.py` 增加
+    `0100559011740000` / `0100B04011742000` 怪物猎人身份；
+  - 修复共享的 `nxnative-5aac12194ecc-lan` 引擎在切换游戏时
+    `pack_app.py` 的 `DMBuildFamily`、`DMReleaseID`、`DMGameName`、
+    `DMGameSSID`、`DMGameMatchNames`、`DMEGlantineGameID`
+    只插入不更新的问题，现在每次应用补丁都会更新为当前游戏身份；
+  - `hermit.py` 和 `games/monster-hunter-rise/game.json` 增加正式
+    Title ID 的 `nxnative-lan` 构建定义；
+  - 新增 `tools/engine/lan/test_monster_hunter_lan_config.py` 并加入
+    `make -C tools/engine/lan check`；
+  - 已验证：MHR/Splatoon/Smash/MKW 配置测试、`make -C tools/engine/lan
+    check`、`node --test .../worker.test.mjs` 全部通过。
+- 授权目录：
+  - 新增
+    `tools/engine/lan/cloudflare/auth/migrations/0007-monster-hunter-rise-lan.sql`，
+    已用 Wrangler 应用到远程 `hermit-lan-auth` D1；
+  - `0100559011740000` 与 `0100B04011742000` 的能力均为
+    `direct-lan`、`eglantine-room-v1`；
+  - 已用 App 内 `dmhost --lan-auth-refresh` 为本机设备申请
+    `0100559011740000` 授权，申请码 `92EXA6`，状态为 `pending`，
+    等待管理员在管理页批准。
+- 构建《怪物猎人：崛起》16.0.2 Mac 联机版：
+  - 输入：`GWLR` 的 `0100559011740000`、版本 16.0.2
+    (`v2228224`)，复用 `GWLR/0100559011740000_build`；
+  - 引擎：`engines/nxnative-5aac12194ecc-lan/`，应用
+    `DM_GAME=0100559011740000 S2M_LAN=1` 后为怪物猎人身份；
+  - Release ID：`lan-8f88e2fe3daa`；
+  - App：`work/怪物猎人：崛起 联机版.app`，约 30.3 GB；
+  - Bundle ID：`org.nxnative.0100559011740000.lan`；
+  - SSID：`Monster Hunter Rise LAN`；
+  - Eglantine game ID：`72151671294394368`；
+  - 启动页 31 项设置，含中文“局域网联机”开关；默认简体中文、
+    默认 60 帧，模式只显示局域网、公共房间、直接连接；
+  - 未打包金手指，包含 `AI_USAGE_POLICY.md` 与 `LAN_EULA.md`；
+  - `codesign --verify --deep --strict` 通过；
+  - `dmhost --check-tables` 返回 0；
+  - 已按既有安装规则安装到
+    `/Applications/怪物猎人：崛起 联机版.app`，安装后严格签名验证通过；
+  - 新增 `docs/monster-hunter-rise-lan-development.md` 记录固定信息、
+    构建命令、授权与测试流程；
+  - 本次未启动、未分包；App 仍使用 provisional profile，
+    实机兼容性和联机链路需后续验证。
+
+###### 2026-12-22：联机版默认包含兼容金手指
+
+- 新规则（覆盖此前“联机版不打包金手指”的临时限制）：
+  - 以后联机版能兼容加入的金手指默认加入，不再要求普通离线版与联机版
+    在无金手指这一点上保持一致；
+  - `--lan` 和 `--cheats <file>` 可同时使用；
+  - 联机版仍保留独立 `.lan` Bundle ID、独立 Build Family、D1 游戏目录和
+    按设备隔离的授权，不启用 Nextendo。
+- 修改：
+  - `hermit.py` 删除 `--lan` 与 `--cheats` 互斥报错，允许 LAN 构建透传
+    `--cheats`；
+  - 更新 `AGENTS.md`、`tools/engine/lan/README.md` 的长期规则；
+  - 更新 `games/monster-hunter-rise/game.json`、Splatoon 和 Smash 的
+    LAN build 说明，不再写“cheats are excluded”；
+  - `test_monster_hunter_lan_config.py` 增加检查，保证
+    `--lan builds do not bundle cheats` 不会再回退。
+- 重新打包并更新安装的
+  `/Applications/怪物猎人：崛起 联机版.app`：
+  - 使用
+    `/Users/amid031799/Downloads/Mac编译/GWLR/D2FD97779381FB9A.txt`；
+  - 新 App 的
+    `Contents/Resources/cheats/D2FD97779381FB9A.txt`
+    与源文件逐字节一致，SHA-256：
+    `2eca077cd3b75997fd5e1dd2be3496b8327e6511321169808b677c744c487c47`；
+  - 工作副本和 `/Applications` 安装版均已更新；
+    `codesign --verify --deep --strict` 均通过；
+  - 文件清单对比确认新 App 仅新增金手指文件，原有游戏内容、RomFS、
+    shader 库、DLC、存档目录未动；
+  - 启动器首次运行会把金手指种子复制到
+    `~/Library/Application Support/nxnative/0100559011740000/cheats/`，
+    之后可在游戏内 Cheats 菜单开关；当前运行时目录已有同一份文件；
+  - 本次仍未启动或分包，已安装版本待实机测试。
+
+###### 2026-12-22：任天堂明星大乱斗 特别版 13.0.5 联机版 macOS 分包压缩
+
+- 源 App：
+  `work/任天堂明星大乱斗 特别版 联机版.app`（约 26 GiB，未改动 App 本体）。
+- 上传目录：
+  `/Users/amid031799/Downloads/Mac编译/任天堂明星大乱斗 特别版 13.0.5 联机版 macOS upload`。
+- 压缩包基名：
+  `任天堂明星大乱斗 特别版 13.0.5 联机版 macOS`。
+- 使用小体积无损 3 GiB 分卷规则：
+  ```bash
+  /usr/bin/zip -q -y -fz -s 3g -r \
+    "/Users/amid031799/Downloads/Mac编译/任天堂明星大乱斗 特别版 13.0.5 联机版 macOS upload/任天堂明星大乱斗 特别版 13.0.5 联机版 macOS.zip" \
+    "任天堂明星大乱斗 特别版 联机版.app" \
+    -x '*.DS_Store'
+  ```
+- 输出：
+  - `.z01` 至 `.z06`：每卷 3,221,225,472 字节（3 GiB）；
+  - `任天堂明星大乱斗 特别版 13.0.5 联机版 macOS.zip`：
+    1,391,537,694 字节（约 1.30 GiB）；
+  - 压缩总量 20,718,890,526 字节（约 19.29 GiB）；
+  - 上传目录另有 `解压说明.txt`（按
+    `docs/templates/解压说明模板.txt` 替换标题、分卷编号、文件名和 App 名）、
+    `加微信进群获取免费更新，请备注mac原生游戏.png`、
+    `任天堂明星大乱斗 特别版 13.0.5 联机版 macOS.sha256`。
+- 验证：
+  - `/opt/homebrew/bin/7zz t`：`Everything is Ok`，
+    `Volumes = 7`，192 个目录、5,716 个文件，
+    解压后 27,713,070,986 字节，压缩后 20,718,890,526 字节；
+  - `.z01` 识别为 `Zip multi-volume archive data`；
+  - 7-Zip 完整目录中无 `.DS_Store`；
+  - `shasum -a 256 -c`：6 个分卷、最终 `.zip`、`解压说明.txt` 和群图片
+    共 9 项全部 `OK`；
+  - 未对现有 App 再做完整解压验证；App 本体签名在打包前已通过
+    `codesign --verify --deep --strict`。
+- 说明：
+  - 本次压缩的是现有 `任天堂明星大乱斗 特别版 联机版.app`，没有修改
+    App 内容；
+  - 该 App 是在 2026-12-22“联机版默认包含兼容金手指”规则之前构建的，
+    所以本次分卷包不含金手指。后续按新规则重建大乱斗联机版时，若传入
+    兼容的 `builds/smash/cheats/21450C647B8C5940.txt`，会一并打包；
+  - 本次未删除大乱斗 App、构建缓存、输入文件或其他游戏文件；
+    打包后磁盘可用约 22 GiB。
+
+###### 2026-12-15：怪物猎人：崛起联机测试存档导入
+
+- 通过公开测试存档 `bai-2022-01-29` 为
+  `0100559011740000` 导入联机测试用通关存档，包含 `data00-1.bin`、
+  `data001Slot.bin` 及同目录的 3 个 `SS1_*` 文件。
+- 导入前已将原始初始存档完整备份至：
+  `~/Library/Application Support/nxnative/0100559011740000/save-backups/2026-12-23 11.43.04 导入怪物猎人测试存档前/save/`。
+- 提交存档目录：
+  `~/Library/Application Support/nxnative/0100559011740000/save/`。
+  `save.work` 是 nxnative 启动时从已提交的 `save` 自动克隆的事务目录，
+  本次未手动修改；原有 `save-backups`、`save.work`、金手指、ROM 和
+  App 均未删除。
+- 5 个导入文件均已用 `cmp` 验证与来源文件逐字节一致。
+
+###### 2026-12-15：涂击队联机版补充 EasyTier 虚拟网卡选择
+
+- 目标：为已安装的 `/Applications/斯普拉遁 涂击队 联机版.app`
+  补上马车世界同款的“本机网络”选择，使局域网模式可以选择
+  EasyTier 创建的 `utun*` 接口，同时保留原 Release ID、授权和存档。
+- 还原点：
+  `work/restorepoints/splatoon-easytier-20261223-135904/`，保存了修改前
+  `nxnative`、`dmhost`、`Info.plist`、`env.txt`、相关源码副本和
+  SHA-256。
+- 源码修改：仅更新现有 `engines/nxnative-8e92abc30c20-lan/`：
+  - `dm/host/dm_lan.c`、`dm_lan_config.c`、`dm_lan_config.h` 与
+    `tools/engine/lan/` 当前共享实现逐字节一致；
+  - `dm/host/dm_lan_config.c` 读取 `lan-room.env` 的 `ip=` 和
+    `DM_LAN_IP`；
+  - `dm/host/dm_lan.c` 在显式指定 IP 时允许 `utun*` 和点到点接口，
+    自动模式仍优先物理网卡；
+  - `dm/mac/Launcher.swift` 重新写入 Hermit 中文启动页，按
+    `en*`、`utun*` 优先级列出本机 IPv4 接口，局域网模式保存
+    `lan.ip` 并写入 `lan-room.env` 的 `ip=`。
+- 保持不动：`S2M_ENGINE=nxnative-8e92abc30c20`、
+  `DMReleaseID=lan-2a8904f93105`、`DMBuildFamily=nxnative-v65536-lan`、
+  Bundle ID、Info.plist、env.txt、游戏资源、着色器、ROM 和存档。
+- 构建与安装：
+  - `make -C engines/nxnative-8e92abc30c20-lan/dm/host
+    GAME=0400380020056000 dmhost`，编译参数包含
+    `-O2 -g0 -DNDEBUG -DDM_LAN_RELEASE=1`；
+  - 使用该引擎的 `dm/mac/pack_app.py::build_launcher()` 重编
+    `nxnative`；
+  - 仅替换 `/Applications/斯普拉遁 涂击队 联机版.app/Contents/MacOS/`
+    下的 `nxnative` 和 `dmhost`，并执行 ad-hoc 深度签名。
+- 验证：
+  - `codesign --verify --deep --strict` 通过，CDHash
+    `e5aa2730f3c7666610a65844d121c6e5f695ddd8`；
+  - 已安装 `nxnative` SHA-256
+    `0e5e86fa39c98849b7bcf0e1b748810e6b93e0c1e2275161a29428a10b834387`，
+    含“本机网络 / 自动（默认网卡）/ localIP / networkInterfaces”；
+  - 已安装 `dmhost` SHA-256
+    `4106dd4f630e9c038d617e0cf083470ee06bf4b91a88bb1d0ba805df000fa060`，
+    `--check-tables` 返回 0；
+  - 原存档 `save/save.dat` 与 `save.work/save.dat` 未改动；
+  - 本次未启动游戏，未重编着色器，也未生成新的分卷包。
+
+###### 2026-12-15：斯普拉遁 涂击队 1.0 联机版 macOS 分卷压缩
+
+- 源 App：
+  `/Applications/斯普拉遁 涂击队 联机版.app`（已包含 2026-12-15 的
+  EasyTier 虚拟网卡选择更新），版本 `1.0`，约 23 GB。
+- 上传目录：
+  `Downloads/Mac编译/TJD/斯普拉遁 涂击队 1.0 联机版 macOS upload`。
+- 压缩包基名含版本号：
+  `斯普拉遁 涂击队 1.0 联机版 macOS`。
+- 使用小体积无损 3 GiB 分卷规则：
+  ```bash
+  cd /Applications
+  /usr/bin/zip -q -y -fz -n .img -s 3g -r \
+    "…/斯普拉遁 涂击队 1.0 联机版 macOS upload/斯普拉遁 涂击队 1.0 联机版 macOS.zip" \
+    "斯普拉遁 涂击队 联机版.app" -x '*.DS_Store'
+  ```
+- 输出：
+  - `.z01` 至 `.z06`：每卷 `3,221,225,472` 字节（3 GiB）；
+  - `斯普拉遁 涂击队 1.0 联机版 macOS.zip`：
+    `2,784,160,719` 字节（约 2.59 GiB）；
+  - 分卷总物理大小 `22,111,513,551` 字节，上传目录 `du -sh` 约 21 GiB；
+  - 上传目录含固定模板生成的 `解压说明.txt`、群图片和
+    `斯普拉遁 涂击队 1.0 联机版 macOS.sha256`。
+- 验证：
+  - `/opt/homebrew/bin/7zz t`：`Everything is Ok`，
+    `Multivolume = +`，`Volumes = 7`，22 个目录、83 个文件，
+    解压后 `24,336,835,076` 字节，压缩后 `22,111,513,551` 字节；
+  - 归档内 `Contents/MacOS/nxnative` 为 `3,381,552` 字节，
+    `Contents/MacOS/dmhost` 为 `12,142,208` 字节，与已安装的
+    EasyTier 更新版一致；归档中无 `.DS_Store`；
+  - `shasum -a 256 -c`：6 个分卷、最终 `.zip`、`解压说明.txt`、
+    群图片共 9 项全部 `OK`。
+- 打包前 `TJD` 中没有旧的同版本分卷包；本次未删除其他文件，未修改
+  已安装 App、ROM、密钥或存档。
+
+###### 2026-12-15：怪物猎人：崛起 16.0.2 联机版金手指版 macOS 正式分包
+
+- 源 App：`/Applications/怪物猎人：崛起 联机版.app`（Release 版，
+  `CFBundleShortVersionString=16.0.2`，Bundle ID
+  `org.nxnative.0100559011740000.lan`，Release ID
+  `lan-8f88e2fe3daa`，目录约 30 GB）。
+- 上传目录：
+  `Downloads/Mac编译/怪物猎人：崛起 16.0.2 联机版 金手指版 macOS upload`。
+- 压缩包基名同时包含版本号、联机版和金手指：
+  `怪物猎人：崛起 16.0.2 联机版 金手指版 macOS`。
+- 使用小体积无损 3 GiB 分卷规则（未加 `-n .img`）：
+  ```bash
+  cd /Applications
+  /usr/bin/zip -q -y -fz -s 3g -r \
+    "…/怪物猎人：崛起 16.0.2 联机版 金手指版 macOS upload/怪物猎人：崛起 16.0.2 联机版 金手指版 macOS.zip" \
+    "怪物猎人：崛起 联机版.app" -x '*.DS_Store'
+  ```
+- 输出：
+  - `.z01` 至 `.z07`：每卷 `3,221,225,472` 字节（3 GiB）；
+  - `怪物猎人：崛起 16.0.2 联机版 金手指版 macOS.zip`：
+    `2,887,966,382` 字节；
+  - 总物理大小 `25,436,544,686` 字节，上传目录约 24 GiB；
+  - 上传目录含固定模板生成的中文 `解压说明.txt`、群图片和
+    `怪物猎人：崛起 16.0.2 联机版 金手指版 macOS.sha256`。
+- 验证：
+  - 打包前 `codesign --verify --deep --strict` 和
+    `dmhost --check-tables` 均通过；
+  - `/opt/homebrew/bin/7zz t`：`Everything is Ok`，`Multivolume = +`，
+    `Volumes = 8`，36 个目录、362 个文件，解压后
+    `32,530,292,722` 字节，压缩后 `25,436,544,686` 字节；
+  - 归档内 `nxnative` 为 `3,335,408` 字节、`dmhost` 为
+    `12,384,016` 字节，金手指
+    `Contents/Resources/cheats/D2FD97779381FB9A.txt` 为 `8,917` 字节，
+    无 `.DS_Store`；
+  - `shasum -a 256 -c`：7 个分卷、最终 `.zip`、`解压说明.txt`、
+    群图片共 10 项全部 `OK`。
+- 打包前未发现同版本正式上传目录；本次未删除其他文件，未修改已安装
+  App、ROM、密钥或存档，也没有把双实例诊断 App 打入正式包。
 

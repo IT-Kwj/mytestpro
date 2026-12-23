@@ -21,6 +21,32 @@
    "version_names": {
     "v2228224": "16.0.2"
    }
+  },
+  {
+   "id": "nxnative-lan",
+   "name": "nxnative 联机版",
+   "versions": [
+    "v2228224"
+   ],
+   "engine": {
+    "kind": "nxnative",
+    "repo": "https://github.com/seedds/nxnative",
+    "commit": "5aac12194ecc27109f5dc67f0c3b1c899862ffe2"
+   },
+   "shader_list": "shader_list.tsv",
+   "lan_only": true,
+   "language": "zh-Hans",
+   "app_name": "怪物猎人：崛起 联机版",
+   "bundle_id": "org.nxnative.0100b04011742000.lan",
+   "switches": [
+    "DM_FOCUS_KEEP=1",
+    "DM_NETWORK=off",
+    "DM_LANG=zh-Hans"
+   ],
+   "about": "Hermit LAN build for Monster Hunter Rise 16.0.2 (v2228224): local LAN, Eglantine public rooms and direct IP/port only. No Nextendo; compatible host-side cheats can be bundled with --cheats.",
+   "version_names": {
+    "v2228224": "16.0.2"
+   }
   }
  ],
  "disk_gb": 30

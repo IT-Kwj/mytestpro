@@ -9,6 +9,17 @@ __pycache__/
 .DS_Store
 # the engines builds download, one per game's pinned commit (hermit-builds, nxnative, pokopia-native)
 /engines/
+/tools/engine/lan/dm_lan-test
+/tools/engine/lan/dm_lan_socket-test
+/tools/engine/lan/dm_eglantine-test
+/tools/engine/lan/dm_lan_eglantine-test
+/tools/engine/lan/dm_lan_eglantine_room-test
+/tools/engine/lan/dm_lan_auth-test
+/tools/engine/lan/nextendo-account-probe
+/tools/engine/lan/nextendo-live-probe
+/tools/engine/lan/*.dSYM/
+/tools/engine/lan/probe_room
+/tools/engine/lan/cloudflare/**/.wrangler/
 # the app's build output
 /app/.build/
 /app/.swiftpm/
@@ -16,4 +27,3 @@ __pycache__/
 /app/release/
 /builds
 /work/
-/tools

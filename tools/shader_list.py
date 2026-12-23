@@ -2,7 +2,7 @@
 """The shared shader lists: one per game and build, games/<game>/shader_list.tsv (a second build's: the file game.json "builds" names, e.g. shader_list-nxnative.tsv), holding the shaders and Metal pipelines players have met, so a new install builds them
 before its first frame instead of stuttering while it plays. Each list belongs to one game AND the engine its app is built with (its header says which):
 a key from another game or engine version is refused, so lists never mix. Rows are identifiers only, never game data:
-S<TAB>shader key<TAB>stage / C<TAB>compute shader key / R<TAB>render pipeline key (hex). Row order is first-use order and is kept (rows are only appended).
+S<TAB>shader key<TAB>stage / C<TAB>compute shader key / R<TAB>render pipeline key (hex) / M<TAB>task shader key<TAB>mesh pipeline key (hex). Row order is first-use order and is kept (rows are only appended).
 
 How rows arrive (the way MacNativeGames does it for Tears of the Kingdom): the app compares what it built (pso_user.tsv beside its save folder) with the list it
 shipped, and keeps the rest in shader-list-contribution.txt in ~/Library/Application Support/nxnative/<title ID>/. Each time 100 new rows have built up, it asks
@@ -29,8 +29,8 @@ import time, json, re, subprocess, sys, urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-ROW = re.compile(r'^(S\t[0-9a-f]{16}_[a-z0-9]+\t\d+|C\t[0-9a-f]{16}_[a-z0-9]+|R\t[0-9a-f]+)$')   # keys, stages and render state as hex: nothing else is accepted
-HEAD = re.compile(r'^# switch2mac shader list.*\bgame=([0-9A-Fa-f]{16})\b.*\bengine=([\w.-]+)')   # a list's or a contribution's first line
+ROW = re.compile(r'^(S\t[0-9a-f]{16}_[a-z0-9]+\t\d+|C\t[0-9a-f]{16}_[a-z0-9]+|R\t[0-9a-f]+|M\t(?:[0-9a-f]{16}_[a-z0-9]+|-)\t[0-9a-f]+)$')   # keys, stages, render state and mesh pipeline state as hex: nothing else is accepted
+HEAD = re.compile(r'^# (?:native|switch2mac) shader list.*\bgame=([0-9A-Fa-f]{16})\b.*\bengine=([\w.-]+)')   # a list's or a contribution's first line; switch2mac reads older files
 ATTACH = re.compile(r'https://github\.com/(?:user-attachments/files|[\w.-]+/[\w.-]+/files)/[^\s)\]>"]+')
 LABEL = 'shader-list'
 
@@ -132,7 +132,9 @@ def pinned_by(gs, engine):   # the one build of these whose game.json ever named
 def build_for(gs, engine):   # the build a contribution belongs to, or None when that is not certain (lists never mix)
     kind = lambda e: e.rsplit('-', 1)[0] if e != 'switch2mac' else e
     exact = [g for g in gs if g['engine_id'] == engine]
-    if exact: return exact[0] if len(exact) == 1 else None
+    if exact:
+        if len(exact) == 1 or len({g['list'] for g in exact}) == 1: return exact[0]
+        return None
     same = [g for g in gs if kind(g['engine_id']) == kind(engine)]
     return same[0] if len(same) == 1 else pinned_by(same, engine) if same else None
 
@@ -159,10 +161,14 @@ def check(g, text, drop_unknown):   # (rows to add, problems): problems refuse t
     return got, bad, unknown
 
 
-def row_keys(r):   # the shader keys a row names: S / C its key; R the keys inside its render pipeline key (hex of ASCII '<16 hex>_<variant>' fields)
-    t, v = r.split('\t')[:2]
+def row_keys(r):   # the shader keys a row names: S / C its key; R / M the keys inside its pipeline state (hex of ASCII '<16 hex>_<variant>' fields)
+    t, v, *rest = r.split('\t')
     if t in 'SC': return [v[:16]]
-    try: return [k.decode() for k in re.findall(rb'([0-9a-f]{16})_', bytes.fromhex(v))]
+    try:
+        keys = [v[:16]] if t == 'M' and v != '-' else []
+        for pipeline in (v, *rest):
+            keys += [k.decode() for k in re.findall(rb'([0-9a-f]{16})_', bytes.fromhex(pipeline))]
+        return keys
     except ValueError: return []
 
 
@@ -250,7 +256,7 @@ def main():
         if not user.exists(): sys.exit(f'{user} does not exist yet: play the game first')
         have = set(rows(g['list'].read_text())); new = [r for r in dict.fromkeys(rows(user.read_text())) if r not in have]
         out = Path(f'shader-list-{g["title_id"]}.txt')
-        out.write_text(f'# switch2mac shader list contribution\tgame={g["title_id"]}\tengine={g["engine_id"]}\n' + ''.join(r + '\n' for r in new))
+        out.write_text(f'# native shader list contribution\tgame={g["title_id"]}\tengine={g["engine_id"]}\n' + ''.join(r + '\n' for r in new))
         print(f'{len(new)} new rows → {out.resolve()}' + ('' if new else ' (nothing to send)'))
     elif a[0] == 'merge' and len(a) >= 3:
         g = game(a[1], build); n = 0

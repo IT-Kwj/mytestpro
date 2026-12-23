@@ -68,6 +68,32 @@
    "version_names": {
     "v2031616": "13.0.5"
    }
+  },
+  {
+   "id": "nxnative-lan",
+   "name": "nxnative 联机版",
+   "versions": [
+    "v2031616"
+   ],
+   "engine": {
+    "kind": "nxnative",
+    "repo": "https://github.com/seedds/nxnative",
+    "commit": "5aac12194ecc27109f5dc67f0c3b1c899862ffe2"
+   },
+   "shader_list": "shader_list-nxnative.tsv",
+   "lan_only": true,
+   "language": "zh-Hans",
+   "app_name": "任天堂明星大乱斗 特别版 联机版",
+   "bundle_id": "org.nxnative.01006a800016e000.lan",
+   "switches": [
+    "DM_FOCUS_KEEP=1",
+    "DM_NETWORK=off",
+    "DM_LANG=zh-Hans"
+   ],
+   "about": "Hermit LAN build for Super Smash Bros. Ultimate 13.0.5 (v2031616): local LAN, Eglantine public rooms and direct IP/port only. No Nextendo; compatible host-side cheats can be bundled with --cheats.",
+   "version_names": {
+    "v2031616": "13.0.5"
+   }
   }
  ],
  "disk_gb": 30,

@@ -15,7 +15,10 @@ static NSWindow *s_win;
 // The dialog's "?" button: what is sent, in plain words (the README's "Is sending safe?"); it leaves the dialog open
 @interface S2MShareHelp : NSObject <NSAlertDelegate> @end
 @implementation S2MShareHelp
-- (BOOL)alertShowHelp:(NSAlert *)a { (void)a; [NSWorkspace.sharedWorkspace openURL:[NSURL URLWithString:@"https://github.com/azmasm/hermit#is-sending-safe"]]; return YES; }
+- (BOOL)alertShowHelp:(NSAlert *)a {
+    a.informativeText = @"The file contains only shader identifiers and numeric timings. It contains no game files, saves, account information, paths, or device identifiers.";
+    return YES;
+}
 @end
 static NSArray<NSString *> *list_rows(NSString *path) {
     NSString *t = path ? [NSString stringWithContentsOfFile:path encoding:NSUTF8StringEncoding error:nil] : nil; if (!t) return @[];
@@ -39,7 +42,7 @@ static void share_at_close(void) {
     NSMutableSet *have = [NSMutableSet setWithArray:list_rows([@(shmap).stringByDeletingLastPathComponent stringByAppendingPathComponent:@"pso_manifest.tsv"])];
     [have addObjectsFromArray:list_rows(sent)];
     NSMutableArray *rows = [NSMutableArray array]; for (NSString *r in list_rows(user)) if (![have containsObject:r]) [rows addObject:r];
-    NSString *head = [NSString stringWithFormat:@"# switch2mac shader list contribution\tgame=%@\tengine=%@\n# %@: shaders and pipelines this Mac built that the app's shared list lacks. Identifiers only, no game data.\n", tid, engine, game];
+    NSString *head = [NSString stringWithFormat:@"# native shader list contribution\tgame=%@\tengine=%@\n# %@: shaders and pipelines this Mac built that the app's shared list lacks. Identifiers only, no game data.\n", tid, engine, game];
     write_rows(contrib, head, rows);
     LOG("front end: shader list contribution: %lu rows (%s)", (unsigned long)rows.count, contrib.fileSystemRepresentation);
     const char *off = getenv("S2M_SHARE"); if ((off && !strcmp(off, "0")) || [engine hasSuffix:@"-untested"] || [engine isEqualToString:@"unknown"]) return;   // unknown: no list takes it (#175), so it is not asked for
@@ -49,7 +52,7 @@ static void share_at_close(void) {
     if ((NSInteger)rows.count < next) return;
     NSAlert *a = [NSAlert new];
     a.messageText = [NSString stringWithFormat:@"Help others play %@ without stutters?", game];
-    a.informativeText = [NSString stringWithFormat:@"Your Mac prepared %lu shaders the shared list doesn't have yet. Send opens a GitHub form and shows the file: drag it in and press Create.\n\n"
+    a.informativeText = [NSString stringWithFormat:@"Your Mac prepared %lu shaders the shared list doesn't have yet. Send shows the prepared file so it can be uploaded.\n\n"
                          "The file is only a list of shader IDs: no game files, no saves, nothing about you. (? explains more.)", (unsigned long)rows.count];
     [a addButtonWithTitle:@"Send"]; [a addButtonWithTitle:@"Remind me later"]; [a addButtonWithTitle:@"Stop reminding"];
     static S2MShareHelp *help; if (!help) help = [S2MShareHelp new];
@@ -64,11 +67,16 @@ static void share_at_close(void) {
     write_rows(out, head, rows);
     NSMutableArray *all = [list_rows(sent) mutableCopy]; [all addObjectsFromArray:rows]; write_rows(sent, @"", all);   // sent: never offered again
     [NSFileManager.defaultManager removeItemAtPath:contrib error:nil]; [u setInteger:every forKey:@"s2m.share.next"];   // sent: only the dated file stays, the one to drag in (an emptied contribution file beside it got attached instead, #23 #24)
-    const char *rp = getenv("S2M_SHARE_REPO"); NSString *repo = rp && *rp ? @(rp) : @"https://github.com/azmasm/hermit";
+    const char *rp = getenv("S2M_SHARE_REPO"); NSString *repo = rp && *rp ? @(rp) : @"";
     NSMutableCharacterSet *cs = [NSCharacterSet.URLQueryAllowedCharacterSet mutableCopy]; [cs removeCharactersInString:@"+&=?/#"];
     NSString *title = [NSString stringWithFormat:@"[Shader list] %@: %lu rows", game, (unsigned long)rows.count];
-    NSURL *url = [NSURL URLWithString:[NSString stringWithFormat:@"%@/issues/new?template=shader-list.yml&title=%@&game=%@", repo,
-                                       [title stringByAddingPercentEncodingWithAllowedCharacters:cs], [[NSString stringWithFormat:@"%@ (%@)", game, tid] stringByAddingPercentEncodingWithAllowedCharacters:cs]]];
+    NSURL *url = nil;
+    if (repo.length) {
+        NSString *address = [NSString stringWithFormat:@"%@/issues/new?template=shader-list.yml&title=%@&game=%@", repo,
+                             [title stringByAddingPercentEncodingWithAllowedCharacters:cs],
+                             [[NSString stringWithFormat:@"%@ (%@)", game, tid] stringByAddingPercentEncodingWithAllowedCharacters:cs]];
+        url = [NSURL URLWithString:address];
+    }
     [NSWorkspace.sharedWorkspace activateFileViewerSelectingURLs:@[[NSURL fileURLWithPath:out]]];
     if (url) [NSWorkspace.sharedWorkspace openURL:url];
     LOG("front end: shader list: %lu rows to send in %s", (unsigned long)rows.count, out.fileSystemRepresentation);

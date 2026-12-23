@@ -794,9 +794,12 @@ def use_engine(g):   # Hermit's engine at the commit the game pins, fetched once
     return NX
 
 
-def engine_dir(g):   # the game's engine at its pinned commit (game.json "engine": upstream nxnative or pokopia-native), fetched once: that commit only, no history
-    eng = g['engine']; d = ENGINES / f'{eng["kind"]}-{eng["commit"][:12]}'
-    if (d / '.git').is_dir() and not d.with_name(d.name + '.part').exists(): return d
+def engine_dir(g, variant=''):   # the game's engine at its pinned commit (game.json "engine": upstream nxnative or pokopia-native), fetched once: that commit only, no history
+    eng = g['engine']; d = ENGINES / (f'{eng["kind"]}-{eng["commit"][:12]}' + (f'-{variant}' if variant else ''))
+    marker = d / '.git'
+    if marker.exists() and not d.with_name(d.name + '.part').exists():
+        head = subprocess.run(['git', '-C', d, 'rev-parse', 'HEAD'], capture_output=True, text=True)
+        if head.returncode == 0 and head.stdout.strip() == eng['commit']: return d   # .git is a directory in a clone, a file in a worktree
     say(f'engine: {eng["kind"]} {eng["commit"][:12]} from {eng["repo"]} (once)')
     tmp = d.with_name(d.name + '.part'); shutil.rmtree(tmp, ignore_errors=True); tmp.mkdir(parents=True)
     for c in (['init', '-q'], ['remote', 'add', 'origin', eng['repo']], ['fetch', '-q', '--depth', '1', 'origin', eng['commit']], ['checkout', '-q', 'FETCH_HEAD']): run(['git', '-C', tmp] + c)
@@ -903,6 +906,42 @@ def launcher_window(nx):   # Hermit's "Ready to play" window in place of nxnativ
     if not all(k in m for k in need) or 'dm_mac_launcher' not in lw.read_text(errors='replace'):
         print("  settings window: nxnative's own (this engine's launcher model is older than Hermit's window needs)"); return
     src = launcher_source()
+    prewarm = Path(nx) / 'dm/ios/Sources/PrewarmUpload.swift'
+    if b'dm_prewarm_manifest_update_cli' not in src:   # newer templates already carry this hook
+        if prewarm.is_file() and 'enum PrewarmManifestUpdate' in prewarm.read_text(errors='replace'):
+            src += b'''
+
+/// The Mac launcher's `--update-prewarm` command (launcher.c): run nxnative's manifest updater without the window.
+@_cdecl("dm_prewarm_manifest_update_cli")
+public func dmPrewarmManifestUpdateCLI() -> Int32 {
+    func emit(_ fields: [String: Any]) {
+        if let data = try? JSONSerialization.data(withJSONObject: fields, options: [.sortedKeys]),
+           let line = String(data: data, encoding: .utf8) {
+            print(line)
+        }
+        fflush(stdout)
+    }
+    guard PrewarmManifestUpdate.available else { emit(["result": "unavailable"]); return 2 }
+    var outcome: PrewarmManifestUpdate.Result?
+    PrewarmManifestUpdate.update { outcome = $0 }
+    while outcome == nil { _ = RunLoop.main.run(mode: .default, before: Date(timeIntervalSinceNow: 0.1)) }
+    switch outcome! {
+    case .updated(let n): emit(["result": "updated", "pipelines": n]); return 0
+    case .upToDate(let n): emit(["result": "up_to_date", "pipelines": n]); return 0
+    case .notFound: emit(["result": "not_found"]); return 0
+    case .failed(let message): emit(["result": "failed", "message": message]); return 1
+    }
+}
+'''
+        else:
+            src += b'''
+
+@_cdecl("dm_prewarm_manifest_update_cli")
+public func dmPrewarmManifestUpdateCLI() -> Int32 {
+    print("{\\"result\\":\\"unavailable\\"}")
+    return 2
+}
+'''
     if lw.read_bytes() != src: lw.write_bytes(src); print("  settings window: Hermit's Ready to play")
 
 
@@ -1114,10 +1153,72 @@ def pokopia_refresh(a, tid, w, e):   # pokopia-native's own refresh: the shaders
 
 
 def engine_build(a, tid, w, e):   # a game on another engine: its own builder does it all (game files, code, shaders, host, app), checking the version itself
-    g = GAMES[tid]; eng = g['engine']; d = None if eng.get('release') else engine_dir(g); dump = Path(a.dump).expanduser().resolve()   # a pinned release: no source to fetch
+    lan = bool(getattr(a, 'lan', False))
+    release_id = ""
+    g = GAMES[tid]; eng = g['engine']; build_id = g['build']['id']; dump = Path(a.dump).expanduser().resolve()
+    lan_builds = {
+        '0400C3F00006E000': {'no-lag-kart-190', 'no-lag-kart'},
+        '0400380020056000': {'nxnative-lan'},
+        '01006A800016E000': {'nxnative-lan'},
+        '0100B04011742000': {'nxnative-lan'},
+    }
+    if lan and build_id not in lan_builds.get(tid, set()):
+        sys.exit('--lan builds Mario Kart World 1.9.0 with --engine no-lag-kart-190 '
+                 '(or its 1.8.0 no-lag-kart build), Splatoon Raiders v65536 with --engine nxnative-lan, '
+                 'Super Smash Bros. Ultimate 13.0.5 or Monster Hunter Rise 16.0.2 '
+                 'with --engine nxnative-lan')
+    if g['build'].get('lan_only') and not lan:
+        sys.exit(f'{g["build"]["name"]} is a LAN-only build: pass --lan')
+    variant = 'lan190' if lan and build_id == 'no-lag-kart-190' else 'lan' if lan else ''
+    d = None if eng.get('release') else engine_dir(g, variant)   # a pinned release has no source to fetch
+    if lan:
+        app_name = g['build'].get('app_name') or g.get('app_name')
+        g = dict(g, app_name=app_name or f'{g["name"]} LAN')
+        release_id = 'lan-' + hashlib.sha256(
+            f'{eng["commit"]}:{g["build"]["id"]}:{tid}:lan-v1'.encode()
+        ).hexdigest()[:12]
     if sys.version_info < (3, 12): sys.exit(f'{eng["kind"]}\'s builder needs Python 3.12 or later: make .venv again with a newer python3 (./hermit.py setup)')
     print(f'  {g["name"]} ({tid}): built with {eng["kind"]} ' + (eng['release']['tag'] if eng.get('release') else eng['commit'][:12]))
     e = {k: v for k, v in e.items() if k != 'DMSH_BORDER_EMU'}   # Mario Kart World's translator setting, not this engine's
+    if lan:
+        e = dict(e, S2M_RELEASE_ID=release_id, **{
+            '0400C3F00006E000': {
+                'S2M_LAN_GAME_NAME': 'Mario Kart World',
+                'S2M_LAN_GAME_SSID': 'Mario Kart World LAN',
+                'S2M_LAN_GAME_MATCH_NAMES': 'mario kart world,mkw',
+                'S2M_LAN_BUILD_FAMILY': 'no-lag-kart-1.9.0-lan' if build_id == 'no-lag-kart-190' else 'no-lag-kart-1.8.0-lan',
+                'S2M_LAN_EGLANTINE_GAME_ID': '288445811711729664',
+                'S2M_LAN_NEXTENDO': '0',
+                'S2M_LAN_PROFILE_DIR': str(ROOT / 'tools/engine/lan/profiles/mkw190') if build_id == 'no-lag-kart-190' else '',
+            },
+            '0400380020056000': {
+                'S2M_LAN_GAME_NAME': 'Splatoon Raiders',
+                'S2M_LAN_GAME_SSID': 'Splatoon Raiders LAN',
+                'S2M_LAN_GAME_MATCH_NAMES': 'splatoon raiders,涂击队',
+                'S2M_LAN_BUILD_FAMILY': 'nxnative-v65536-lan',
+                'S2M_LAN_EGLANTINE_GAME_ID': '288291949340090368',
+                'S2M_LAN_NEXTENDO': '0',
+                'S2M_LAN_PROFILE_DIR': '',
+            },
+            '01006A800016E000': {
+                'S2M_LAN_GAME_NAME': 'Super Smash Bros. Ultimate',
+                'S2M_LAN_GAME_SSID': 'Super Smash Bros. Ultimate LAN',
+                'S2M_LAN_GAME_MATCH_NAMES': 'super smash bros ultimate,super smash bros.,ssbu,大乱斗,任天堂明星大乱斗',
+                'S2M_LAN_BUILD_FAMILY': 'nxnative-v2031616-lan',
+                'S2M_LAN_EGLANTINE_GAME_ID': '72174692027785216',
+                'S2M_LAN_NEXTENDO': '0',
+                'S2M_LAN_PROFILE_DIR': '',
+            },
+            '0100B04011742000': {
+                'S2M_LAN_GAME_NAME': 'Monster Hunter Rise',
+                'S2M_LAN_GAME_SSID': 'Monster Hunter Rise LAN',
+                'S2M_LAN_GAME_MATCH_NAMES': 'monster hunter rise,mhr,怪物猎人：崛起,怪物猎人崛起,崛起',
+                'S2M_LAN_BUILD_FAMILY': 'nxnative-v2228224-lan',
+                'S2M_LAN_EGLANTINE_GAME_ID': '72251383255146496',
+                'S2M_LAN_NEXTENDO': '0',
+                'S2M_LAN_PROFILE_DIR': '',
+            },
+        }[tid])
     w.mkdir(parents=True, exist_ok=True); app = w / app_file(g)
     untested = g['build'].get('untested')
     if untested: print(f'  UNTESTED: {g["name"]} on {KINDS[eng["kind"]]}, with a profile it guesses from the game\'s files. It may stop partway or not start.')
@@ -1132,16 +1233,24 @@ def engine_build(a, tid, w, e):   # a game on another engine: its own builder do
         P.plan(2); P.stage('engine', f'{eng["kind"]} {eng["commit"][:12]} with Hermit\'s overlay and settings')
         if eng['kind'] == 'pokopia-native':   # its nxnative tree, patched with xFractals' Switch 2 changes: nxnative's own builder, which guesses a profile for any game
             run([py(), d / 'nxs2.py', 'setup', '--no-ios'], env=e, cwd=d); nx = d / 'nxnative'; e = dict(e, NXNATIVE=str(nx))
-        run([py(), ROOT / 'tools/engine/patch.py', nx], env=dict(e, DM_GAME=tid)); launcher_window(nx)
+        patch_env = dict(e, DM_GAME=tid)
+        if lan: patch_env.update(S2M_LAN='1')
+        run([py(), ROOT / 'tools/engine/patch.py', nx], env=patch_env); launcher_window(nx)
         if not untested:
-            seed = w / f'{tid}-engine-seed.tsv'   # the engine's own seed list at its pinned commit, then the game's shared list after it
-            seed.write_text(subprocess.run(['git', '-C', nx, 'show', f'HEAD:dm/games/{tid}/pso_manifest.tsv'], capture_output=True, text=True).stdout)
+            seed = None
+            if not g['build'].get('shader_list_only'):
+                seed = w / f'{tid}-engine-seed.tsv'   # the engine's own seed list at its pinned commit, then the game's shared list after it
+                seed.write_text(subprocess.run(['git', '-C', nx, 'show', f'HEAD:dm/games/{tid}/pso_manifest.tsv'], capture_output=True, text=True).stdout)
             ship_list(tid, nx / f'dm/games/{tid}/pso_manifest.tsv', seed)
-        sw = w / 'app_switches.txt'; sw.write_text(app_switches(g) + '\n')
+        sw = w / 'app_switches.txt'
+        sw.write_text(app_switches(g) + '\n' +
+                      (f'DM_LDN=1\nS2M_RELEASE_ID={release_id}\n' if lan else ''))
         lang = g.get('build', {}).get('language') or g.get('language')   # a game's packed default language (game.json "language"), e.g. Donkey Kong Bananza's zh-Hans
         lang_args = ['--language', lang] if lang else []
-        app_name = g.get('app_name')
+        app_name = g['build'].get('app_name') or g.get('app_name')
         app_name_args = ['--app-name', app_name] if app_name else []   # game.json "app_name": a localized App name without changing the upstream game name
+        bundle_id = g['build'].get('bundle_id') or g.get('bundle_id')
+        bundle_args = ['--bundle-id', bundle_id] if bundle_id else []
         P.end()
         icon_args = []
         if getattr(a, 'icon', None):
@@ -1177,7 +1286,7 @@ def engine_build(a, tid, w, e):   # a game on another engine: its own builder do
             s1 = ['--title-id', tid]
         run([py(), nx / 'scripts/build_ipa_from_nsp.py', dump, '--platform', 'mac-app', '--allow-other-metal', '--env-file', sw,
              '--work-dir', w / tid, '-o', app, '--progress', 'json' if P.json else 'lines'] + (['-k', Path(a.keys).expanduser().resolve()] if DUMP_S1 else [])
-            + (['--seen-shaders'] if getattr(a, 'quick', False) else []) + icon_args + cheat_args + lang_args + app_name_args + s1
+            + (['--seen-shaders'] if getattr(a, 'quick', False) else []) + icon_args + cheat_args + lang_args + app_name_args + bundle_args + s1
             + eng.get('args', []), env=e, cwd=nx, shift=P.k if P.json else None)
     elif eng['kind'] == 'macnativegames':   # MacNativeGames (ly05010419, MIT): its own runtime and builder (build_app.py) for Tears of the Kingdom and Breath of the Wild
         ns2 = not DUMP_S1 and g.get('console') != 'switch'   # a Switch 2 port (Ocarina of Time): build_app.py reads the dump folder or the .nup itself, with no keys
@@ -1684,6 +1793,7 @@ def main():
     sub = ap.add_subparsers(dest='cmd', required=True)
     sub.add_parser('setup'); bp = sub.add_parser('build'); bp.add_argument('dump')
     bp.add_argument('--engine', help='a game with several builds: build this one (see: builds <dump>) instead of the one chosen for this Mac')
+    bp.add_argument('--lan', action='store_true', help='Mario Kart World, Splatoon Raiders, Super Smash Bros. Ultimate or Monster Hunter Rise: build the LAN host; run the release hardening steps before distribution')
     bp.add_argument('--quick', action='store_true', help='nxnative builds: only the shaders the game\'s playtests used (its shader_seen.tsv), for testing a change in minutes; a full build afterwards fills in the rest')
     bp.add_argument('--icon', help='nxnative builds: a JPEG or PNG the app uses as its icon (dumps and NUP without control data have none)')
     sp = sub.add_parser('builds'); sp.add_argument('dump', help='a dump folder, a title ID or a games/ folder name')

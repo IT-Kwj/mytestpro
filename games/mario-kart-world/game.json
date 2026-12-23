@@ -77,6 +77,36 @@
    }
   },
   {
+   "id": "no-lag-kart-190",
+   "name": "No Lag Kart 1.9.0 联机版",
+   "engine": {
+    "kind": "nxnative",
+    "repo": "https://github.com/kingbumi31/no-lag-kart",
+    "commit": "033cbe594bf8e0553320bc1dc343869921b541d2"
+   },
+   "versions": [
+    "v0"
+   ],
+   "nup_only": true,
+   "lan_only": true,
+   "plays": "Mario Kart World 1.9.0 (.nup)",
+   "language": "zh-Hans",
+   "app_name": "马车世界 1.9.0 联机版",
+   "bundle_id": "org.nxnative.0400c3f00006e000.nolag190",
+   "switches": [
+    "DM_FOCUS_KEEP=1",
+    "DM_NETWORK=off",
+    "DM_NVN_SKIP_FS=none",
+    "DM_LANG=zh-Hans"
+   ],
+   "shader_list": "shader_list-no-lag-kart-190.tsv",
+   "shader_list_only": true,
+   "about": "kingbumi31's No Lag Kart (MIT) with the recovered Mario Kart World 1.9.0 profile, 60 fps stepping, whole pipelines, layered reflection filters, MetalFX, Game Mode, segmented submission and the 12,523-row warm-up list. Local multiplayer only: LAN, Eglantine public rooms and direct IP/port. No Nextendo.",
+   "version_names": {
+    "v0": "1.9.0"
+   }
+  },
+  {
    "id": "nxnative-mkw",
    "name": "Thijs2004's 1.8.0 version",
    "engine": {
