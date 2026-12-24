@@ -1,12 +1,12 @@
 # Mina the Hollower – Nintendo Switch 2 Edition
 
-Title ID `0400DCD01F306000`, base game. Added automatically when [nxnative](https://github.com/seedds/nxnative) added its profile: see [nxnative's notes on it](https://github.com/seedds/nxnative/tree/128bddda7b64bb9e88158fab85c38a6d6e1fcd67/dm/games/0400DCD01F306000) for how far it plays and on which Mac.
+Title ID `0400DCD01F306000`, base game. Added automatically when [nxnative](https://github.com/seedds/nxnative) added its profile: see [nxnative's notes on it](https://github.com/seedds/nxnative/tree/0e1eb3e63f280b3e6d73c97977d865ad628f4391/dm/games/0400DCD01F306000) for how far it plays and on which Mac.
 
 Built with nxnative's own builder at the commit `game.json` names (fetched once into `./engines`), with Hermit's front end added (`tools/engine/patch.py`): the game starts at once, **key 1** is the performance overlay and **key 2** the settings.
 
 | What | |
 |---|---|
-| Profile and notes | [nxnative `dm/games/0400DCD01F306000`](https://github.com/seedds/nxnative/tree/128bddda7b64bb9e88158fab85c38a6d6e1fcd67/dm/games/0400DCD01F306000) |
+| Profile and notes | [nxnative `dm/games/0400DCD01F306000`](https://github.com/seedds/nxnative/tree/0e1eb3e63f280b3e6d73c97977d865ad628f4391/dm/games/0400DCD01F306000) |
 | Dump folder | `base/` (exefs and romfs) |
 
 ## Shared shader list
