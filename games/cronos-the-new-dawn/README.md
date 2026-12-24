@@ -1,12 +1,12 @@
 # Cronos: The New Dawn
 
-Title ID `040023502410A000`, update v655360. Added automatically when [nxnative](https://github.com/seedds/nxnative) added its profile: see [nxnative's notes on it](https://github.com/seedds/nxnative/tree/4a90cf72a6b7dd106700bb2fd0302accf8dfe5e1/dm/games/040023502410A000) for how far it plays and on which Mac.
+Title ID `040023502410A000`, update v655360. Added automatically when [nxnative](https://github.com/seedds/nxnative) added its profile: see [nxnative's notes on it](https://github.com/seedds/nxnative/tree/0e1eb3e63f280b3e6d73c97977d865ad628f4391/dm/games/040023502410A000) for how far it plays and on which Mac.
 
 Built with nxnative's own builder at the commit `game.json` names (fetched once into `./engines`), with Hermit's front end added (`tools/engine/patch.py`): the game starts at once, **key 1** is the performance overlay and **key 2** the settings.
 
 | What | |
 |---|---|
-| Profile and notes | [nxnative `dm/games/040023502410A000`](https://github.com/seedds/nxnative/tree/4a90cf72a6b7dd106700bb2fd0302accf8dfe5e1/dm/games/040023502410A000) |
+| Profile and notes | [nxnative `dm/games/040023502410A000`](https://github.com/seedds/nxnative/tree/0e1eb3e63f280b3e6d73c97977d865ad628f4391/dm/games/040023502410A000) |
 | Dump folder | `base/` and `updates/655360/` |
 
 ## Shared shader list
