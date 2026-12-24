@@ -1,0 +1,29 @@
+{
+ "title_id": "0100512005AD2000",
+ "name": "Atelier Lydie & Suelle: The Alchemists and the Mysterious Paintings",
+ "version": "1.0.0, 1.0.7",
+ "console": "switch",
+ "check": "daily",
+ "builds": [
+  {
+   "id": "nxnative",
+   "name": "nxnative",
+   "versions": [
+    "v0",
+    "v458752"
+   ],
+   "version_names": {
+    "v0": "1.0.0",
+    "v458752": "1.0.7"
+   },
+   "engine": {
+    "kind": "nxnative",
+    "repo": "https://github.com/seedds/nxnative",
+    "commit": "8a723e70fac653922f028e6a46632664aade6b17"
+   },
+   "shader_list": "shader_list.tsv",
+   "about": "nxnative's profile (1.0.0, 1.0.7) with Hermit's overlay and key-2 settings: see its notes for how far it plays."
+  }
+ ],
+ "disk_gb": 30
+}
