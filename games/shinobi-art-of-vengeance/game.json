@@ -17,7 +17,7 @@
    "engine": {
     "kind": "nxnative",
     "repo": "https://github.com/seedds/nxnative",
-    "commit": "5aac12194ecc27109f5dc67f0c3b1c899862ffe2"
+    "commit": "0e1eb3e63f280b3e6d73c97977d865ad628f4391"
    },
    "shader_list": "shader_list.tsv",
    "about": "nxnative's profile (1.21) with Hermit's overlay and key-2 settings: see its notes for how far it plays."
