@@ -1,0 +1,11 @@
+{
+ "title_id": "040097F018538001",
+ "name": "DAVE THE DIVER – Nintendo Switch 2 Edition",
+ "version": "base game",
+ "engine": {
+  "kind": "nxnative",
+  "repo": "https://github.com/seedds/nxnative",
+  "commit": "aaeb58f386bfecbce244e4527b87f1934b2be948"
+ },
+ "disk_gb": 50
+}
