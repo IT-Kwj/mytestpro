@@ -1,0 +1,11 @@
+{
+ "title_id": "0400C3F0272EE000",
+ "name": "Starsand Island",
+ "version": "update v524288",
+ "engine": {
+  "kind": "nxnative",
+  "repo": "https://github.com/seedds/nxnative",
+  "commit": "1ba89449b8696f6893ae1d66ef5fe28d844ef46e"
+ },
+ "disk_gb": 50
+}
