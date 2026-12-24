@@ -1,0 +1,27 @@
+{
+ "title_id": "01002D601ADBA000",
+ "name": "RAIDOU Remastered: The Mystery of the Soulless Army",
+ "version": "1.10",
+ "console": "switch",
+ "check": "daily",
+ "builds": [
+  {
+   "id": "nxnative",
+   "name": "nxnative",
+   "versions": [
+    "v262144"
+   ],
+   "version_names": {
+    "v262144": "1.10"
+   },
+   "engine": {
+    "kind": "nxnative",
+    "repo": "https://github.com/seedds/nxnative",
+    "commit": "1b201153324211b019e80f711ec768dcb1a41010"
+   },
+   "shader_list": "shader_list.tsv",
+   "about": "nxnative's profile (1.10) with Hermit's overlay and key-2 settings: see its notes for how far it plays."
+  }
+ ],
+ "disk_gb": 30
+}
