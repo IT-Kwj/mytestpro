@@ -88,9 +88,9 @@ session request repeats the game ID, and the Worker rejects the request unless
 that exact game grant is active.
 
 Only `game_catalog.enabled = 1` games can request authorization. Mario Kart
-World, Splatoon Raiders, Super Smash Bros. Ultimate and Monster Hunter Rise are
-enabled by default with their own independent grants. Other games stay
-disabled until they have a LAN build to attach to.
+World, Splatoon Raiders, Super Smash Bros. Ultimate, Monster Hunter Rise and
+Splatoon 3 are enabled by default with their own independent grants. Other
+games stay disabled until they have a LAN build to attach to.
 
 To add another game, insert its stable title ID and display name:
 

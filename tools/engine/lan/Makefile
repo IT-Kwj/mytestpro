@@ -8,7 +8,7 @@ TEST_CFLAGS = -DDM_LAN_AUTH_STUB
 
 .PHONY: check clean
 
-check: mkw190-config-test splatoon-lan-config-test smash-lan-config-test monster-hunter-lan-config-test dm_lan-test dm_lan_socket-test dm_eglantine-test dm_lan_eglantine-test dm_lan_eglantine_room-test dm_nextendo-test dm_nextendo_route-test dm_nextendo_dns-test dm_nextendo_auth-test nextendo-python-test dm_lan_auth-test dm_lan_auth_pow-test nextendo-auth-check probe_room
+check: mkw190-config-test splatoon-lan-config-test splatoon3-lan-config-test smash-lan-config-test monster-hunter-lan-config-test dm_lan-test dm_lan_socket-test dm_eglantine-test dm_lan_eglantine-test dm_lan_eglantine_room-test dm_nextendo-test dm_nextendo_route-test dm_nextendo_dns-test dm_nextendo_auth-test nextendo-python-test dm_lan_auth-test dm_lan_auth_pow-test nextendo-auth-check probe_room
 	./dm_lan-test
 	./dm_lan_socket-test
 	./dm_eglantine-test
@@ -30,6 +30,10 @@ mkw190-config-test: test_mkw190_profile.py patch.py
 .PHONY: splatoon-lan-config-test
 splatoon-lan-config-test: test_splatoon_lan_config.py patch.py
 	python3 test_splatoon_lan_config.py
+
+.PHONY: splatoon3-lan-config-test
+splatoon3-lan-config-test: test_splatoon3_lan_config.py patch.py
+	python3 test_splatoon3_lan_config.py
 
 .PHONY: smash-lan-config-test
 smash-lan-config-test: test_smash_lan_config.py patch.py

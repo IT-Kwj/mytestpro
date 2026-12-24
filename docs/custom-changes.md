@@ -13,6 +13,7 @@
 | poll 卡顿修复 | `tools/engine/patch.py`（`hle_net_poll()`） | 引擎 `hle_net.c` 的 poll 空等上限 100 ms | `build` 时 `patch.py` 自动应用 |
 | 马车世界局域网联机 | `hermit.py`、`tools/engine/lan/` | No Lag Kart 1.8.0 与 1.9.0 的独立 LAN 构建、本地局域网直连、Eglantine 公共/直连房间、LDN 和虚拟 socket 后端；1.9.0 不含 Nextendo 入口或传输 | 用 `build --engine no-lag-kart --lan` 构建 1.8.0，或用 `--engine no-lag-kart-190 --lan` 构建 1.9.0；正式打包见重建 Runbook |
 | 涂击队局域网联机 | `games/splatoon-raiders/game.json`、`hermit.py`、`tools/engine/lan/` | `nxnative-lan` 独立 LAN 构建，默认中文、独立 Bundle ID、LAN / 公共房间 / 直连，无 Nextendo；已安装版支持选择本机网卡（含 EasyTier `utun`） | 用 `build --engine nxnative-lan --lan` 构建；详见 [splatoon-raiders-lan-development.md](splatoon-raiders-lan-development.md) |
+| 斯普拉遁 3 局域网联机 | `games/splatoon-3/game.json`、`hermit.py`、`tools/engine/lan/` | nxnative `03ef9bb23b7e` 的 12.0.1 `nxnative-lan` 构建；LAN / Eglantine 公共房间 / IP 直连，无 Nextendo；默认中文和自定义 Logo | 在 `MKW` 分支直接用 `build --engine nxnative-lan --lan` 构建；详见 [splatoon-3-lan-development.md](splatoon-3-lan-development.md) |
 | 大乱斗局域网联机 | `games/super-smash-bros-ultimate/game.json`、`hermit.py`、`tools/engine/lan/` | nxnative `5aac12194ecc` 的 13.0.5 `nxnative-lan` 构建；LAN / Eglantine 公共房间 / IP 直连，无 Nextendo 和金手指；局域网模式支持选择本机网卡（含 EasyTier `utun`） | 在 `MKW` 分支直接用 `build --engine nxnative-lan --lan` 构建；详见 [super-smash-bros-ultimate-lan-development.md](super-smash-bros-ultimate-lan-development.md) |
 | 多游戏 LAN 在线授权 | [mario-kart-world-lan-authorization.md](mario-kart-world-lan-authorization.md)、[重建 Runbook](mario-kart-world-lan-rebuild-runbook.md)、`tools/engine/lan/cloudflare/auth/`、`tools/engine/lan/dm_lan_auth.m` | Cloudflare Worker + D1 + Access 的设备身份、按设备×游戏独立审批、Session Grant、撤销、Rate Limit、管理页和容量设计 | 控制面已部署到 `auth.gamex.de5.net`；Mac 启动页申请、Keychain P-256 身份、主机验签、代码签名检查和心跳门禁已接入；Release ID、AI 使用规则和联机条款随 App 打包；任一游戏授权不能解锁其他游戏；`dev` 永久本地保留、不推送 |
 | Nextendo 联机接入 | [nextendo-integration.md](nextendo-integration.md)、`tools/engine/lan/dm_nextendo*`、`tools/engine/lan/hle_nextendo_ssl.m`、`tools/engine/lan/nextendo/`、`tools/engine/s2m_launcher.swift` | 独立 Nextendo 标签、OAuth PKCE、Keychain 刷新令牌、游戏令牌/网络配置、`nextendo-v1` 按游戏授权和主机门禁 | 账号、ID Token、nifm/socket/DNS Nextendo 分支、域名路由、首版 Network.framework TLS 桥、本地契约服务、TCP/TLS 探针已实现；固定 LAN 引擎的 `dmhost` 已完整链接，游戏内 TLS 路径和 Pia 尚待验证；当前构建明确显示“传输层开发中”，不能开始 Nextendo 对局 |
@@ -7151,4 +7152,309 @@ work/restorepoints/mkw190-nolag-ios-reference-20261212
 - 验证完成：三个 `game.json` 通过 JSON 校验，无残留冲突标记，
   `make -C tools/engine/lan check` 全部通过；
 - 合并冲突已解决并加入 Git 索引，未自动提交或推送。
+
+###### 2026-12-15：删除大乱斗与怪物猎人 App 和构建缓存
+
+- 按用户要求删除怪物猎人的全部 App 副本：
+  - `/Applications/怪物猎人：崛起.app`
+  - `/Applications/怪物猎人：崛起 联机版.app`
+  - `work/怪物猎人：崛起.app`
+  - `work/怪物猎人：崛起 联机版.app`
+  - `work/怪物猎人：崛起 联机版 单Mac测试.app`
+- 删除构建、临时测试和运行时缓存：
+  - `work/01006A800016E000`（大乱斗构建缓存，约 36 GiB）
+  - `work/01006A800016E000-engine-seed.tsv`
+  - `work/switch-files/01006A800016E000`
+  - `work/mhr-single-mac-test`、`work/lan-single-mac-mhr`、
+    `work/mhr-lan.env`
+  - `Library/Application Support/nxnative/01006A800016E000/` 下的
+    `pso_archive`、`pso_user.tsv`、`shader-list-contribution.txt`、
+    `temp`、`temp_cache0`
+  - `Library/Application Support/nxnative/0100559011740000/` 下的
+    `pso_archive`（约 12 GiB）、`pso_user.tsv`、
+    `shader-list-contribution.txt`、`temp`
+  - 两个游戏在 `Library/Logs/nxnative/` 下的 `.log` 与 `.prev.log`
+- 保留：
+  - `Downloads/Mac编译/MXDLD`、`Downloads/Mac编译/GWLR` 原始游戏文件、
+    密钥和 logo；
+  - 怪物猎人正式分包上传目录；
+  - 两个游戏的 `save`、`save.work`、`save-backups` 和运行目录中的
+    `cheats`；
+  - 共享的 `engines/nxnative-*` 引擎源码和其他游戏文件。
+- 清理后磁盘可用空间由约 52 GiB 增至约 115 GiB。
+
+###### 2026-12-15：斯普拉遁 3（12.0.1）macOS nxnative 构建
+
+- 在 `games/splatoon-3/game.json` 中加入本项目的显示配置：
+  - `app_name`: `斯普拉遁 3`
+  - `language`: `zh-Hans`
+- 使用 `PSZS3` 作为游戏输入，包含基础版 `1.1.0` 和升级档
+  `12.0.1`（`v2883584`）；实际挂载 3 个去重后的 DLC：
+  - `100.img`：92 字节
+  - `101.img`：646 MB
+  - `102.img`：2.0 GB
+- 构建引擎：nxnative `03ef9bb23b7edd7df32857e5934a6a500ace4be2`。
+  构建器从已有的 `12.0.0`（`v2818048`）profile 派生
+  `12.0.1`（`v2883584`）配置。
+- 构建命令：
+  ```bash
+  .venv/bin/python hermit.py build \
+    "$HOME/Downloads/Mac编译/PSZS3" \
+    --engine nxnative \
+    --keys "$HOME/Downloads/Mac编译/prod.keys" \
+    --icon "$HOME/Downloads/Mac编译/PSZS3/logo.png" \
+    --progress lines
+  ```
+- 着色器：
+  - 共 31,231 个，全部编译完成（31,231/31,231）；
+  - 首次无缓存，29,114 个重新编译，2,878 个 Metal 库复用；
+  - 输出 `Contents/PlugIns/ShaderLibraries.bundle/Contents/Resources/msl/b-b8e43bbd5791.img`，约 6.9 GB。
+- 离线 Metal 管线归档：
+  - 针对 `applegpu_g15s` 生成，归档约 4.0 GB；
+  - 28 批 render 管线、额外 compute 合并，共 35 批；
+  - prewarm 导出 9,474 条唯一管线（来自 9,617 行）；
+  - 预热文件 10 个，共 634 MB，没有管线被 Metal 编译失败而遗漏。
+- 成品：
+  - 路径：`work/斯普拉遁 3.app`
+  - 总占用：23 GB
+  - `CFBundleDisplayName` 与 `CFBundleName`：`斯普拉遁 3`
+  - `CFBundleShortVersionString` 与 `CFBundleVersion`：`12.0.1`
+  - Bundle ID：`org.nxnative.0100c2500fc20000`
+  - `DMLanguage`：`zh-Hans`；`launcher.json` 中 `DM_LANG`
+    默认值也是 `zh-Hans`
+  - `launcher.json` 的启动页标签、选项和说明已为中文；
+    `Contents/MacOS/nxnative` 中确认包含 Hermit 中文启动页文案
+  - 图标来源：`Downloads/Mac编译/PSZS3/logo.png`（1068×1068 PNG），
+    生成的 `AppIcon.icns` 为 1024×1024，大小 3.6 MB
+- 检查结果：
+  - `codesign --verify --deep --strict` 通过（ad-hoc 签名）；
+  - App 内未发现 `.DS_Store`、日志、临时或诊断文件；
+  - 未安装到 `/Applications`，未启动游戏。
+- 兼容性提示：构建器提示 `12.0.1`（`v2883584`）不是当前
+  `0100C2500FC20000` profile 正式适配的版本（正式适配为
+  `12.0.0 / v2818048`）。因此只应用已验证匹配的 opt-in 补丁，
+  针对已登记版本的固定地址修复不会应用，实际运行表现需要进入游戏确认。
+- 本次构建后保留：
+  - `work/斯普拉遁 3.app`（23 GB）
+  - `work/0100C2500FC20000` 构建缓存（30 GB）
+- 构建结束时磁盘可用空间约 83 GiB；本次未删除其他游戏或用户文件。
+
+###### 斯普拉遁 3 存档替换
+
+- 来源存档：
+  `Downloads/Mac编译/PSZS3/【存档】全解锁存档（999技能碎片）/save.dat`
+  （353 KB，SHA-256
+  `30d3e2e3dfb41eb559fc5542cf9f63daaa60cc30ba87c95501e9c5c550100b84`）。
+- 替换前确认游戏未运行；原存档已备份到：
+  `~/Library/Application Support/nxnative/0100C2500FC20000/save-backups/manual-20261224-130706.eWqFl3/save/save.dat`
+  （17 KB，SHA-256
+  `48faacde3146420ede7f3328718c840d38ec6dd45016ddcfb0c36a7c59d0f3fc`）。
+- 已将来源存档写入：
+  - `~/Library/Application Support/nxnative/0100C2500FC20000/save/save.dat`
+  - `~/Library/Application Support/nxnative/0100C2500FC20000/save.work/save.dat`
+- 验证：两份目标文件与来源文件 `cmp` 一致，SHA-256 均为
+  `30d3e2e3dfb41eb559fc5542cf9f63daaa60cc30ba87c95501e9c5c550100b84`。
+
+###### 斯普拉遁 3 12.0.1 macOS 分卷压缩
+
+- 源 App：`work/斯普拉遁 3.app`，版本 `12.0.1`，约 23 GiB；
+  打包前 `codesign --verify --deep --strict` 通过，App 内无符号链接。
+- 上传目录：
+  `Downloads/Mac编译/PSZS3/斯普拉遁 3 12.0.1 macOS upload`。
+- 压缩包基名含版本号：`斯普拉遁 3 12.0.1 macOS`。
+- 使用 3 GiB 分卷命令：
+  ```bash
+  cd /Users/amid031799/Documents/GitHub/switch2mac/work
+  /usr/bin/zip -q -y -fz -n .img -s 3g -r \
+    "/Users/amid031799/Downloads/Mac编译/PSZS3/斯普拉遁 3 12.0.1 macOS upload/斯普拉遁 3 12.0.1 macOS.zip" \
+    "斯普拉遁 3.app" -x '*.DS_Store'
+  ```
+  App 内 `romfs.img`（9.4 GB）和着色器 `.img`（6.9 GB）均超过 4 GB，
+  按固定安全规则使用 `-n .img` 让大镜像原样存储，避免 Apple Info-ZIP
+  拆分超大 ZIP64 deflate 流时产生 CRC 错误；`-y` 保留符号链接语义。
+- 输出：
+  - `斯普拉遁 3 12.0.1 macOS.z01` 至 `.z06`：每卷 `3,221,225,472`
+    字节（3 GiB）；
+  - `斯普拉遁 3 12.0.1 macOS.zip`：`2,902,783,691` 字节（约 2.70 GiB）；
+  - 分卷物理总量 `22,230,136,523` 字节，上传目录 `du -sh` 为 `21G`；
+  - 上传目录含中文 `解压说明.txt`、指定群图片
+    `加微信进群获取免费更新，请备注mac原生游戏.png` 和
+    `斯普拉遁 3 12.0.1 macOS.sha256`。
+- `解压说明.txt` 严格使用 `docs/templates/解压说明模板.txt` 的 fastzip
+  固定模板，只替换标题、分卷基名（`.z01` 至 `.z06`）、`.zip`、`.sha256`
+  和 App 名。
+- 验证：
+  - `/opt/homebrew/bin/7zz t` 完整测试通过：`Everything is Ok`，
+    `Multivolume = +`，`Volumes = 7`，39 个目录、117 个文件，
+    解压后 `24,741,048,595` 字节，压缩后 `22,230,136,523` 字节；
+  - 归档目录确认包含 `Contents/MacOS/nxnative`、`dmhost`、
+    `AppIcon.icns`、`dm/env.txt`、`dm/launcher.json` 和全部 PlugIns，
+    未包含 `.DS_Store`；
+  - `shasum -a 256 -c`：6 个分卷、最终 `.zip`、`解压说明.txt` 和群图片
+    共 9 项全部 `OK`。
+- 本次未删除源 App、构建缓存、ROM、密钥或存档；打包结束时磁盘可用空间
+  约 61 GiB，未启动游戏。
+
+###### 2026-12-15：斯普拉遁 3 12.0.1 iOS/iPadOS 瘦 IPA 构建
+
+- 引擎与输入：
+  - nxnative `03ef9bb23b7edd7df32857e5934a6a500ace4be2`；
+  - 复用 Mac 构建缓存 `work/0100C2500FC20000`：
+    基础版 1.1.0 + 12.0.1 更新 `v2883584` + 3 个 DLC
+    （`aoc/100.img`、`101.img`、`102.img`）；
+  - 构建前运行 `.venv/bin/python tools/engine/patch.py
+    engines/nxnative-03ef9bb23b7e`，确认 iOS 启动页中文、中文权限提示、
+    画面模式和 `DM_SHADERS_IN_DOCS=1` 瘦 IPA 补丁已应用；
+    `bash -n dm/ios/tools/build_ipa.sh` 通过。
+- 构建命令：
+  ```bash
+  DM_SHADERS_IN_DOCS=1 .venv/bin/python \
+    engines/nxnative-03ef9bb23b7e/scripts/build_ipa_from_nsp.py \
+    "/Users/amid031799/Documents/GitHub/switch2mac/work/0100C2500FC20000" \
+    --platform ios --romfs separate --keep-extracted --gpu none \
+    --keys "/Users/amid031799/Downloads/Mac编译/prod.keys" \
+    --icon "/Users/amid031799/Downloads/Mac编译/PSZS3/logo.png" \
+    --language zh-Hans --app-name "斯普拉遁 3" \
+    -o "/Users/amid031799/Downloads/Mac编译/PSZS3-ios/output-slim/Splatoon3-slim.ipa" \
+    --progress lines
+  ```
+- 构建结果：
+  - 改写模块复用 `main`、`sdk`；shader split 复用 31,231 个 shader；
+  - iOS 着色器 31,231 / 31,231 完成，耗时 33:01，Shader Chain
+    `b8e43bbd5791`；
+  - Xcode 27.2 / iOS SDK 27.2，360 个源文件编译成功；
+  - 未生成 iPhone 管线归档（`--gpu none`），设备首次启动会自行构建
+    管线 bases。
+- 输出目录：`/Users/amid031799/Downloads/Mac编译/PSZS3-ios/output-slim`
+  - `Splatoon3-slim.ipa`：2,822,533,109 字节（约 2.6 GiB）
+    - SHA-256
+      `674875df78ef3061f93223b6d5cad772ef55348874a7cfb0050b08489b20dba8`
+  - `RomFS.img`：10,061,334,098 字节（约 9.4 GiB，APFS clone）
+    - SHA-256
+      `9ffc45933ea785e5a7fc7516c550783f2b2221acac5d8fbd5b2ff2297458fbd9`
+  - `msl/b-b8e43bbd5791.img`：3,690,948,114 字节（约 3.4 GiB，APFS clone）
+    - SHA-256
+      `f95850b762512a78457f11ad260079f8fbf76661625efbe9466ea3867cae911b`
+  - `RomFS.img.id`：
+    `DMROMFSID1 title=0100C2500FC20000 version=12.0.1 build=v2883584 size=10061334098 index=ea38aceabb558ac4`
+  - `SHA256SUMS.txt`、`iOS版本使用说明.txt`；
+  - `.ipa.idx` 已移到构建缓存
+    `work/0100C2500FC20000/Splatoon3-slim.ipa.idx`，输出目录不再保留。
+- 启动页与语言核验：
+  - IPA 内 `Payload/DmIOS.app/dm/launcher.json` 共 30 项设置；
+    所有 label/note/选项均已中文，仅保留 `HDR`、`MetalFX`、`Switch 2`
+    等产品或技术名称；
+  - `DM_LANG` 默认 `zh-Hans`（简体中文）；
+  - `DM_PICTURE_FIT` 为“画面模式”，提供
+    `全屏（保持比例）`（默认）、`平铺（裁切边缘）`、`拉伸（铺满屏幕）`；
+  - `Info.plist`：`CFBundleDisplayName=斯普拉遁 3`、`CFBundleShortVersionString=12.0.1`、
+    Bundle ID `org.nxnative.0100c2500fc20000`、最低系统 26.0、
+    `DMLanguage=zh-Hans`、`DMShowFPS=YES`、`DMChain=b8e43bbd5791`；
+  - 可执行文件字符串包含“开始游戏”“高级设置”“返回游戏设置”等中文文案；
+  - 应用图标来自 `PSZS3/logo.png`，IPA 内含 `Assets.car`、
+    `AppIcon60x60@2x.png`、`AppIcon76x76@2x~ipad.png`。
+- 瘦 IPA 与完整性核验：
+  - IPA 内无 `Payload/DmIOS.app/msl/` 条目、无 `_CodeSignature` /
+    `embedded.mobileprovision` / `CodeResources`，保持未签名；
+  - IPA 内 `dm/env.txt` 含 `DM_MSL_DIR=msl`；包含 3 个 DLC 镜像；
+  - IPA 为 arm64，只有真机切片，保留 `com.apple.developer.kernel.increased-memory-limit`；
+  - `unzip -tq` 通过；`7zz t` 显示 `Everything is Ok`，17 个目录、65 个文件，
+    解压后 2,972,945,974 字节、压缩后 2,822,533,109 字节；
+  - `shasum -a 256 -c SHA256SUMS.txt`：IPA、RomFS.img、msl 三项全部 `OK`。
+- 兼容性提示：当前正式 profile 是 `12.0.0 / v2818048`，本次 iOS 包是从其
+  派生的 `12.0.1 / v2883584`；profile 明确把 iOS（包括 `pad_layout`）
+  列为未验证，尚未进行任何 iPhone/iPad 实机测试，启动、渲染和虚拟按键
+  仍有兼容性风险。
+- 本次未签名、未安装、未启动 iOS App；未删除源 App、构建缓存、ROM、
+  密钥或存档。输出目录逻辑占用约 15 GiB（RomFS 与 msl 为 APFS clone），
+  构建结束时磁盘可用约 45 GiB。
+
+###### 2026-12-15：斯普拉遁 3 12.0.1 Mac 联机版构建
+
+- 新增本项目 `nxnative-lan` 构建配置：
+  - `games/splatoon-3/game.json` 增加 `nxnative-lan` 入口，App 名
+    `斯普拉遁 3 联机版`、Bundle ID
+    `org.nxnative.0100c2500fc20000.lan`、默认语言 `zh-Hans`；
+  - `hermit.py` 增加 Splatoon 3 的 LAN 构建 ID、游戏身份、
+    Build Family `nxnative-v2883584-lan` 和 Eglantine game ID
+    `72271243155472384`；
+  - `tools/engine/lan/patch.py` 增加 Splatoon 3 游戏身份分支；
+  - `tools/engine/lan/run_single_mac.py` 增加
+    `0100C2500FC20000` 单 Mac 测试配置；
+  - 新增 `tools/engine/lan/test_splatoon3_lan_config.py` 并接入
+    `tools/engine/lan/Makefile check`；
+  - 新增 `tools/engine/lan/cloudflare/auth/migrations/0008-splatoon-3-lan.sql`
+    并更新 `schema.sql`；远程 D1 `hermit-lan-auth` 已应用迁移，
+    `game_catalog` 中 `0100C2500FC20000 / Splatoon 3` 已启用，默认能力为
+    `direct-lan`、`eglantine-room-v1`，不包含 Nextendo。
+- 接口检查（Splatoon 3 12.0.1 `main` NSO）：
+  - `nn::ldn` 26 项，全部已有 LAN 实现；
+  - `nn::nifm` 9 项，全部已有 LAN 实现；
+  - `nn::socket` 30 项，服务调用已由 LAN socket 后端覆盖，其余六个
+    `Inet*` 纯函数在 guest SDK 中执行；
+  - `nn::pia` 4 项弱追踪符号，无需额外 HLE；
+  - `nn::friends` 的游玩历史键与写入历史在 LAN 模式下放行。
+- 构建命令：
+  ```bash
+  .venv/bin/python hermit.py build \
+    "/Users/amid031799/Downloads/Mac编译/PSZS3" \
+    --engine nxnative-lan --lan \
+    --keys "/Users/amid031799/Downloads/Mac编译/prod.keys" \
+    --icon "/Users/amid031799/Downloads/Mac编译/PSZS3/logo.png"
+  ```
+- 构建结果：
+  - 独立 LAN 引擎目录 `engines/nxnative-03ef9bb23b7e-lan/`；
+  - 复用 12.0.1 解包（22,869 个文件、9.4 GB）、3 个 DLC、31,231 个
+    Mac 着色器和 4.0 GB `applegpu_g15s` 管线归档；
+  - Xcode/宿主重新编译 `work/斯普拉遁 3 联机版.app`，约 23 GB；
+  - Release ID 由算法计算为 `lan-ec2994023ef0`；
+  - `codesign --verify --deep --strict` 通过。
+- 启动页与身份核验：
+  - 应用名 `斯普拉遁 3 联机版`，版本 `12.0.1`；
+  - Bundle ID `org.nxnative.0100c2500fc20000.lan`；
+  - `DMBuildFamily=nxnative-v2883584-lan`、
+    `DMReleaseID=lan-ec2994023ef0`、
+    `DMEGlantineGameID=72271243155472384`；
+  - `DMLanguage=zh-Hans`，启动页共 29 项，所有标签、说明和选项均为中文，
+    仅保留产品/技术名称；
+  - `DM_LANG` 默认 `zh-Hans`，`DM_LDN=1`、`DM_NETWORK=off`；
+  - Info.plist 与 env 中不启用 Nextendo，启动页不提供 Nextendo 入口；
+  - `AI_USAGE_POLICY.md`、`LAN_EULA.md` 已放入 App；
+  - 图标来自 `PSZS3/logo.png`，生成 1024×1024 `AppIcon.icns`；
+  - 3 个 DLC（100/101/102）已打包；
+  - 正式 `dmhost` 中调试用 `DM_LAN_INSTANCE`、`DM_LDN_TRACE` 已排除；
+  - 未发现 `.DS_Store`、日志、临时文件。
+- 校验：
+  - `python3 tools/engine/lan/test_splatoon3_lan_config.py` 通过；
+  - `make -C tools/engine/lan check` 全部通过（含 LDN、socket、Eglantine、
+    Nextendo、授权与所有游戏配置测试）；
+  - `node --test tools/engine/lan/cloudflare/auth/test/worker.test.mjs`
+    8 项测试全部通过；
+  - `git diff --check` 与 `git diff --cached --check` 通过。
+- 尚未安装或启动；未删除源 App、构建缓存、ROM、密钥或存档。普通版和联机版
+  使用同一游戏 Title ID 存档目录，LAN 补丁保留本地用户 UID，因此读取同一
+  存档。当前设备仍需在启动页申请并批准 Splatoon 3 授权，实机联机待验证。
+
+###### 2026-12-15：修复《斯普拉遁 3》联机版房间自定义闪退
+
+- 现象：进入“房间自定义”界面时 App 直接退出（退出码 134）。
+- 日志定位：
+  - `sf: hid object 0 command 400 (8 data words in): fails`
+  - `game called nn::diag abort: Result 0xf601`
+- 原因：SDK 静态 HID 客户端查询 `IHidServer` 400 号命令
+  `IsUsbFullKeyControllerEnabled`，`dm/host/hle_hid_sv.c` 未实现该命令，
+  返回 `0xf601` 后触发 `nn::diag abort`；不是 LAN、LDN 或授权错误。
+- 修复：
+  - `tools/engine/patch.py` 新增幂等的 `hid_service()`；
+  - 在 `hle_hid_sv.c` 注册
+    `HID_CMD_IS_USB_FULL_KEY_CONTROLLER_ENABLED = 400`，按无输入、单字节
+    bool 输出协议返回 `false`；
+  - `tools/engine/lan/test_splatoon3_lan_config.py` 增加变换和幂等断言。
+- 验证与重建：
+  - 重新执行 `hermit.py build ... --engine nxnative-lan --lan`，复用
+    12.0.1 解包、3 个 DLC、31,231 个着色器和 4 GB 管线归档，仅增量重编
+    `dmhost` 并重签 `work/斯普拉遁 3 联机版.app`；
+  - `codesign --verify --deep --strict` 通过；
+  - `python3 tools/engine/lan/test_splatoon3_lan_config.py` 通过；
+  - 未启动游戏，等待再次进入房间自定义界面确认。
 

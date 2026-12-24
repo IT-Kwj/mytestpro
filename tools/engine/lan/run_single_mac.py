@@ -53,6 +53,16 @@ TITLES = {
         "family": "nxnative-v2228224-lan",
         "eglantine_id": "72151671294394368",
     },
+    "0100C2500FC20000": {
+        "app": ROOT / "work" / "斯普拉遁 3 联机版.app",
+        "data": Path.home() / "Library/Application Support/nxnative/0100C2500FC20000",
+        "test": ROOT / "work" / "lan-single-mac-splatoon3",
+        "name": "Splatoon 3",
+        "ssid": "Splatoon 3 LAN",
+        "matches": "splatoon 3,splatoon3,斯普拉顿3,斯普拉遁 3,斯普拉遁3",
+        "family": "nxnative-v2883584-lan",
+        "eglantine_id": "72271243155472384",
+    },
 }
 
 

@@ -63,6 +63,22 @@ def lan_game():
             "nextendo": os.environ.get("S2M_LAN_NEXTENDO", "0") == "1",
             "profile": os.environ.get("S2M_LAN_PROFILE_DIR", ""),
         }
+    if title == "0100C2500FC20000":
+        return {
+            "title": title,
+            "name": game_setting("S2M_LAN_GAME_NAME", "Splatoon 3"),
+            "ssid": game_setting("S2M_LAN_GAME_SSID", "Splatoon 3 LAN"),
+            "match_names": game_setting(
+                "S2M_LAN_GAME_MATCH_NAMES",
+                "splatoon 3,splatoon3,斯普拉顿3,斯普拉遁 3,斯普拉遁3",
+            ),
+            "build_family": game_setting(
+                "S2M_LAN_BUILD_FAMILY", "nxnative-v2883584-lan"),
+            "eglantine_id": game_setting(
+                "S2M_LAN_EGLANTINE_GAME_ID", "72271243155472384"),
+            "nextendo": os.environ.get("S2M_LAN_NEXTENDO", "0") == "1",
+            "profile": os.environ.get("S2M_LAN_PROFILE_DIR", ""),
+        }
     if title in ("0100559011740000", "0100B04011742000"):
         return {
             "title": title,

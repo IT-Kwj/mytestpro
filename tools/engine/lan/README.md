@@ -1,8 +1,8 @@
 # Game LAN and Eglantine development
 
 This directory holds the host-side control plane for running local play over
-the Macs' LAN. Mario Kart World, Splatoon Raiders, Super Smash Bros. Ultimate
-and Monster Hunter Rise use it; each game keeps its own build, title ID,
+the Macs' LAN. Mario Kart World, Splatoon Raiders, Super Smash Bros. Ultimate,
+Monster Hunter Rise and Splatoon 3 use it; each game keeps its own build, title ID,
 authorization grant and release identity. It is development code for `--lan`
 builds and is not used by ordinary offline builds.
 
@@ -53,6 +53,8 @@ The LAN app's start window has four modes:
 See [`docs/nextendo-integration.md`](../../../docs/nextendo-integration.md).
 The Splatoon Raiders build and verification notes are in
 [`docs/splatoon-raiders-lan-development.md`](../../../docs/splatoon-raiders-lan-development.md).
+The Splatoon 3 build notes are in
+[`docs/splatoon-3-lan-development.md`](../../../docs/splatoon-3-lan-development.md).
 The Super Smash Bros. Ultimate build and verification notes are in
 [`docs/super-smash-bros-ultimate-lan-development.md`](../../../docs/super-smash-bros-ultimate-lan-development.md).
 

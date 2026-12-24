@@ -208,6 +208,7 @@ def main():
     opt_out_prewarm_upload(nx)
     clone_chain_shader_image(nx)
     nvn_size_query_stub(nx)
+    hid_service(nx)
     wonder_dlc_ounce(nx)
     if os.environ.get('S2M_LAN') == '1':
         lan_network(nx)
@@ -219,6 +220,38 @@ def main():
     cheats_bundle(nx)
     cheats_zh(nx)
     startup_cover(nx)
+
+
+def hid_service(nx):   # IHidServer command 400: IsUsbFullKeyControllerEnabled, no input and an output bool
+    """Answer the SDK query instead of returning the unimplemented HID result 0xf601.
+
+    Splatoon 3's custom-room settings screen calls this on the statically linked
+    HID proxy; without the case the SDK aborts the game (diag abort 0xf601).
+    """
+    path = nx / 'dm/host/hle_hid_sv.c'
+    if not path.is_file():
+        return
+    s = path.read_text()
+    if 'HID_CMD_IS_USB_FULL_KEY_CONTROLLER_ENABLED' in s or 'case 400:' in s:
+        return
+    enum = '    HID_CMD_STOP_JCMS = 0xc29,   // 3113\n'
+    if enum not in s:
+        print('  hle_hid_sv.c: command 400 enum anchor changed; skipped')
+        return
+    s = s.replace(enum, enum +
+                  '    HID_CMD_IS_USB_FULL_KEY_CONTROLLER_ENABLED = 400,   // IsUsbFullKeyControllerEnabled\n', 1)
+    server = s.find('static Result hid_server_answer')
+    default = s.find('    default:\n', server)
+    if server < 0 or default < 0:
+        print('  hle_hid_sv.c: command 400 default anchor changed; skipped')
+        return
+    case = ('    case HID_CMD_IS_USB_FULL_KEY_CONTROLLER_ENABLED:\n'
+            '        if (!hid_sv_no_bufs(r, 0)) return HID_BAD_REQUEST;\n'
+            '        r->out[0] = 0;\n'
+            '        r->out_len = 1;\n'
+            '        return RES_OK;\n')
+    path.write_text(s[:default] + case + s[default:])
+    print('  hle_hid_sv.c: IsUsbFullKeyControllerEnabled (400) returns false')
 
 
 def known_display_versions(nx):   # a dump has no NACP: profiles may name the display version of a main build the build rows do not list (Mario Kart World's 1.8.0)

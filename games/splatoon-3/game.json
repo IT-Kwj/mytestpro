@@ -1,6 +1,8 @@
 {
  "title_id": "0100C2500FC20000",
  "name": "Splatoon 3",
+ "app_name": "斯普拉遁 3",
+ "language": "zh-Hans",
  "version": "12.0.0",
  "console": "switch",
  "check": "daily",
@@ -9,10 +11,12 @@
    "id": "nxnative",
    "name": "nxnative",
    "versions": [
-    "v2818048"
+    "v2818048",
+    "v2883584"
    ],
    "version_names": {
-    "v2818048": "12.0.0"
+    "v2818048": "12.0.0",
+    "v2883584": "12.0.1"
    },
    "engine": {
     "kind": "nxnative",
@@ -21,6 +25,32 @@
    },
    "shader_list": "shader_list.tsv",
    "about": "nxnative's profile (12.0.0) with Hermit's overlay and key-2 settings: see its notes for how far it plays."
+  },
+  {
+   "id": "nxnative-lan",
+   "name": "nxnative 联机版",
+   "versions": [
+    "v2883584"
+   ],
+   "version_names": {
+    "v2883584": "12.0.1"
+   },
+   "engine": {
+    "kind": "nxnative",
+    "repo": "https://github.com/seedds/nxnative",
+    "commit": "03ef9bb23b7edd7df32857e5934a6a500ace4be2"
+   },
+   "shader_list": "shader_list.tsv",
+   "lan_only": true,
+   "language": "zh-Hans",
+   "app_name": "斯普拉遁 3 联机版",
+   "bundle_id": "org.nxnative.0100c2500fc20000.lan",
+   "switches": [
+    "DM_FOCUS_KEEP=1",
+    "DM_NETWORK=off",
+    "DM_LANG=zh-Hans"
+   ],
+   "about": "Hermit LAN build for Splatoon 3 12.0.1 (v2883584, derived from the 12.0.0 profile): local LAN, Eglantine public rooms and direct IP/port only. No Nextendo; compatible host-side cheats can be bundled with --cheats."
   }
  ],
  "disk_gb": 30

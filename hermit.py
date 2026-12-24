@@ -1161,11 +1161,12 @@ def engine_build(a, tid, w, e):   # a game on another engine: its own builder do
         '0400380020056000': {'nxnative-lan'},
         '01006A800016E000': {'nxnative-lan'},
         '0100B04011742000': {'nxnative-lan'},
+        '0100C2500FC20000': {'nxnative-lan'},
     }
     if lan and build_id not in lan_builds.get(tid, set()):
         sys.exit('--lan builds Mario Kart World 1.9.0 with --engine no-lag-kart-190 '
                  '(or its 1.8.0 no-lag-kart build), Splatoon Raiders v65536 with --engine nxnative-lan, '
-                 'Super Smash Bros. Ultimate 13.0.5 or Monster Hunter Rise 16.0.2 '
+                 'Super Smash Bros. Ultimate 13.0.5, Monster Hunter Rise 16.0.2 or Splatoon 3 12.0.1 '
                  'with --engine nxnative-lan')
     if g['build'].get('lan_only') and not lan:
         sys.exit(f'{g["build"]["name"]} is a LAN-only build: pass --lan')
@@ -1215,6 +1216,15 @@ def engine_build(a, tid, w, e):   # a game on another engine: its own builder do
                 'S2M_LAN_GAME_MATCH_NAMES': 'monster hunter rise,mhr,怪物猎人：崛起,怪物猎人崛起,崛起',
                 'S2M_LAN_BUILD_FAMILY': 'nxnative-v2228224-lan',
                 'S2M_LAN_EGLANTINE_GAME_ID': '72251383255146496',
+                'S2M_LAN_NEXTENDO': '0',
+                'S2M_LAN_PROFILE_DIR': '',
+            },
+            '0100C2500FC20000': {
+                'S2M_LAN_GAME_NAME': 'Splatoon 3',
+                'S2M_LAN_GAME_SSID': 'Splatoon 3 LAN',
+                'S2M_LAN_GAME_MATCH_NAMES': 'splatoon 3,splatoon3,斯普拉顿3,斯普拉遁 3,斯普拉遁3',
+                'S2M_LAN_BUILD_FAMILY': 'nxnative-v2883584-lan',
+                'S2M_LAN_EGLANTINE_GAME_ID': '72271243155472384',
                 'S2M_LAN_NEXTENDO': '0',
                 'S2M_LAN_PROFILE_DIR': '',
             },
@@ -1793,7 +1803,7 @@ def main():
     sub = ap.add_subparsers(dest='cmd', required=True)
     sub.add_parser('setup'); bp = sub.add_parser('build'); bp.add_argument('dump')
     bp.add_argument('--engine', help='a game with several builds: build this one (see: builds <dump>) instead of the one chosen for this Mac')
-    bp.add_argument('--lan', action='store_true', help='Mario Kart World, Splatoon Raiders, Super Smash Bros. Ultimate or Monster Hunter Rise: build the LAN host; run the release hardening steps before distribution')
+    bp.add_argument('--lan', action='store_true', help='Mario Kart World, Splatoon Raiders, Super Smash Bros. Ultimate, Monster Hunter Rise or Splatoon 3: build the LAN host; run the release hardening steps before distribution')
     bp.add_argument('--quick', action='store_true', help='nxnative builds: only the shaders the game\'s playtests used (its shader_seen.tsv), for testing a change in minutes; a full build afterwards fills in the rest')
     bp.add_argument('--icon', help='nxnative builds: a JPEG or PNG the app uses as its icon (dumps and NUP without control data have none)')
     sp = sub.add_parser('builds'); sp.add_argument('dump', help='a dump folder, a title ID or a games/ folder name')
