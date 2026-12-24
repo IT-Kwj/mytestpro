@@ -1,12 +1,12 @@
 # FATAL FRAME II: Crimson Butterfly REMAKE
 
-Title ID `04005550254B8000`, update v524288. Added automatically when [nxnative](https://github.com/seedds/nxnative) added its profile: see [nxnative's notes on it](https://github.com/seedds/nxnative/tree/0e1eb3e63f280b3e6d73c97977d865ad628f4391/dm/games/04005550254B8000) for how far it plays and on which Mac.
+Title ID `04005550254B8000`, update v524288. Added automatically when [nxnative](https://github.com/seedds/nxnative) added its profile: see [nxnative's notes on it](https://github.com/seedds/nxnative/tree/d9d00c02a920515835e847c1c0f5779de673a0f4/dm/games/04005550254B8000) for how far it plays and on which Mac.
 
 Built with nxnative's own builder at the commit `game.json` names (fetched once into `./engines`), with Hermit's front end added (`tools/engine/patch.py`): the game starts at once, **key 1** is the performance overlay and **key 2** the settings.
 
 | What | |
 |---|---|
-| Profile and notes | [nxnative `dm/games/04005550254B8000`](https://github.com/seedds/nxnative/tree/0e1eb3e63f280b3e6d73c97977d865ad628f4391/dm/games/04005550254B8000) |
+| Profile and notes | [nxnative `dm/games/04005550254B8000`](https://github.com/seedds/nxnative/tree/d9d00c02a920515835e847c1c0f5779de673a0f4/dm/games/04005550254B8000) |
 | Dump folder | `base/` and `updates/524288/` |
 
 ## Shared shader list
