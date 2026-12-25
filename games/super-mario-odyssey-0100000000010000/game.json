@@ -21,6 +21,54 @@
    },
    "shader_list": "shader_list.tsv",
    "about": "nxnative's profile (1.4.1) with Hermit's overlay and key-2 settings: see its notes for how far it plays."
+  },
+  {
+   "id": "macnativegames",
+   "name": "MacNativeGames",
+   "engine": {
+    "kind": "macnativegames",
+    "repo": "https://github.com/ly05010419/MacNativeGames",
+    "commit": "2a0dc186cf7b80399fd2af6667c94d621b34e75c",
+    "builder": {
+     "script": "games/odyssey/build.py",
+     "cwd": "games/odyssey",
+     "args": [
+      "{base}",
+      "-k",
+      "{keys}",
+      "--update?",
+      "{update}",
+      "--firmware?",
+      "{firmware}",
+      "--shared-fonts?",
+      "{shared_fonts}",
+      "--work",
+      "{work}/Odyssey_build",
+      "-o",
+      "{app}"
+     ],
+     "needs": [
+      "firmware"
+     ]
+    }
+   },
+   "watch": [
+    "games/odyssey"
+   ],
+   "plays": "the base game with update 1.3.0 or 1.4.1 (a card image or .nsp holding both, or the base .nsp and the update .nsp)",
+   "update_versions": [
+    "1.3.0",
+    "1.4.1"
+   ],
+   "version_names": {
+    "v393216": "1.4.1"
+   },
+   "needs_update": true,
+   "firmware": "always",
+   "app_ids": [
+    "org.macnativegames.odyssey"
+   ],
+   "about": "MacNativeGames' Odyssey port (community, early; MIT): its own runtime and settings panel (key 1: FPS graph, picture size, MetalFX). In its own tests 60 fps in the Wooded Kingdom at 2560x1440 on an M1 Max; later kingdoms are not checked. The app ends a session after 20 minutes on purpose (longer runs of its renderer once crashed macOS's graphics driver). Needs your Switch's firmware for the system fonts, Homebrew's python@3.14 and Xcode. Not built through Hermit yet."
   }
  ],
  "disk_gb": 30

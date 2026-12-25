@@ -1,11 +1,53 @@
 {
  "title_id": "04007EF00011E001",
  "name": "The Legend of Zelda: Breath of the Wild – Nintendo Switch 2 Edition",
- "version": "base game",
- "engine": {
-  "kind": "nxnative",
-  "repo": "https://github.com/seedds/nxnative",
-  "commit": "d9d00c02a920515835e847c1c0f5779de673a0f4"
- },
+ "version": "1.9.0",
+ "builds": [
+  {
+   "id": "nxnative",
+   "name": "nxnative",
+   "engine": {
+    "kind": "nxnative",
+    "repo": "https://github.com/seedds/nxnative",
+    "commit": "d9d00c02a920515835e847c1c0f5779de673a0f4"
+   },
+   "versions": [
+    "v0"
+   ],
+   "version_names": {
+    "v0": "1.9.0"
+   },
+   "plays": "1.9.0, as the Nintendo Switch 2 Edition is dumped (no separate update)",
+   "shader_list": "shader_list.tsv",
+   "about": "Upstream nxnative with Hermit's overlay and key-2 settings, kept up to date with its main branch."
+  },
+  {
+   "id": "macnativegames",
+   "name": "MacNativeGames",
+   "engine": {
+    "kind": "macnativegames",
+    "repo": "https://github.com/ly05010419/MacNativeGames",
+    "commit": "2a0dc186cf7b80399fd2af6667c94d621b34e75c"
+   },
+   "watch": [
+    "games/botw2",
+    "games/totk",
+    "build_app.py",
+    "tools"
+   ],
+   "versions": [
+    "v0"
+   ],
+   "version_names": {
+    "v0": "1.9.0"
+   },
+   "plays": "1.9.0, from its .nup file with the upgrade pack in it (no separate update)",
+   "nup_only": true,
+   "app_ids": [
+    "org.macnativegames.botw2"
+   ],
+   "about": "ly05010419's MacNativeGames (MIT): the Nintendo Switch 2 Edition on its own Zelda runtime and Metal renderer, not nxnative. Early: its author ran the opening of a new game and saves from the Switch game for a few minutes at a time, not through the game. Its own settings (Hermit's overlay and key-2 settings are not added), with resolutions up to 4K and MetalFX. Its saves are kept apart from the Switch game's app. Builds from the game's .nup only, which must hold its add-on contents (the upgrade pack), not a dump folder, without keys; needs Homebrew's python@3.14 and Xcode. Not built through Hermit yet."
+  }
+ ],
  "disk_gb": 50
 }

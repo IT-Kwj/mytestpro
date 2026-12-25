@@ -11,10 +11,16 @@ Built with [upstream nxnative](https://github.com/seedds/nxnative)'s own builder
 | What | |
 |---|---|
 | Profile and notes | [nxnative `dm/games/0400380020056000`](https://github.com/seedds/nxnative/tree/d9d00c02a920515835e847c1c0f5779de673a0f4/dm/games/0400380020056000) |
-| Dump folder | `base/` and `updates/65536/` (the update RomFS is 13 GB) |
+| Dump | a `.nup`, or a folder with `base/` and `updates/65536/` (the update RomFS is 13 GB) |
 | Shaders | about 27,000 |
 | Verified by nxnative | on an M4 Pro: about 4.5 minutes in the last session with no crash; median frame 16.6-16.9 ms (60 fps), about 15 ms of GPU on the beach |
 | Known | 16 GB Macs: memory grows past 14 GB and macOS starts swapping, down to about 1 fps (open, seedds/nxnative#1281). Turn MetalFX upscaling off if colours look washed out |
+
+## MacNativeGames build (`games/splr`)
+
+[MacNativeGames](https://github.com/ly05010419/MacNativeGames) by ly05010419 (MIT) also builds this game, on its own runtime and Metal renderer ([`games/splr`](https://github.com/ly05010419/MacNativeGames/tree/main/games/splr)). nxnative stays the default. It is early and **not built through Hermit yet**: its contributors tested the first four islands on an M3, aiming at 60 fps at 2K with dips on the fourth, and have not played it through.
+
+It uses its own settings (Hermit's overlay and key-2 settings are not added): a 2K or 4K picture, and MetalFX. It builds from a 1.1.0 (v65536) `.nup` or dump folder, without keys. Needs Homebrew's `python@3.14` and Xcode (`./hermit.py build "<your dump>" --engine macnativegames`).
 
 ## Shared shader list
 

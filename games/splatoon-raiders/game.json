@@ -2,10 +2,49 @@
  "title_id": "0400380020056000",
  "name": "Splatoon Raiders",
  "version": "update v65536",
- "engine": {
-  "kind": "nxnative",
-  "repo": "https://github.com/seedds/nxnative",
-  "commit": "d9d00c02a920515835e847c1c0f5779de673a0f4"
- },
+ "builds": [
+  {
+   "id": "nxnative",
+   "name": "nxnative",
+   "engine": {
+    "kind": "nxnative",
+    "repo": "https://github.com/seedds/nxnative",
+    "commit": "d9d00c02a920515835e847c1c0f5779de673a0f4"
+   },
+   "versions": [
+    "v65536"
+   ],
+   "version_names": {
+    "v65536": "1.1.0"
+   },
+   "shader_list": "shader_list.tsv",
+   "about": "Upstream nxnative with Hermit's overlay and key-2 settings, kept up to date with its main branch."
+  },
+  {
+   "id": "macnativegames",
+   "name": "MacNativeGames",
+   "engine": {
+    "kind": "macnativegames",
+    "repo": "https://github.com/ly05010419/MacNativeGames",
+    "commit": "2a0dc186cf7b80399fd2af6667c94d621b34e75c"
+   },
+   "watch": [
+    "games/splr",
+    "games/totk",
+    "build_app.py",
+    "tools"
+   ],
+   "versions": [
+    "v65536"
+   ],
+   "version_names": {
+    "v65536": "1.1.0"
+   },
+   "app_ids": [
+    "org.macnativegames.splatoonraiders"
+   ],
+   "about": "ly05010419's MacNativeGames (MIT): its own Splatoon Raiders port (games/splr) on its Tears of the Kingdom runtime and Metal renderer, not nxnative. Early: its contributors tested the first four islands on an M3, aiming at 60 fps at 2K with dips on the fourth; not played through. Its own settings (Hermit's overlay and key-2 settings are not added): 2K or 4K picture, MetalFX. Builds from a 1.1.0 (v65536) .nup or dump folder (base/ and updates/65536/), without keys; needs Homebrew's python@3.14 and Xcode. Not built through Hermit yet."
+  }
+ ],
  "disk_gb": 40
 }

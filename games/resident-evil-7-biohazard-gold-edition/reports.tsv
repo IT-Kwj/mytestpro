@@ -1,2 +1,3 @@
 # How Resident Evil 7 Biohazard Gold Edition ran on players' Macs, by build. Only reports that name the Mac are kept.
 # Columns: Mac, chip, memory (GB), macOS, build (game.json build id, with its commit when known), fps, peak memory (GB), notes, source, date (when known; tools/reports.py adds it)
+MacBook Air	M1	16	27.4	nxnative a967c4dd	58	7.3	Runs perfect , no graphical glitches, just as good or as well as crossover and even the Mac native port itself. Played 49 min on Dec 16, 2026. GPU 7.6 ms a frame. Game: Resident Evil 7 biohazard Gold Edition (0400101024F7A000). Measured by the Hermit app's Performance tab.	switch2mac#213	2026-12-17

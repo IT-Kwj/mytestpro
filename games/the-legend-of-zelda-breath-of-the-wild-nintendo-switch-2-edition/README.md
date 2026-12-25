@@ -1,13 +1,19 @@
 # The Legend of Zelda: Breath of the Wild – Nintendo Switch 2 Edition
 
-Title ID `04007EF00011E001`, base game. Added automatically when [nxnative](https://github.com/seedds/nxnative) added its profile: see [nxnative's notes on it](https://github.com/seedds/nxnative/tree/d9d00c02a920515835e847c1c0f5779de673a0f4/dm/games/04007EF00011E001) for how far it plays and on which Mac.
+Title ID `04007EF00011E001`, version 1.9.0 (its dump holds it as the base game, with no separate update). Added automatically when [nxnative](https://github.com/seedds/nxnative) added its profile: see [nxnative's notes on it](https://github.com/seedds/nxnative/tree/d9d00c02a920515835e847c1c0f5779de673a0f4/dm/games/04007EF00011E001) for how far it plays and on which Mac.
 
 Built with nxnative's own builder at the commit `game.json` names (fetched once into `./engines`), with Hermit's front end added (`tools/engine/patch.py`): the game starts at once, **key 1** is the performance overlay and **key 2** the settings.
 
 | What | |
 |---|---|
 | Profile and notes | [nxnative `dm/games/04007EF00011E001`](https://github.com/seedds/nxnative/tree/d9d00c02a920515835e847c1c0f5779de673a0f4/dm/games/04007EF00011E001) |
-| Dump folder | `base/` (exefs and romfs) |
+| Dump | a `.nup`, or a folder with `base/` (exefs and romfs; nxnative only) |
+
+## MacNativeGames build (`games/botw2`)
+
+[MacNativeGames](https://github.com/ly05010419/MacNativeGames) by ly05010419 (MIT) also builds this game, on its own runtime and Metal renderer ([`games/botw2`](https://github.com/ly05010419/MacNativeGames/tree/main/games/botw2)). nxnative stays the default. It is early and **not built through Hermit yet**: its author ran the opening of a new game and saves from the Switch version for a few minutes at a time, not through the game.
+
+It uses its own settings (Hermit's overlay and key-2 settings are not added): resolution up to 4K, with MetalFX. Its app and saves are kept apart from the Switch version's. It builds from the game's `.nup` only, not a dump folder, without keys, and the `.nup` must hold the game's add-on contents (the upgrade pack). Needs Homebrew's `python@3.14` and Xcode (`./hermit.py build "<your .nup>" --engine macnativegames`).
 
 ## Shared shader list
 

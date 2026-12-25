@@ -7,7 +7,13 @@ Built with nxnative's own builder at the commit `game.json` names (fetched once 
 | What | |
 |---|---|
 | Profile and notes | [nxnative `dm/games/0400DDB020648000`](https://github.com/seedds/nxnative/tree/d9d00c02a920515835e847c1c0f5779de673a0f4/dm/games/0400DDB020648000) |
-| Dump folder | `base/` and `updates/262144/` |
+| Dump | a `.nup`, or a folder with `base/` and `updates/262144/` (nxnative only) |
+
+## MacNativeGames build (`games/cp77`)
+
+[MacNativeGames](https://github.com/ly05010419/MacNativeGames) by ly05010419 (MIT) also builds this game, on its own runtime and Metal renderer ([`games/cp77`](https://github.com/ly05010419/MacNativeGames/tree/main/games/cp77)). nxnative stays the default. It is very early and **not built through Hermit yet**: only the garage scene of the Nomad opening is described as playable (1080p, with MetalFX).
+
+It uses its own settings (Hermit's overlay and key-2 settings are not added). It builds from the game's `.nup` only (update v262144), not a dump folder, without keys. Needs about 100 GB free, Homebrew's `python@3.14` and Xcode (`./hermit.py build "<your .nup>" --engine macnativegames`).
 
 ## Shared shader list
 

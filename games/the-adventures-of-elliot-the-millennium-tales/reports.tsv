@@ -1,2 +1,3 @@
 # How The Adventures of Elliot: The Millennium Tales ran on players' Macs, by build. Only reports that name the Mac are kept.
 # Columns: Mac, chip, memory (GB), macOS, build (game.json build id, with its commit when known), fps, peak memory (GB), notes, source, date (when known; tools/reports.py adds it)
+MacBook Air	M1	16	27.4	nxnative 03ef9bb2	40	6.2	Ran on both handheld and docked modes. I would say CrossOver™ definitely has the edge on this.Some textures have an odd phosphorescent coloring to them. The game is pretty much playable though. Unreal Engine Games are always the hardest to run on macs. The only heavy dips in frame rate happened only	switch2mac#225	2026-12-23
