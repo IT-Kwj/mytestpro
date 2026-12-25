@@ -1,0 +1,11 @@
+{
+ "title_id": "0400410024C4E000",
+ "name": "High On Life 2",
+ "version": "base game",
+ "engine": {
+  "kind": "nxnative",
+  "repo": "https://github.com/seedds/nxnative",
+  "commit": "8de324f5f62708f2dd28e5a51c07d71f27f79de3"
+ },
+ "disk_gb": 50
+}
