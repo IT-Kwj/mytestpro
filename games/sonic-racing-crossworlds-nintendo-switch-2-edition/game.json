@@ -1,0 +1,11 @@
+{
+ "title_id": "04006E001823C001",
+ "name": "Sonic Racing: CrossWorlds Nintendo Switch 2 Edition",
+ "version": "base game",
+ "engine": {
+  "kind": "nxnative",
+  "repo": "https://github.com/seedds/nxnative",
+  "commit": "44edf0918be71d76ea343a599e543c3aab8faf19"
+ },
+ "disk_gb": 50
+}
