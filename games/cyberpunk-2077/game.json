@@ -23,7 +23,7 @@
    "engine": {
     "kind": "macnativegames",
     "repo": "https://github.com/ly05010419/MacNativeGames",
-    "commit": "e1214d8cd94e288b684cf1d820c83563fb79044f"
+    "commit": "5f3f22d23f1d26b398d59febcb6eb81a68464284"
    },
    "watch": [
     "games/cp77",
