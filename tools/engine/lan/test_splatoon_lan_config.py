@@ -34,9 +34,10 @@ assert game == {
 
 manifest = json.loads((ROOT / "games/splatoon-raiders/game.json").read_text())
 builds = {b["id"]: b for b in manifest["builds"]}
-assert set(builds) == {"nxnative", "nxnative-lan"}
+assert set(builds) == {"nxnative", "nxnative-lan", "macnativegames"}
 offline = builds["nxnative"]
 lan = builds["nxnative-lan"]
+assert builds["macnativegames"]["engine"]["kind"] == "macnativegames"
 assert not offline.get("lan_only")
 assert lan["lan_only"] is True
 assert lan["language"] == "zh-Hans"

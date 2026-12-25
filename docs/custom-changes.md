@@ -7885,3 +7885,70 @@ work/restorepoints/mkw190-nolag-ios-reference-20261212
 - 重新构建并安装到 `/Applications/Fast Fusion.app`（约 3.9 GB）；
   2,976 个 Mac 着色器复用。用户存档未修改。
 
+###### 2026-12-15：Fast Fusion 1.4 macOS 小体积分卷压缩
+
+- 源 App：`/Applications/Fast Fusion.app`（含 2 键菜单/启动页“无限加速”
+  开关、启动页中文、默认 `en-US`、Logo；App 内不含旧金手指和常开
+  RomFS overlay），约 3.9 GB。
+- 上传目录：
+  `Downloads/Mac编译/Fast Fusion 1.4 macOS upload`
+- 压缩包基名：`Fast Fusion 1.4 macOS`。
+- 使用小体积无损 3 GiB 分卷规则：
+  ```bash
+  cd /Applications
+  /usr/bin/zip -q -y -fz -s 3g -r \
+    "/Users/amid031799/Downloads/Mac编译/Fast Fusion 1.4 macOS upload/Fast Fusion 1.4 macOS.zip" \
+    "Fast Fusion.app" -x '*.DS_Store'
+  ```
+- 输出：
+  - `Fast Fusion 1.4 macOS.z01`：`3,221,225,472` 字节（3 GiB）；
+  - `Fast Fusion 1.4 macOS.zip`：`508,978,670` 字节（约 485.4 MiB）；
+  - 总压缩大小 `3,730,204,142` 字节（约 3.47 GiB），上传目录 `du -sh`
+    为 3.5 GiB；
+  - `解压说明.txt` 按 `docs/templates/解压说明模板.txt` 填写（标题
+    `Fast Fusion 1.4`、`.z01`、最终 `.zip`、`.sha256`、App 名
+    `Fast Fusion.app`）；
+  - 已复制群图片 `加微信进群获取免费更新，请备注mac原生游戏.png`；
+  - `Fast Fusion 1.4 macOS.sha256` 包含分卷、最终 zip、解压说明和
+    群图片共 4 项。
+- 验证：
+  - `shasum -a 256 -c "Fast Fusion 1.4 macOS.sha256"`：4 项全部 `OK`；
+  - `/opt/homebrew/bin/7zz t "Fast Fusion 1.4 macOS.zip"`：
+    `Everything is Ok`，`Multivolume = +`，`Volumes = 2`，22 个目录、
+    56 个文件，解压后大小 `4,199,928,130` 字节；
+  - `/opt/homebrew/bin/7zz x -y -snld` 实际解压到临时空目录后，
+    `codesign --verify --deep --strict` 通过；Info.plist 为
+    `Fast Fusion`、`org.nxnative.040041e0212ae000`、`DMLanguage=en-US`；
+    `launcher.json` 共 31 项并含 `DM_FUSION_UNLIMITED_BOOST`（无限加速，
+    默认 0）；`dmhost` 含无限加速钩子和 key-2 面板 UTF-16 字符串；
+    解压结果无 `Resources/cheats`、无 `Mods.bundle`；
+  - 临时解压验证目录已清理，源 App、存档、ROM 和已安装版本未修改。
+
+###### 2026-12-15：合并最新 main 冲突（MKW 分支）
+
+- 冲突文件：`games/splatoon-raiders/README.md`、
+  `games/splatoon-raiders/game.json`、`hermit.py`、
+  `tools/engine/s2m_share.m`。
+- 解决原则：上游 main 的新功能全部保留，同时保留 MKW 分支的涂击队
+  宿主金手指、`app_name`/`language`、`nxnative-lan` 联机构建和
+  shader 贡献文件隐私标识：
+  - `games/splatoon-raiders/README.md`：同时保留 `## Host mods` 与
+    上游新增的 `## MacNativeGames build (games/splr)`。
+  - `games/splatoon-raiders/game.json`：保留 `nxnative-lan`
+    （`lan_only`、独立 Bundle ID、中文 App 名和开关），加入上游
+    `macnativegames` 构建及版本名；`nxnative` 与 `nxnative-lan` 的
+    engine 均同步到上游 `d9d00c02a920515835e847c1c0f5779de673a0f4`，
+    继续共用 `shader_list.tsv`。
+  - `hermit.py`：保留 `shader_list_only` 判断与 LAN 的
+    `DM_LDN=1` / `S2M_RELEASE_ID` 写入；合入上游对压缩
+    `pso_manifest.tsv.gz` 的优先读取逻辑。
+  - `tools/engine/s2m_share.m`：合入上游的 `drop_listed` 压缩清单流式
+    读取，同时保留 MKW 的 `# native shader list contribution` 标题、
+    无默认仓库链接和不联网的帮助文本。
+  - `tools/engine/lan/test_splatoon_lan_config.py`：期望的构建列表加入
+    `macnativegames`，并断言其 engine kind。
+- 校验：`py_compile`、`json.tool`、`git diff --check` 通过；
+  `tools/engine/lan/test_splatoon_lan_config.py` 输出 `ok splatoon LAN
+  config`；`tools/shader_list.py stats` 显示 `nxnative` 与
+  `nxnative-lan` 均指向 `nxnative-d9d00c02a920` 并共享 9,993 行。
+

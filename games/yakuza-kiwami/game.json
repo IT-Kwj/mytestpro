@@ -1,27 +1,11 @@
 {
- "title_id": "0100C9801FEE6000",
+ "title_id": "0400F65024266000",
  "name": "Yakuza Kiwami",
- "version": "1.01",
- "console": "switch",
- "check": "daily",
- "builds": [
-  {
-   "id": "nxnative",
-   "name": "nxnative",
-   "versions": [
-    "v65536"
-   ],
-   "version_names": {
-    "v65536": "1.01"
-   },
-   "engine": {
-    "kind": "nxnative",
-    "repo": "https://github.com/seedds/nxnative",
-    "commit": "03ef9bb23b7edd7df32857e5934a6a500ace4be2"
-   },
-   "shader_list": "shader_list.tsv",
-   "about": "nxnative's profile (1.01) with Hermit's overlay and key-2 settings: see its notes for how far it plays."
-  }
- ],
- "disk_gb": 30
+ "version": "base game",
+ "engine": {
+  "kind": "nxnative",
+  "repo": "https://github.com/seedds/nxnative",
+  "commit": "f626a0194fadca5cdfb6ea4fe188103d5a5466a0"
+ },
+ "disk_gb": 50
 }

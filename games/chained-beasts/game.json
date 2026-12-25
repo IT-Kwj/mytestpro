@@ -1,0 +1,27 @@
+{
+ "title_id": "0100B04026946000",
+ "name": "Chained Beasts",
+ "version": "1.2.0",
+ "console": "switch",
+ "check": "daily",
+ "builds": [
+  {
+   "id": "nxnative",
+   "name": "nxnative",
+   "versions": [
+    "v393216"
+   ],
+   "version_names": {
+    "v393216": "1.2.0"
+   },
+   "engine": {
+    "kind": "nxnative",
+    "repo": "https://github.com/seedds/nxnative",
+    "commit": "eda38e79607407ec371f4167045c78c9d7c794c6"
+   },
+   "shader_list": "shader_list.tsv",
+   "about": "nxnative's profile (1.2.0) with Hermit's overlay and key-2 settings: see its notes for how far it plays."
+  }
+ ],
+ "disk_gb": 30
+}
