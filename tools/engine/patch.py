@@ -204,6 +204,7 @@ def main():
     ios_permissions_zh(nx)
     ios_slim_shaders(nx)
     pokopia_language_zh(nx)
+    fast_fusion_boost(nx)
     known_display_versions(nx)
     opt_out_prewarm_upload(nx)
     clone_chain_shader_image(nx)
@@ -1548,6 +1549,58 @@ def pokopia_language_zh(nx):   # Pokopia's generated control data lists only Eng
         s = s.replace(old, new, 1)
         s = s.replace("'--lang', 'en-US', '--sign'", "'--lang', 'zh-Hans', '--sign'", 1)
         path.write_text(s); print('  nxs2.py: Pokopia language list and default Simplified Chinese')
+
+
+def fast_fusion_boost(nx):   # FAST Fusion 1.4: optional Unlimited Boost, controlled by DM_FUSION_UNLIMITED_BOOST=1 at launch
+    fs = nx / 'dm/host/hle_fs.c'
+    s = fs.read_text()
+    if '(switch2mac) Fast Fusion unlimited boost' not in s:
+        anchor = 'HLE_FORCE("_ZN2nn2fs8ReadFileEPmNS0_10FileHandleElPvm"'
+        if anchor not in s: sys.exit(f'{fs}: no ReadFile hook for Fast Fusion unlimited boost')
+        fn = '''// (switch2mac) Fast Fusion unlimited boost: refill phaseEnergy in the human path of processBoost
+// (ROM script scripts.vma, code offset 0x81480, same patch as FASTFusion-Recomp). Only when DM_FUSION_UNLIMITED_BOOST=1.
+static void fusion_unlimited_boost_patch(void *buf, int64_t off, size_t got) {
+    const char *e = getenv("DM_FUSION_UNLIMITED_BOOST");
+    if (!e || strcmp(e, "1") != 0) return;
+    if (off != 0 || got != 2812656) return;   // scripts.vma is 2,812,656 bytes: skip every other SHN! file
+    uint8_t *p = (uint8_t *)buf;
+    if (memcmp(p, "SHN!D\\0\\0\\0", 8) != 0) return;
+    uint8_t *code = p + 0x81480;
+    uint64_t h = UINT64_C(14695981039346656037);
+    for (size_t k = 0; k < 0x1a8; k++) h = (h ^ code[k]) * UINT64_C(1099511628211);
+    if (h != UINT64_C(0xc799268460b41274)) {
+        LOG("[RED] (switch2mac) Fast Fusion unlimited boost: unknown scripts.vma (fnv %016llx)", (unsigned long long)h);
+        return;
+    }
+    memmove(code + 0x1e, code + 0x25, 28);
+    static const uint8_t refill[] = { 0x06, 0, 0, 0x8b, 0,  0x26, 0, 0, 0, 0, 128, 63,  0x31, 0, 0, 4, 0, 96, 1 };
+    memcpy(code + 0x3a, refill, sizeof refill);
+    code[0xe2] = 8;
+    LOG("(switch2mac) Fast Fusion unlimited boost armed (DM_FUSION_UNLIMITED_BOOST=1)");
+}
+'''
+        s = s.replace(anchor, fn + anchor, 1)
+        old = '    *out = got;\n    if (g_fslog) { pthread_mutex_lock(&g_fslog_lock);'
+        call = '    *out = got;\n    fusion_unlimited_boost_patch(buf, off, got);   // (switch2mac) Fast Fusion unlimited boost\n    if (g_fslog) { pthread_mutex_lock(&g_fslog_lock);'
+        if old not in s: sys.exit(f'{fs}: no ReadFile return line for Fast Fusion unlimited boost')
+        s = s.replace(old, call, 1)
+        fs.write_text(s); print('  hle_fs.c: Fast Fusion unlimited boost hook')
+    st = nx / 'dm/games/settings.py'
+    s = st.read_text()
+    if 'DM_FUSION_UNLIMITED_BOOST' not in s:
+        anchor = "    Path(sys.argv[4]).write_text(json.dumps(d,"
+        if anchor not in s: sys.exit(f'{st}: no write line for the Fast Fusion unlimited boost row')
+        block = '''    # (switch2mac) FAST Fusion 1.4: optional unlimited boost (host hook in hle_fs.c; next launch)
+    if d.get('game') == '040041E0212AE000':
+        fb = {'env': 'DM_FUSION_UNLIMITED_BOOST', 'kind': 'toggle', 'section': 'Game', 'label': '无限加速',
+              'default': '0', 'on': '1', 'off': '0', 'level': 'basic',
+              'note': '开启后进入比赛按住 R 加速时，加速槽会持续回满；关闭后恢复正常。在游戏中按 2 的设置面板修改后，下次启动游戏生效。'}
+        if not any(r.get('env') == 'DM_FUSION_UNLIMITED_BOOST' for r in d['settings']):
+            at = next((i + 1 for i, r in enumerate(d['settings']) if r.get('env') == 'DM_FPS_TARGET'), 0)
+            d['settings'].insert(at, fb)
+'''
+        s = s.replace(anchor, block + anchor, 1)
+        st.write_text(s); print('  settings.py: Fast Fusion unlimited boost row')
 
 
 if __name__ == '__main__':

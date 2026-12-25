@@ -7458,3 +7458,430 @@ work/restorepoints/mkw190-nolag-ios-reference-20261212
   - `python3 tools/engine/lan/test_splatoon3_lan_config.py` 通过；
   - 未启动游戏，等待再次进入房间自定义界面确认。
 
+###### 2026-12-15：Nintendo Switch Sports Resort 1.1.0 默认简体中文构建
+
+- 输入：`/Users/amid031799/Downloads/Mac编译/DJSD` 中的 9.5 GB NUP，
+  Title ID `04008E001F098000`；main Build ID
+  `3941550a42845731651bcd05edbb4703` 与 nxnative 的 `v65536` profile 匹配。
+- 配置：
+  - `games/nintendo-switch-sports-resort/game.json` 增加
+    `"language": "zh-Hans"`，首次启动默认简体中文；
+  - 启动页与 `2` 键面板继续由 `tools/engine/patch.py` 应用中文界面；
+  - Logo 使用 `DJSD/logo.png`（2160×2160 PNG）。
+- 构建命令：
+  ```bash
+  .venv/bin/python hermit.py build \
+    "/Users/amid031799/Downloads/Mac编译/DJSD" \
+    --engine nxnative \
+    --icon "/Users/amid031799/Downloads/Mac编译/DJSD/logo.png"
+  ```
+- 构建结果：
+  - 输出：`work/Nintendo Switch Sports Resort.app`，约 13.3 GB（`du -sh`
+    为 13 GB）；
+  - App 显示名：`NintendoSwitchSportsResort_v1.1.0`，版本 `1.1.0`，
+    Bundle ID `org.nxnative.04008e001f098000`；
+  - 引擎：`nxnative-03ef9bb23b7e`；
+  - 11,057 / 11,057 个 Mac 着色器全部编译成功；
+  - 预编译管线归档：`applegpu_g15s`，约 1.5 GB；
+  - 启动页共 29 个设置项，标签、选项和说明均为中文，分区显示为
+    “显示 / 控制 / 性能”；
+  - `DM_LANG` 默认 `zh-Hans`，`Info.plist` 的 `DMLanguage` 也是
+    `zh-Hans`；
+  - `AppIcon.icns` 约 1.2 MB，已由 `DJSD/logo.png` 生成；
+  - `codesign --verify --deep --strict` 通过：valid on disk，并满足
+    Designated Requirement；
+  - NUP 将 1.1.0 完整游戏压成 base 包，构建器将其记为内部
+    `v0 (dump-65536)` 并使用由 `v65536` profile 派生的配置；警告中的
+    main Build ID 与实际文件匹配，所有模块都是已注册版本；
+  - 本次未安装、未启动，未删除游戏文件、已有构建或存档。
+
+###### 2026-12-15：清理工作区旧 App 与超级大乱斗输出
+
+- 按用户指定精确删除：
+  - `work/斯普拉遁 3.app`：约 23.04 GiB；
+  - `work/ssbu-cheats-13.0.4-out`：约 3.66 GiB。
+- `work` 逻辑占用由约 122 GiB 降至 95 GiB；受 APFS 克隆共享影响，
+  磁盘实际可用空间由约 73 GiB 增至 83 GiB，净释放约 10 GiB。
+- 未删除 `work/斯普拉遁 3 联机版.app`、`work/ssbu-cheats`、斯普拉遁 3
+  构建缓存、任何已安装 App、游戏 ROM、存档或分包压缩。
+
+###### 2026-12-15：Nintendo Switch Sports Resort 1.1.0 macOS 分卷压缩
+
+- 源 App：`work/Nintendo Switch Sports Resort.app`，版本 `1.1.0`，
+  约 13.3 GiB；打包前 `codesign --verify --deep --strict` 通过，App 内
+  没有符号链接。
+- 上传目录：
+  `Downloads/Mac编译/Nintendo Switch Sports Resort 1.1.0 macOS upload`。
+- 压缩包基名含版本号：`Nintendo Switch Sports Resort 1.1.0 macOS`。
+- 使用当前小体积无损 3 GiB 分卷规则（未加 `-n .img`）：
+  ```bash
+  /usr/bin/zip -q -y -fz -s 3g -r \
+    "…/Nintendo Switch Sports Resort 1.1.0 macOS upload/Nintendo Switch Sports Resort 1.1.0 macOS.zip" \
+    "Nintendo Switch Sports Resort.app" -x '*.DS_Store'
+  ```
+- 输出：
+  - `.z01` 至 `.z03`：每卷 `3,221,225,472` 字节（3 GiB）；
+  - 最终 `Nintendo Switch Sports Resort 1.1.0 macOS.zip`：
+    `2,005,516,955` 字节（约 1.87 GiB）；
+  - 分卷总物理大小 `11,669,193,371` 字节（约 10.87 GiB），上传目录
+    `du -sh` 为 11 GiB；
+  - 解压后 `14,287,310,766` 字节（约 13.31 GiB），压缩后节省约
+    2.62 GiB。
+- 上传目录包含：
+  - `解压说明.txt`：严格按 `docs/templates/解压说明模板.txt` 替换标题、
+    `.z01` 至 `.z03`、最终 `.zip`、`.sha256` 和 App 文件名；
+  - 指定群图片 `加微信进群获取免费更新，请备注mac原生游戏.png`；
+  - `Nintendo Switch Sports Resort 1.1.0 macOS.sha256`。
+- 验证：
+  - `/opt/homebrew/bin/7zz t`：`Everything is Ok`，`Volumes = 4`，
+    22 个目录、85 个文件；
+  - 实际解压到临时空目录后，
+    `codesign --verify --deep --strict` 通过：valid on disk，并满足
+    Designated Requirement；
+  - 解压后 `CFBundleShortVersionString=1.1.0`、
+    `DMLanguage=zh-Hans`；
+  - `shasum -a 256 -c`：3 个分卷、最终 `.zip`、`解压说明.txt` 和群图片
+    共 6 项全部 `OK`；
+  - 临时验证目录已清理，源 App、构建缓存、游戏 ROM 和存档均未删除。
+
+###### 2026-12-15：删除 Nintendo Switch Sports Resort App 与构建缓存
+
+- 按用户指定删除：
+  - `work/Nintendo Switch Sports Resort.app`：约 13.31 GiB；
+  - `work/04008E001F098000`：约 15.28 GiB。
+- `work` 逻辑占用由约 95 GiB 降至 67 GiB；受 APFS 克隆共享影响，
+  磁盘实际可用空间由约 72 GiB 增至 88 GiB，净释放约 16 GiB。
+- 保留：
+  - `Downloads/Mac编译/DJSD` 原始 NUP 和 Logo；
+  - `Downloads/Mac编译/Nintendo Switch Sports Resort 1.1.0 macOS upload`
+    分卷包、说明、群图片及 SHA-256；
+  - `~/Library/Application Support/nxnative/04008E001F098000` 运行存档目录。
+
+###### 2026-12-15：Pikmin 4 Switch 1 2.0.1 派生构建 + 中文金手指
+
+- 输入：
+  - `PKM4/Pikmin 4 [0100B7C00933A000][v0][US].xci`；
+  - `PKM4/[升级档v2.0.1][0100B7C00933A800][23.5.0][中文][US].nsp`；
+  - 在 `work/pkm4-201-input` 用同盘硬链接整理为无歧义输入，只含本体和
+    2.0.1 更新，原始文件未改动；
+  - 密钥：`Downloads/Mac编译/prod.keys`。
+- 版本：
+  - Switch 1 游戏 `1.1.1` 的 profile 派生到 `2.0.1 / v393216`；
+  - main Build ID：`68DA496F6FA84150B423F13C6C426E7F`；
+  - 引擎：`nxnative@4a90cf72a6b7`；
+  - `games/pikmin-4/game.json` 增加 `"language": "zh-Hans"`。
+- 金手指：
+  - 联网找到与 2.0.1 main Build ID 完全匹配的现成文件：
+    `Arch9SK7/MyNXCheats` 的
+    `Pikmin 4/0100B7C00933A000/cheats/68DA496F6FA84150.txt`
+    （文件提交 `aabacf36118d`；仓库未声明许可证）；
+  - 保存为 `PKM4/68DA496F6FA84150.txt`；
+  - 只翻译 16 个菜单标签并移除展示用分组标记；52 条代码指令与上游
+    文件逐行一致，包含 1 个恢复代码和 15 个功能；
+  - 已随 App 放入 `Contents/Resources/cheats/68DA496F6FA84150.txt`。
+- 构建命令：
+  ```bash
+  .venv/bin/python hermit.py build work/pkm4-201-input \
+    --engine nxnative \
+    --keys "/Users/amid031799/Downloads/Mac编译/prod.keys" \
+    --icon "/Users/amid031799/Downloads/Mac编译/PKM4/PixPin_2026-12-25_09-22-25.png" \
+    --cheats "/Users/amid031799/Downloads/Mac编译/PKM4/68DA496F6FA84150.txt"
+  ```
+- 构建结果：
+  - 输出 `work/Pikmin 4.app`，版本 `2.0.1`，约 13.4 GB；
+  - 15,779 / 15,779 个 2.0.1 Mac 着色器全部成功；
+  - 预编译管线归档 `applegpu_g15s`，约 113 MB；
+  - 启动页 30 个设置项、62 个选项、19 条非空说明均为中文；
+  - `DM_LANG` 默认 `zh-Hans`，`Info.plist` 的 `DMLanguage` 为
+    `zh-Hans`；
+  - Logo 来自 `PKM4/PixPin_2026-12-25_09-22-25.png`，生成约 3.0 MB
+    `AppIcon.icns`；
+  - 金手指文件随 App 打包，源文件与 App 内文件 SHA-256 均为
+    `1e6dfffbb359fea85f60ab84caf7774d6b583d9dd0fc113088cfe9c6cbb71731`；
+  - `codesign --verify --deep --strict` 通过：valid on disk，并满足
+    Designated Requirement；
+  - App 内未发现 `.DS_Store`、日志或临时文件。
+- 说明：2.0.1 是派生构建，已登记的 1.1.1 固定地址修复不会直接套用；
+  本次保留函数匹配补丁并生成 2.0.1 自己的着色器表。本次未安装、未启动，
+  未删除源游戏、存档或分卷包。
+
+###### 2026-12-15：Pikmin 4 2.0.1 macOS 分卷压缩
+
+- 源 App：`work/Pikmin 4.app`，版本 `2.0.1`，约 13.4 GiB；打包前
+  `codesign --verify --deep --strict` 通过。
+- 上传目录：
+  `Downloads/Mac编译/PKM4/Pikmin 4 2.0.1 macOS upload`。
+- 压缩包基名含版本号：`Pikmin 4 2.0.1 macOS`。
+- 使用当前小体积无损 3 GiB 分卷规则（未加 `-n .img`）：
+  ```bash
+  /usr/bin/zip -q -y -fz -s 3g -r \
+    "…/Pikmin 4 2.0.1 macOS upload/Pikmin 4 2.0.1 macOS.zip" \
+    "Pikmin 4.app" -x '*.DS_Store'
+  ```
+- 输出：
+  - `.z01` 至 `.z03`：每卷 `3,221,225,472` 字节（3 GiB）；
+  - 最终 `Pikmin 4 2.0.1 macOS.zip`：`2,658,704,367` 字节；
+  - 分卷总物理大小 `12,322,380,783` 字节（约 11.48 GiB），上传目录
+    `du -sh` 为 11 GiB；
+  - 解压后 `14,436,890,803` 字节（约 13.44 GiB）。
+- 上传目录包含：
+  - 按固定模板生成的 `解压说明.txt`（`.z01` 至 `.z03`、最终 `.zip`、
+    `.sha256` 和 `Pikmin 4.app`）；
+  - 指定群图片 `加微信进群获取免费更新，请备注mac原生游戏.png`；
+  - `Pikmin 4 2.0.1 macOS.sha256`。
+- 验证：
+  - `/opt/homebrew/bin/7zz t`：`Everything is Ok`，`Volumes = 4`，
+    34 个目录、99 个文件；
+  - 实际解压到临时空目录后，
+    `codesign --verify --deep --strict` 通过：valid on disk，并满足
+    Designated Requirement；
+  - 解压后 `CFBundleShortVersionString=2.0.1`、
+    `DMLanguage=zh-Hans`；
+  - 金手指 `68DA496F6FA84150.txt` 存在，SHA-256 仍为
+    `1e6dfffbb359fea85f60ab84caf7774d6b583d9dd0fc113088cfe9c6cbb71731`；
+  - `shasum -a 256 -c`：3 个分卷、最终 `.zip`、`解压说明.txt` 和群图片
+    共 6 项全部 `OK`；
+  - 临时验证目录已清理；源 App、构建缓存、游戏 ROM 和存档均未删除。
+
+###### 2026-12-15：Pikmin 4 Switch 1 2.0.1 iOS/iPadOS 瘦 IPA 派生构建
+
+- 输入与引擎：
+  - 复用 `work/0100B7C00933A000` 的 2.0.1 提取与改写缓存；
+  - 版本 `2.0.1 / v393216`，main Build ID
+    `68DA496F6FA84150B423F13C6C426E7F`；
+  - 由已登记的 Switch 1 `1.1.1 / v262144` profile 自动派生；
+  - 引擎：`nxnative@4a90cf72a6b7`；
+  - 构建前再次运行 `tools/engine/patch.py`，确认中文启动页、中文权限提示、
+    三档画面模式和 `DM_SHADERS_IN_DOCS=1` 瘦 IPA 补丁存在；
+  - 图标：`PKM4/PixPin_2026-12-25_09-22-25.png`。
+- 构建命令：
+  ```bash
+  DM_SHADERS_IN_DOCS=1 .venv/bin/python \
+    engines/nxnative-4a90cf72a6b7/scripts/build_ipa_from_nsp.py \
+    "work/0100B7C00933A000" \
+    --platform ios --romfs separate --keep-extracted --gpu none \
+    --keys "/Users/amid031799/Downloads/Mac编译/prod.keys" \
+    --icon "/Users/amid031799/Downloads/Mac编译/PKM4/PixPin_2026-12-25_09-22-25.png" \
+    --language zh-Hans --show-fps \
+    -o "/Users/amid031799/Downloads/Mac编译/PKM4-ios/output/Pikmin4-slim.ipa" \
+    --progress lines
+  ```
+- 构建结果：
+  - iOS 着色器：15,779 / 15,779 成功，Shader Chain
+    `b8e43bbd5791`；
+  - Xcode 27.2 / iOS SDK 27.2，360 个源文件编译成功；
+  - 未构建 iPhone 管线归档，设备首次启动会自行构建管线；
+  - IPA 为未签名瘦包，`74,544,631` 字节（约 71.1 MB），不内嵌
+    `msl/` 和 `RomFS.img`；
+  - `RomFS.img`：`11,073,178,930` 字节（约 10.31 GiB，APFS clone）；
+  - `msl/b-b8e43bbd5791.img`：`1,629,549,901` 字节（约 1.52 GiB，
+    APFS clone）；
+  - IPA 为 arm64 真机切片，保留
+    `com.apple.developer.kernel.increased-memory-limit`；
+  - 无 `_CodeSignature`、`embedded.mobileprovision` 或 `CodeResources`。
+- 启动页与属性核验：
+  - Bundle ID `org.nxnative.0100b7c00933a000`，版本 `2.0.1`，
+    最低 iOS/iPadOS 26.0，支持 iPhone 和 iPad；
+  - `CFBundleDisplayName=Pikmin 4`，`DMLanguage=zh-Hans`，
+    `DMShowFPS=YES`，`DMChain=b8e43bbd5791`；
+  - 蓝牙、本地网络、相册权限提示均为中文；
+  - IPA 内含 `Assets.car`、iPhone 与 iPad 图标；
+  - 启动页共 32 项设置、60 个选项，无未翻译的 label、说明或选项；
+  - `DM_LANG` 默认 `zh-Hans`；
+  - `DM_FPS_TARGET` 默认 60，可选 30 / 60 / 120；
+  - `DM_PICTURE_FIT` 标签为“画面模式”，提供
+    “全屏（保持比例） / 平铺（裁切边缘） / 拉伸（铺满屏幕）”，默认
+    `fit`。
+- 输出目录：
+  `/Users/amid031799/Downloads/Mac编译/PKM4-ios/output`
+  - `Pikmin4-slim.ipa`
+    - SHA-256 `da00959cd0ce505a86639d4aa13f6e214fb328a1bcee514d64caa4ec3a84d8b1`
+  - `RomFS.img`
+    - SHA-256 `5789b45745704f787ce98f48fe5e7134462deaf21726191f5411c19c969b8e9f`
+  - `msl/b-b8e43bbd5791.img`
+    - SHA-256 `0952653751d4a0b8229b304f30c9139623fd8bac8a05c0b14a51e9a7dd762ad2`
+  - `RomFS.img.id`：
+    `DMROMFSID1 title=0100B7C00933A000 version=2.0.1 build=v393216 size=11073178930 index=119351c71b6545e1`
+  - `iOS版本使用说明.txt`（按固定模板填写）；
+  - `SHA256SUMS.txt`；
+  - `.ipa.idx` 已移至 `work/0100B7C00933A000/Pikmin4-slim.ipa.idx`。
+- 验证：
+  - `unzip -tq`：`No errors detected in compressed data`；
+  - `/opt/homebrew/bin/7zz t`：`Everything is Ok`，15 个目录、67 个文件；
+  - `shasum -a 256 -c SHA256SUMS.txt`：IPA、RomFS.img 和 msl 三项全部
+    `OK`；
+  - IPA 内 `romfs.id` 与输出目录 `RomFS.img.id` 完全一致。
+- 说明：2.0.1 为派生版本，尚未在 iPhone/iPad 真机验证；构建器警告
+  固定地址修复只适用于已登记的 1.1.1，2.0.1 仅应用验证匹配的函数补丁。
+  当前 iOS 打包器不支持 `--cheats`，本次 IPA 未包含金手指。未签名、未安装、
+  未启动，未删除源 App、构建缓存、游戏 ROM 或存档。
+
+###### 2026-12-15：Fast Fusion v262144 Mac 原生构建 + 中文金手指
+
+- 输入：
+  - `JSRH/Fast Fusion [NSP].rar` 是 `ounce2nx` 封装包，其中的
+    `switch/ounce2nx/games/fast-fusion/updates/262144` 才是原生游戏树；
+  - 通过 `bsdtar --strip-components 4` 只提取该目录到
+    `work/fast-fusion-input/updates/262144`；
+  - 用 APFS 克隆生成同内容的 `work/fast-fusion-input/base`，不使用软链接，
+    使 Hermit 和 nxnative 都能按 `base/ + updates/262144/` 识别；
+  - 真实程序 ID `040041E0212AE000`，main Build ID
+    `E76E60EF4FE21DECB40223B5DE5E6396`，与 Fast Fusion `v262144` profile
+    完全匹配；未使用 `game.ini` 的 `ounce2nx` 自定义标题号或补丁。
+- 金手指：
+  - 联网找到 `tomvita/MyNXCheats` 的
+    `cheats/Fast Fusion/E76E60EF4FE21DEC.txt`（仓库未声明许可证）；
+  - 保存为 `JSRH/E76E60EF4FE21DEC.txt`，将两个标签翻译为中文：
+    `金币 99999`、`加速槽全满`；
+  - 10 条指针链代码与来源逐行一致；nxnative 作弊 VM 支持其使用的指令；
+  - 已随 App 放入 `Contents/Resources/cheats/E76E60EF4FE21DEC.txt`。
+- 配置与构建：
+  - `games/fast-fusion/game.json` 增加 `"language": "zh-Hans"`；
+  - 引擎 `nxnative@bd596f296d0e`，运行 `tools/engine/patch.py` 后启动页、
+    设置项和作弊窗口均为中文；
+  - Logo 为 `JSRH/logo.png`（1054×1054）；
+  - 命令：
+    ```bash
+    .venv/bin/python hermit.py build work/fast-fusion-input \
+      --icon "/Users/amid031799/Downloads/Mac编译/JSRH/logo.png" \
+      --cheats "/Users/amid031799/Downloads/Mac编译/JSRH/E76E60EF4FE21DEC.txt"
+    ```
+- 构建结果：
+  - 输出 `work/Fast Fusion.app`，约 3.9 GB；
+  - 2,976 / 2,976 个 Mac 着色器全部成功；
+  - 管线归档 `applegpu_g15s`，约 101.3 MB；
+  - 启动页 30 项设置均为中文，默认 `zh-Hans`；技术性选项
+    `720p / 1080p / 1440p / 4K` 等保持原样；
+  - `Info.plist`：`CFBundleDisplayName=Fast Fusion`、
+    Bundle ID `org.nxnative.040041e0212ae000`、`DMLanguage=zh-Hans`；
+  - 因输入没有 Control NCA，Packer 使用回退显示版本 `1.0`；实际构建
+    版本仍为 profile 的 `v262144`；
+  - App 图标约 2.4 MB，金手指文件与 `JSRH` 源文件 SHA-256 一致：
+    `151a3df7d4c5abe1765b065a8fa0893a8cdca27f2545b07ebdc4699cf84ba97f`；
+  - 清理 App 根目录的 `.DS_Store` 后，
+    `codesign --verify --deep --strict` 通过；
+  - App 内无 `.DS_Store`、日志或临时文件。
+- 本次未安装、未启动，未修改原始 RAR、Logo 或金手指来源文件。
+
+###### 2026-12-15：Fast Fusion 默认语言改为英文
+
+- 用户确认游戏没有中文；将 `games/fast-fusion/game.json` 的
+  `"language"` 由 `zh-Hans` 改为 `en-US`。
+- 使用原输入、Logo 和 Fast Fusion `v262144` 金手指重新打包：
+  ```bash
+  .venv/bin/python hermit.py build work/fast-fusion-input \
+    --icon "/Users/amid031799/Downloads/Mac编译/JSRH/logo.png" \
+    --cheats "/Users/amid031799/Downloads/Mac编译/JSRH/E76E60EF4FE21DEC.txt"
+  ```
+- 更新后：
+  - `work/Fast Fusion.app` 约 3.9 GB；
+  - `Info.plist` 的 `DMLanguage=en-US`；
+  - 启动页共 30 项，标签和说明仍为中文，`DM_LANG` 默认 `en-US`；
+  - Logo 和两项中文金手指保持原样，金手指 SHA-256 未变；
+  - `codesign --verify --deep --strict` 通过；
+  - App 内未发现 `.DS_Store`、日志或临时文件。
+- 本次未安装、未启动，未删除原始 RAR、Logo、金手指或源 App。
+
+###### 2026-12-15：Fast Fusion 金手指崩溃修复
+
+- 崩溃日志：
+  - 游戏正常运行约 64 秒、3,600 帧，约 60 FPS；
+  - `main+0x155e5c` SIGSEGV，`x9=0x3F8000004B7DB968`；
+  - `x9` 高 32 位 `0x3F800000` 正是“加速槽全满”写入的
+    `float 1.0`，说明该指针链在场景切换后继续每帧写入，写坏了
+    64 位指针。
+  - 日志显示启动时 0 项金手指开启，运行约 21 秒后两项被开启。
+- 修复：
+  - 原文件备份为 `JSRH/E76E60EF4FE21DEC.original.txt`；
+  - “金币 99999”保持不变；
+  - “加速槽全满”保留原指针链和 `3F800000` 值，但增加
+    `C4000000 00000000 000000C0` 单次按键条件：只有 L+R（键盘 Q+E）
+    从未按下变为同时按下时执行一次，不再每帧持续写；
+  - 修改版写入 `JSRH/E76E60EF4FE21DEC.txt`，SHA-256
+    `ca05d7d2636c4f5e1d83b25bc673d78a08b9c79cb633d5424a1d75cfa5eb21f7`；
+  - 重新构建 `work/Fast Fusion.app`，并替换
+    `~/Library/Application Support/nxnative/040041E0212AE000/cheats/E76E60EF4FE21DEC.txt`。
+- 校验：
+  - App 内金手指与源文件、运行目录文件三者 SHA-256 一致；
+  - 共 2 个条目；修改后的“加速槽全满”由 `C4000000` 条件开始、以
+    `20000000` 结束；
+  - `codesign --verify --deep --strict` 通过；
+  - App 默认游戏语言仍为 `en-US`，启动页中文、Logo 和金手指均保留。
+- 上次崩溃时金手指处于开启状态，nxnative 的安全模式文件仍在；下次启动
+  会默认关闭金手指，需要在金手指菜单中重新开启修改后的项目再测试。
+
+###### 2026-12-15：Fast Fusion 金手指恢复初始持续写入
+
+- 背景：先前为规避菜单阶段写入崩溃，把“加速槽全满”改成了按
+  `L+R`（键盘 `Q+E`）只触发一次；用户实测加速槽为空。尝试制作
+  自动比赛判断版本后，按用户要求回退为最初的持续写入版，由用户进入
+  比赛后手动开启。
+- 诊断记录（全部使用临时 `HOME`，未改正式存档）：
+  - 动态对象位于 `heap+0x145a080`，金手指写入对象内 `+0x384`
+    （`float 1.0f`，即 `0x3F800000`）。
+  - 对象内 `+0x380` 在标题页、联赛选择、赛车选择为 `0`，在比赛加载
+    过渡为 `0x101`，进入比赛场景后稳定为 `1`。
+  - 候选条件块（`54002F00 00000380` + `C0450400 00000001`）验证结果：
+    标题页、联赛选择、赛车选择、加载页不写入；进入比赛后持续写入；
+    连续跑到 13,800 帧约 3 分 50 秒未崩溃。
+  - 但在全新临时存档中，底部 `BOOST` 槽的视觉填充未能确认，因此没有
+    把自动判断版作为最终金手指。
+- 最终修改：
+  - `JSRH/E76E60EF4FE21DEC.txt` 恢复为 `tomvita/MyNXCheats`
+    原始代码，仅保留中文标签 `金币 99999`、`加速槽全满`；
+    SHA-256 与最初中文源文件一致：
+    `151a3df7d4c5abe1765b065a8fa0893a8cdca27f2545b07ebdc4699cf84ba97f`。
+  - 备份 `JSRH/E76E60EF4FE21DEC.original.txt` 未修改。
+  - 运行目录
+    `~/Library/Application Support/nxnative/040041E0212AE000/cheats/E76E60EF4FE21DEC.txt`
+    同步更新；同目录 `.enabled` 只保留 `金币 99999`，“加速槽全满”默认
+    关闭，进入比赛后手动打开，退出比赛前关闭，避免在菜单阶段误写。
+- 重新构建：
+  ```bash
+  .venv/bin/python hermit.py build work/fast-fusion-input \
+    --icon "/Users/amid031799/Downloads/Mac编译/JSRH/logo.png" \
+    --cheats "/Users/amid031799/Downloads/Mac编译/JSRH/E76E60EF4FE21DEC.txt"
+  ```
+  - 引擎 `nxnative-bd596f296d0e`，2,976 个 Mac 着色器复用，管线归档
+    `applegpu_g15s` 约 101.3 MB，输出 App 约 3.9 GB。
+  - 启动页中文、默认游戏语言 `en-US`、Logo 和金币/加速槽两项金手指
+    均保留；App 内与源文件 SHA-256 一致。
+  - `codesign --verify --deep --strict` 通过；已安装到
+    `/Applications/Fast Fusion.app`，并再次校验签名与金手指哈希。
+  - 未安装以外的原始游戏、存档、备份文件和用户其他构建产物均未删除。
+
+###### 2026-12-15：Fast Fusion 金手指失效修复（改为 2 键菜单“无限加速”开关）
+
+- 结论：`tomvita/MyNXCheats` 的 `金币 99999`、`加速槽全满` 两条
+  Atmosphère 代码在 nxnative 中写到的对象并不是实际游戏数值：诊断中两条
+  代码都能成功写入 `heap+0x145a0a0` / `heap+0x145a404`，但游戏 HUD 与
+  速度完全不变；即使用外部 500 Hz 写入也未改变游戏画面。金币金手指按
+  用户要求直接去掉。
+- 有效实现：参考 `hcc35980-ai/FASTFusion-Recomp` 对 Fast Fusion 1.4
+  `scripts/scripts.vma` 的 `Unlimited Boost` 补丁（`processBoost` 人类
+  路径把 `stats.phaseEnergy` 写回 `1.0`，代码偏移 `0x81480`，长度
+  `0x1a8`，原片段 FNV-1a 64 为 `0xc799268460b41274`）：
+  - 在 `tools/engine/patch.py` 增加 `fast_fusion_boost()`：
+    - 修改 `dm/host/hle_fs.c`：仅在 `DM_FUSION_UNLIMITED_BOOST=1` 时，
+      于读取 `scripts.vma`（文件长度固定 2,812,656 字节）后、交给游戏解析
+      前应用该补丁；其他 SHN 文件不处理。
+    - 修改 `dm/games/settings.py`：仅为 Fast Fusion
+      (`040041E0212AE000`) 在启动页设置增加 `DM_FUSION_UNLIMITED_BOOST`
+      开关（“无限加速”，默认关闭）。
+  - 修改 `tools/engine/s2m_ui.m`：在游戏内按 `2` 的设置面板“金手指”
+    分组显示同一开关；修改后提示“下次启动游戏生效”。不依赖 `1` 键
+    性能悬浮层，也不是常开补丁。
+- 验证：
+  - 临时 `HOME` 下以 `DM_FUSION_UNLIMITED_BOOST=1` 启动，日志出现
+    `(switch2mac) Fast Fusion unlimited boost armed`；
+  - 进入比赛第 2400 帧、按住 `R` 时底部 BOOST 槽稳定为满格青色，
+    关闭开关（默认值 `0`）时不加载补丁。
+  - 最终 App 的 `launcher.json` 共 31 项设置，含“无限加速”开关；
+    key-2 面板源码与 `dmhost` 已包含该开关。
+  - App 内无 `Resources/cheats`，无 `Mods.bundle` 常开 RomFS overlay；
+    `codesign --verify --deep --strict` 通过，默认语言 `en-US`。
+- 清理：`~/Library/Application Support/nxnative/040041E0212AE000/cheats/`
+  下的 `E76E60EF4FE21DEC.txt` 和 `.enabled` 旧金手指文件已删除。
+- 重新构建并安装到 `/Applications/Fast Fusion.app`（约 3.9 GB）；
+  2,976 个 Mac 着色器复用。用户存档未修改。
+

@@ -349,6 +349,15 @@ static NSArray<NSDictionary *> *raiders_setting_rows(void) {   // (switch2mac) o
     }];
     return rows;
 }
+static NSArray<NSDictionary *> *fusion_setting_rows(void) {   // (switch2mac) FAST Fusion 1.4 key-2 switch (applied on the next launch)
+    NSString *bid = NSBundle.mainBundle.bundleIdentifier ?: @"";
+    if (![bid isEqual:@"org.nxnative.040041e0212ae000"]) return @[];
+    return @[@{
+        @"env": @"DM_FUSION_UNLIMITED_BOOST", @"kind": @"toggle", @"section": @"Cheats", @"label": @"无限加速",
+        @"default": @"0", @"on": @"1", @"off": @"0", @"level": @"basic",
+        @"note": @"开启后进入比赛按住 R 加速时，加速槽会持续回满；关闭后恢复正常。更改后下次启动游戏生效。"
+    }];
+}
 static BOOL setting_live(NSString *env) {
     return [env isEqual:@"DM_OVERLAY"] || [env isEqual:@"DM_FULLSCREEN"] || [env hasPrefix:@"DM_RAIDERS_"];
 }
@@ -436,9 +445,14 @@ static void settings_lock_scan(void) {
     [st addArrangedSubview:title]; [st addArrangedSubview:sub];
     // (switch2mac) the rows a player needs first (the list's basic ones and the picture's upscaling), then the engine's tuning under "Advanced", folded
     NSMutableArray *main = [NSMutableArray array], *adv = [NSMutableArray array];
-    for (NSDictionary *s in list) [([s[@"level"] isEqual:@"basic"] || [@[@"DM_UPSCALER", @"DM_PRESENT_UPSCALE"] containsObject:s[@"env"]] ? main : adv) addObject:s];
+    for (NSDictionary *s in list) {
+        if ([s[@"env"] isEqual:@"DM_FUSION_UNLIMITED_BOOST"]) continue;   // shown under 金手指 below, not twice
+        [([s[@"level"] isEqual:@"basic"] || [@[@"DM_UPSCALER", @"DM_PRESENT_UPSCALE"] containsObject:s[@"env"]] ? main : adv) addObject:s];
+    }
     NSArray *raiders = raiders_setting_rows();
     if (raiders.count) [main insertObjects:raiders atIndexes:[NSIndexSet indexSetWithIndexesInRange:NSMakeRange(0, raiders.count)]];
+    NSArray *fusion = fusion_setting_rows();
+    if (fusion.count) [main insertObjects:fusion atIndexes:[NSIndexSet indexSetWithIndexesInRange:NSMakeRange(0, fusion.count)]];
     NSString *sec = nil;
     for (NSDictionary *s in main) {
         NSString *sc = [s[@"section"] isEqual:@"Cheats"] ? @"金手指" : [s[@"section"] isEqual:@"Game"] ? @"显示" : [s[@"section"] isEqual:@"Controls"] ? @"控制" : @"性能";
