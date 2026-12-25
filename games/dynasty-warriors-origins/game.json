@@ -1,0 +1,11 @@
+{
+ "title_id": "0400617024E42000",
+ "name": "DYNASTY WARRIORS: ORIGINS",
+ "version": "base game",
+ "engine": {
+  "kind": "nxnative",
+  "repo": "https://github.com/seedds/nxnative",
+  "commit": "e32a81080ff1bae62520850c5a94bc4f2e749af4"
+ },
+ "disk_gb": 50
+}

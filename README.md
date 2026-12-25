@@ -124,6 +124,7 @@ The app keeps itself and its game list up to date: new games and fixes arrive wh
 | RAIDOU Remastered: The Mystery of the Soulless Army | base game | [nxnative](https://github.com/seedds/nxnative) | Added from nxnative's profile: see [its notes](https://github.com/seedds/nxnative/tree/ea11b38560a8d521f7a4345937d7508329c8cf86/dm/games/04003FB022F4E000). | [games/raidou-remastered-the-mystery-of-the-soulless-army](games/raidou-remastered-the-mystery-of-the-soulless-army) |
 | DAVE THE DIVER – Nintendo Switch 2 Edition | base game | [nxnative](https://github.com/seedds/nxnative) | Added from nxnative's profile: see [its notes](https://github.com/seedds/nxnative/tree/aaeb58f386bfecbce244e4527b87f1934b2be948/dm/games/040097F018538001). | [games/dave-the-diver-nintendo-switch-2-edition](games/dave-the-diver-nintendo-switch-2-edition) |
 | Yakuza Kiwami | base game | [nxnative](https://github.com/seedds/nxnative) | Added from nxnative's profile: see [its notes](https://github.com/seedds/nxnative/tree/f626a0194fadca5cdfb6ea4fe188103d5a5466a0/dm/games/0400F65024266000). | [games/yakuza-kiwami](games/yakuza-kiwami) |
+| DYNASTY WARRIORS: ORIGINS | base game | [nxnative](https://github.com/seedds/nxnative) | Added from nxnative's profile: see [its notes](https://github.com/seedds/nxnative/tree/e32a81080ff1bae62520850c5a94bc4f2e749af4/dm/games/0400617024E42000). | [games/dynasty-warriors-origins](games/dynasty-warriors-origins) |
 | Your game? | | | | [docs/porting.md](docs/porting.md) |
 
 > **Mario Kart World on a 16 GB Mac:** Macs with less than 24 GB now get nxnative's build of Mario Kart World automatically, which needs much less memory (about 11 GB): players report 60 fps on a 16 GB M6 and 36-40 fps on a 16 GB M1 Pro. azmasm's build can grow past 20 GB in long sessions, so it is kept for Macs with 24 GB or more ([both builds](games/mario-kart-world/README.md#two-builds)).
@@ -212,6 +213,7 @@ The files your dump tool wrote, for example:
 | RAIDOU Remastered: The Mystery of the Soulless Army | `base/` (exefs and romfs) |
 | DAVE THE DIVER – Nintendo Switch 2 Edition | `base/` (exefs and romfs) |
 | Yakuza Kiwami | `base/` (exefs and romfs) |
+| DYNASTY WARRIORS: ORIGINS | `base/` (exefs and romfs) |
 
 **A `.nup` file works too** (a NUP container: the base game, updates and DLC in one file, no keys needed): choose the file itself, or a folder holding it. Every build that runs on nxnative's builder opens it directly; azmasm's build of Mario Kart World (`switch2mac` on the command line) needs a dump folder, so the app recommends another build for a `.nup`.
 
