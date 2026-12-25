@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-25 (2)
+
+- **Games no longer ask you to send shaders their build already has.** This affected games built with a newer nxnative (since 2026-11-29). Build the game again to get the fix.
+
 ## 2026-12-25 (1)
 
 - **Players' shader lists reach nxnative builds again.** nxnative changed how it stores its own list on 2026-11-29, and since then builds made with a newer nxnative left out rows that Hermit's players had sent. That affects 12 games, mostly Ocarina of Time and Mario Kart World. Build the game again to get them; it may take longer to prepare its shaders the first time.
