@@ -1,24 +1,11 @@
 {
- "title_id": "0100C49025D3E000",
+ "title_id": "0400CE0025D42000",
  "name": "EA SPORTS FC 27",
- "version": "1.8d.310c",
- "console": "switch",
- "check": "daily",
- "builds": [
-  {
-   "id": "nxnative",
-   "name": "nxnative",
-   "versions": [
-    "v393216"
-   ],
-   "engine": {
-    "kind": "nxnative",
-    "repo": "https://github.com/seedds/nxnative",
-    "commit": "d9d00c02a920515835e847c1c0f5779de673a0f4"
-   },
-   "shader_list": "shader_list.tsv",
-   "about": "nxnative's profile (1.8d.310c) with Hermit's overlay and key-2 settings: see its notes for how far it plays."
-  }
- ],
- "disk_gb": 30
+ "version": "base game",
+ "engine": {
+  "kind": "nxnative",
+  "repo": "https://github.com/seedds/nxnative",
+  "commit": "39e586258b6aa7f2573ac364c9adedd98d877376"
+ },
+ "disk_gb": 50
 }
