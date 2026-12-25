@@ -1,0 +1,3 @@
+# switch2mac shared shader list	game=0100C1101EE5A000	engine=nxnative-9dd8ed5ca6d4
+# High On Life, built with nxnative at 9dd8ed5ca6d4. Added to nxnative's own seed list (its profile's pso_manifest.tsv) at build time.
+# Rows: S<TAB>shader key<TAB>stage / C<TAB>compute shader key / R<TAB>render pipeline key (hex): identifiers and render state only, no game data. Row order = first-use order; do not sort.
