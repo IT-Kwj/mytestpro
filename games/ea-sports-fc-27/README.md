@@ -1,12 +1,12 @@
 # EA SPORTS FC 27
 
-Title ID `0400CE0025D42000`, base game. Added automatically when [nxnative](https://github.com/seedds/nxnative) added its profile: see [nxnative's notes on it](https://github.com/seedds/nxnative/tree/39e586258b6aa7f2573ac364c9adedd98d877376/dm/games/0400CE0025D42000) for how far it plays and on which Mac.
+Title ID `0400CE0025D42000`, base game. Added automatically when [nxnative](https://github.com/seedds/nxnative) added its profile: see [nxnative's notes on it](https://github.com/seedds/nxnative/tree/69d1812396a654cf38d040eaf01147157558c110/dm/games/0400CE0025D42000) for how far it plays and on which Mac.
 
 Built with nxnative's own builder at the commit `game.json` names (fetched once into `./engines`), with Hermit's front end added (`tools/engine/patch.py`): the game starts at once, **key 1** is the performance overlay and **key 2** the settings.
 
 | What | |
 |---|---|
-| Profile and notes | [nxnative `dm/games/0400CE0025D42000`](https://github.com/seedds/nxnative/tree/39e586258b6aa7f2573ac364c9adedd98d877376/dm/games/0400CE0025D42000) |
+| Profile and notes | [nxnative `dm/games/0400CE0025D42000`](https://github.com/seedds/nxnative/tree/69d1812396a654cf38d040eaf01147157558c110/dm/games/0400CE0025D42000) |
 | Dump folder | `base/` (exefs and romfs) |
 
 ## Shared shader list
