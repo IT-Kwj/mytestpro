@@ -1,12 +1,12 @@
 # DYNASTY WARRIORS: ORIGINS
 
-Title ID `0400617024E42000`, base game. Added automatically when [nxnative](https://github.com/seedds/nxnative) added its profile: see [nxnative's notes on it](https://github.com/seedds/nxnative/tree/e32a81080ff1bae62520850c5a94bc4f2e749af4/dm/games/0400617024E42000) for how far it plays and on which Mac.
+Title ID `0400617024E42000`, base game. Added automatically when [nxnative](https://github.com/seedds/nxnative) added its profile: see [nxnative's notes on it](https://github.com/seedds/nxnative/tree/fd590c60eac53f38dc1a116b28beef758c6e985e/dm/games/0400617024E42000) for how far it plays and on which Mac.
 
 Built with nxnative's own builder at the commit `game.json` names (fetched once into `./engines`), with Hermit's front end added (`tools/engine/patch.py`): the game starts at once, **key 1** is the performance overlay and **key 2** the settings.
 
 | What | |
 |---|---|
-| Profile and notes | [nxnative `dm/games/0400617024E42000`](https://github.com/seedds/nxnative/tree/e32a81080ff1bae62520850c5a94bc4f2e749af4/dm/games/0400617024E42000) |
+| Profile and notes | [nxnative `dm/games/0400617024E42000`](https://github.com/seedds/nxnative/tree/fd590c60eac53f38dc1a116b28beef758c6e985e/dm/games/0400617024E42000) |
 | Dump folder | `base/` (exefs and romfs) |
 
 ## Shared shader list
