@@ -1,0 +1,27 @@
+{
+ "title_id": "010067300E024000",
+ "name": "Super Mega Baseball 3",
+ "version": "1.8.0",
+ "console": "switch",
+ "check": "daily",
+ "builds": [
+  {
+   "id": "nxnative",
+   "name": "nxnative",
+   "versions": [
+    "v524288"
+   ],
+   "version_names": {
+    "v524288": "1.8.0"
+   },
+   "engine": {
+    "kind": "nxnative",
+    "repo": "https://github.com/seedds/nxnative",
+    "commit": "b51de5c662e86e6877dc537ad888be79a3e17fb5"
+   },
+   "shader_list": "shader_list.tsv",
+   "about": "nxnative's profile (1.8.0) with Hermit's overlay and key-2 settings: see its notes for how far it plays."
+  }
+ ],
+ "disk_gb": 30
+}

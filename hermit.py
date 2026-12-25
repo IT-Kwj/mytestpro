@@ -1130,8 +1130,11 @@ def engine_build(a, tid, w, e):   # a game on another engine: its own builder do
         run([py(), ROOT / 'tools/engine/patch.py', nx], env=e); launcher_window(nx)
         if not untested:
             seed = w / f'{tid}-engine-seed.tsv'   # the engine's own seed list at its pinned commit, then the game's shared list after it
-            seed.write_text(subprocess.run(['git', '-C', nx, 'show', f'HEAD:dm/games/{tid}/pso_manifest.tsv'], capture_output=True, text=True).stdout)
-            ship_list(tid, nx / f'dm/games/{tid}/pso_manifest.tsv', seed)
+            for name in ('pso_manifest.tsv.gz', 'pso_manifest.tsv'):   # nxnative keeps its list compressed since 2026-11-29 (0b02a811308c) and reads that one first: the shared list goes into the file it reads
+                own = subprocess.run(['git', '-C', nx, 'show', f'HEAD:dm/games/{tid}/{name}'], capture_output=True)
+                if own.returncode == 0: break
+            seed.write_bytes(own.stdout if own.returncode == 0 else b'')
+            ship_list(tid, nx / f'dm/games/{tid}/{name}', seed)
         sw = w / 'app_switches.txt'; sw.write_text(app_switches(g) + '\n')
         P.end()
         s1 = []
@@ -1190,7 +1193,7 @@ def engine_build(a, tid, w, e):   # a game on another engine: its own builder do
                 if m and f'v{m[1]}' not in b['updates']:   # an update the port cannot run (Wonder's port: 1.2.1 only): built without it
                     print(f'  NOTE: this port takes only update {", ".join(b["updates"])}; {upd.name} is left out (the base game is built)'); upd = None
                 vals = {'base': base, 'update': upd, 'keys': Path(a.keys).expanduser().resolve(), 'app': app, 'work': w / tid,
-                        'firmware': Path(a.firmware).expanduser().resolve() if getattr(a, 'firmware', None) else find_firmware(a.keys),
+                        'firmware': Path(a.firmware).expanduser().resolve() if getattr(a, 'firmware', None) else None if getattr(a, 'shared_fonts', None) else find_firmware(a.keys),   # one or the other: a port's builder refuses both
                         'shared_fonts': Path(a.shared_fonts).expanduser().resolve() if getattr(a, 'shared_fonts', None) else None}
                 if vals['firmware']: HIDE[str(vals['firmware'])] = '<your firmware>'
                 for need in b.get('needs', []):

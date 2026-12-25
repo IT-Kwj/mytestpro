@@ -1,0 +1,27 @@
+{
+ "title_id": "0100A9B0187CA000",
+ "name": "ANONYMOUS;CODE",
+ "version": "1.2.0",
+ "console": "switch",
+ "check": "daily",
+ "builds": [
+  {
+   "id": "nxnative",
+   "name": "nxnative",
+   "versions": [
+    "v131072"
+   ],
+   "version_names": {
+    "v131072": "1.2.0"
+   },
+   "engine": {
+    "kind": "nxnative",
+    "repo": "https://github.com/seedds/nxnative",
+    "commit": "fc6affcce178f6d0cd4235e24f10501e104f9490"
+   },
+   "shader_list": "shader_list.tsv",
+   "about": "nxnative's profile (1.2.0) with Hermit's overlay and key-2 settings: see its notes for how far it plays."
+  }
+ ],
+ "disk_gb": 30
+}

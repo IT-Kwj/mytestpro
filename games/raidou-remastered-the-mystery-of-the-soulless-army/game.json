@@ -1,0 +1,11 @@
+{
+ "title_id": "04003FB022F4E000",
+ "name": "RAIDOU Remastered: The Mystery of the Soulless Army",
+ "version": "base game",
+ "engine": {
+  "kind": "nxnative",
+  "repo": "https://github.com/seedds/nxnative",
+  "commit": "ea11b38560a8d521f7a4345937d7508329c8cf86"
+ },
+ "disk_gb": 50
+}
