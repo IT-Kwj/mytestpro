@@ -15,7 +15,7 @@ Each new form is read by .github/workflows/shader-lists.yml (collect --issue <n>
   tools/shader_list.py collect [--issue <n>] [--apply] [--close] [--drop-unknown] [--json]  the open "shader list" issues on GitHub (gh), or one: read each
                                                             file (attached to the issue or to a comment), check it, report; --apply adds the rows to the lists,
                                                             --close then thanks and closes each issue it took; --json ends with one JSON line for the workflow
-  tools/shader_list.py ship <game> <out pso_manifest.tsv> [--base <engine's own list>]   the list a build ships (hermit.py build runs it)
+  tools/shader_list.py ship <game> <out pso_manifest.tsv[.gz]> [--base <engine's own list>]   the list a build ships (hermit.py build runs it)
 
 --build <id> picks one of a game's builds (Mario Kart World: switch2mac, nxnative) for new, merge and ship; new takes the installed one by default (s2m_build.txt
 in the game's data folder), the others the first. collect sends each contribution to the build whose engine its header names
@@ -23,9 +23,10 @@ in the game's data folder), the others the first. collect sends each contributio
 itself: a new one in a comment counts even when the first was refused. MacNativeGames' builds have no list here: MacNativeGames keeps its own.
 
 <game> is a games/ folder name (mario-kart-world) or a title ID. A contribution's header names its game and engine; rows whose shader keys are not the game's
-(checked where the game's shader table is at hand: Mario Kart World and Donkey Kong Bananza once their engine is fetched) refuse the file unless --drop-unknown.
+(checked where the game's shader table is at hand) refuse the file unless --drop-unknown. nxnative publishes no such table for most games: a list from another
+of its commits is then compared with the shaders already recorded for the game (seed_keys), and taken when enough of them are the same.
 """
-import time, json, re, subprocess, sys, urllib.request
+import gzip, time, json, re, subprocess, sys, urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -116,6 +117,31 @@ def last_map(g):   # the newest shader map the build's engine committed, when it
     return _LAST.get(at)   # a failed lookup is not kept: the next file asks again
 
 
+def text_of(data):   # a list's text, compressed (nxnative's pso_manifest.tsv.gz) or not
+    return (gzip.decompress(data) if data[:2] == b'\x1f\x8b' else data).decode('utf-8', 'replace')
+
+
+SEED_SHARE = 0.02   # of a list's shaders, how many must be recorded for the game already. Measured 2026-12-25: of 3,003 pairs of different games 2,922 share none, and the least a real list shared was 3.6 %
+# (#169). Games made with one engine can share more (Resident Evil 7 and Village a fifth): there only the title in the file's header tells them apart
+_SEEDS = {}
+def seed_keys(g):   # the shaders already recorded for this game: nxnative's own seed list and playtest list at the build's pinned commit, and Hermit's shared list
+    e = g['engine']; m = re.search(r'github\.com/([\w.-]+/[\w.-]+?)(?:\.git)?$', e.get('repo', ''))
+    if not m: return set()
+    at = (m[1], g['title_id'], e['commit'])
+    if at not in _SEEDS:
+        keys = set()
+        for names in (('pso_manifest.tsv.gz', 'pso_manifest.tsv'), ('shader_seen.tsv',)):
+            for n in names:
+                try: t = text_of(fetch_bytes(f'https://raw.githubusercontent.com/{m[1]}/{e["commit"]}/dm/games/{g["title_id"]}/{n}'))
+                except urllib.error.HTTPError as x:
+                    if x.code != 404: raise   # GitHub unreachable: the run stops, so no list is refused for it
+                    continue
+                keys |= {k for r in rows(t) for k in row_keys(r)} if n != 'shader_seen.tsv' else set(re.findall(r'^([0-9a-f]{16})\b', t, re.M))
+                break
+        _SEEDS[at] = keys
+    return _SEEDS[at] | {k for r in (rows(g['list'].read_text()) if g['list'].exists() else []) for k in row_keys(r)}
+
+
 def pinned_by(gs, engine):   # the one build of these whose game.json ever named this engine commit (Hermit's git history), or None: several builds can share an engine kind
     commit = engine.rsplit('-', 1)[-1]
     if not re.fullmatch(r'[0-9a-f]{12}', commit): return None
@@ -146,10 +172,15 @@ def check(g, text, drop_unknown):   # (rows to add, problems): problems refuse t
     if keys is not None:
         unknown = [r for r in got if any(k not in keys for k in row_keys(r))]
     # Another commit of the same engine kind: nxnative keys a shader by the game's own code, so the keys hold across its commits; the file is taken when every shader it names
-    # (pipeline rows included) is in this build's map. Another kind (or no map to check against) is refused: Hermit's engine and nxnative key shaders differently
+    # (pipeline rows included) is in this build's map. Another kind is refused: Hermit's engine and nxnative key shaders differently
     other = h and h[1] != g['engine_id']
     same_kind = other and g['engine_id'] != 'switch2mac' and h[1].rsplit('-', 1)[0] == g['engine_id'].rsplit('-', 1)[0]
-    if other and not (same_kind and keys is not None):
+    if same_kind and keys is None:   # no map anywhere: nxnative publishes none for most games. The list's title and shaders say whether it is this game's; the rows of
+        # shaders nobody has recorded yet are what players' lists are for, so they are taken too (the game skips a row whose shader it does not have)
+        names = {k for r in got for k in row_keys(r)}; seed = seed_keys(g); known = len(names & seed)
+        if not seed: bad.append(f'it was recorded with another version of the build, and no shaders are recorded for {g["name"]} yet to compare it with. Please build the game again and play; the next list can be used')
+        elif known < SEED_SHARE * len(names): bad.append(f'only {known} of its {len(names)} shaders were recorded for {g["name"]} before (another game or version?)')
+    elif other and not same_kind:
         bad.append(f'it was recorded with engine {h[1]}; {label(g)}\'s list is for {g["engine_id"]}: keys differ between engines')
     # A list recorded on an older (or newer) commit of the same engine names a few shaders that commit's map has and this one's lacks: those rows are dropped, the rest taken
     # (players' engines always lag the newest pin a little). Unknown rows from the build's own commit still refuse the file: another game or version
@@ -186,16 +217,18 @@ def repo():
     return m[1]
 
 
-def fetch(url):   # an issue attachment: text only, 32 MB at most (#20's list was 2.7 MB: a 2 MB cap cut it mid-row)
-    cap = 32 << 20
+def fetch_bytes(url, cap=32 << 20):   # 32 MB at most, and one byte more when there is more
     for attempt in range(4):   # GitHub's attachment host sometimes answers 502/503/504 for a moment (#28's comment run): try again before giving up
         try:
             with urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'switch2mac'}), timeout=60) as r:
-                data = r.read(cap + 1)
-            break
+                return r.read(cap + 1)
         except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError) as e:
             if attempt == 3 or (isinstance(e, urllib.error.HTTPError) and e.code < 500): raise
             time.sleep(5 * (attempt + 1))
+
+
+def fetch(url):   # an issue attachment: text only, 32 MB at most (#20's list was 2.7 MB: a 2 MB cap cut it mid-row)
+    cap = 32 << 20; data = fetch_bytes(url, cap)
     if len(data) > cap: data = data[:data.rfind(b'\n', 0, cap) + 1]   # cut at the cap: never keep a half-read last row
     return data.decode('utf-8', 'replace')
 
@@ -299,10 +332,12 @@ def main():
         if '--json' in flags: print('JSON ' + json.dumps(res))
     elif a[0] == 'ship' and len(a) == 3:
         g = game(a[1], build)
-        bt = Path(base).read_text() if base and Path(base).exists() else ''
-        have = rows(bt); seen = set(have); mine = [r for r in rows(g['list'].read_text()) if r not in seen]
-        Path(a[2]).write_text(f'# Prewarm seed list (shipped in the app, next to shader_map.tsv): Hermit\'s shared shader list for {g["name"]} ({g["engine_id"]})'
-                              + (', after the engine\'s own' if have else '') + '\n' + ''.join(r + '\n' for r in have + mine))
+        bt = text_of(Path(base).read_bytes()) if base and Path(base).exists() else ''
+        have = [l for l in bt.splitlines() if l and not l.startswith('#')]   # every row of the engine's own list, also the kinds Hermit's lists do not hold (M and G: mesh and geometry pipelines)
+        seen = set(have); mine = [r for r in rows(g['list'].read_text()) if r not in seen]
+        out = (f'# Prewarm seed list (shipped in the app, next to shader_map.tsv): Hermit\'s shared shader list for {g["name"]} ({g["engine_id"]})'
+                              + (', after the engine\'s own' if have else '') + '\n' + ''.join(r + '\n' for r in have + mine)).encode()
+        Path(a[2]).write_bytes(gzip.compress(out, 6, mtime=0) if a[2].endswith('.gz') else out)
         print(f'{label(g)}: {len(have) + len(mine)} rows shipped ({len(mine)} from games/{g["dir"].name}/{g["list"].name})')
     else: sys.exit(__doc__)
 

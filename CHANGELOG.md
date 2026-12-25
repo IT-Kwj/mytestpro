@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-25 (1)
+
+- **Players' shader lists reach nxnative builds again.** nxnative changed how it stores its own list on 2026-11-29, and since then builds made with a newer nxnative left out rows that Hermit's players had sent. That affects 12 games, mostly Ocarina of Time and Mario Kart World. Build the game again to get them; it may take longer to prepare its shaders the first time.
+- **Shader lists from an older nxnative version are no longer refused** for games like Hogwarts Legacy, when Hermit can tell they belong to the game.
+
 ## 2026-12-14 (3)
 
 - **Pokopia: pokopia-native's black first run is now explained.** The first time you play, parts of the game look black (at first nearly everything): the game makes some of its shaders while it runs, so no build has them yet, and they're part of the game, so Hermit can't ship them. The build description, the message at the end of the build and the game page now say so, with the fix: play 2-3 minutes, quit, and build the game again, which adds the shaders the game recorded. Repeat if a new place is black later.
