@@ -1,0 +1,11 @@
+{
+ "title_id": "04009360204A8000",
+ "name": "Wo Long Fallen Dynasty Complete Edition",
+ "version": "base game",
+ "engine": {
+  "kind": "nxnative",
+  "repo": "https://github.com/seedds/nxnative",
+  "commit": "194ac8bac631b218eceb89cde77e1185e6528fed"
+ },
+ "disk_gb": 50
+}
