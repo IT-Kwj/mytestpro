@@ -134,6 +134,7 @@ The app keeps itself and its game list up to date: new games and fixes arrive wh
 | Super Meat Boy 3D | base game | [nxnative](https://github.com/seedds/nxnative) | Added from nxnative's profile: see [its notes](https://github.com/seedds/nxnative/tree/cd3a71114d026c57cd03ebe85da3697d2bb8ced9/dm/games/040062C02722A000). | [games/super-meat-boy-3d](games/super-meat-boy-3d) |
 | SnowRunner | base game | [nxnative](https://github.com/seedds/nxnative) | Added from nxnative's profile: see [its notes](https://github.com/seedds/nxnative/tree/a868b5c00f432d66db88b42b37d9793faaccabe2/dm/games/0400B3E026C64000). | [games/snowrunner](games/snowrunner) |
 | STREET FIGHTER 6 | base game | [nxnative](https://github.com/seedds/nxnative) | Added from nxnative's profile: see [its notes](https://github.com/seedds/nxnative/tree/76392a5ea13bcd80813262b48e6d4ed98b1089b3/dm/games/040078001CCF6000). | [games/street-fighter-6](games/street-fighter-6) |
+| Dragon’s Dogma 2: Dark Arisen | base game | [nxnative](https://github.com/seedds/nxnative) | Added from nxnative's profile: see [its notes](https://github.com/seedds/nxnative/tree/8edcc369289f0f4913c49a415d3f530a30ac7b30/dm/games/0400BB80271AE000). | [games/dragons-dogma-2-dark-arisen](games/dragons-dogma-2-dark-arisen) |
 | Your game? | | | | [docs/porting.md](docs/porting.md) |
 
 > **Mario Kart World on a 16 GB Mac:** Macs with less than 24 GB now get nxnative's build of Mario Kart World automatically, which needs much less memory (about 11 GB): players report 60 fps on a 16 GB M6 and 36-40 fps on a 16 GB M1 Pro. azmasm's build can grow past 20 GB in long sessions, so it is kept for Macs with 24 GB or more ([both builds](games/mario-kart-world/README.md#two-builds)).
@@ -230,6 +231,7 @@ The files your dump tool wrote, for example:
 | Super Meat Boy 3D | `base/` (exefs and romfs) |
 | SnowRunner | `base/` (exefs and romfs) |
 | STREET FIGHTER 6 | `base/` (exefs and romfs) |
+| Dragon’s Dogma 2: Dark Arisen | `base/` (exefs and romfs) |
 
 **A `.nup` file works too** (a NUP container: the base game, updates and DLC in one file, no keys needed): choose the file itself, or a folder holding it. Every build that runs on nxnative's builder opens it directly; azmasm's build of Mario Kart World (`switch2mac` on the command line) needs a dump folder, so the app recommends another build for a `.nup`.
 
