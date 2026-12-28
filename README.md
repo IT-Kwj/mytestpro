@@ -138,6 +138,7 @@ The app keeps itself and its game list up to date: new games and fixes arrive wh
 | Indiana Jones and the Great Circle | base game | [nxnative](https://github.com/seedds/nxnative) | Added from nxnative's profile: see [its notes](https://github.com/seedds/nxnative/tree/fa2218a061383f2a91f9e2fb08cf26037baa2f1d/dm/games/0400C11023B5A000). | [games/indiana-jones-and-the-great-circle](games/indiana-jones-and-the-great-circle) |
 | BRIGANDINE ABYSS | base game | [nxnative](https://github.com/seedds/nxnative) | Added from nxnative's profile: see [its notes](https://github.com/seedds/nxnative/tree/d32d3d7ed81b0d2671b79ea9f124d89feb17ddbb/dm/games/040010002804A000). | [games/brigandine-abyss](games/brigandine-abyss) |
 | HOT WHEELS INFINITE RUSH | base game | [nxnative](https://github.com/seedds/nxnative) | Added from nxnative's profile: see [its notes](https://github.com/seedds/nxnative/tree/76d0dcd35a41eccef1cfee07b36dee9e7d7634fe/dm/games/0400DBB02626E000). | [games/hot-wheels-infinite-rush](games/hot-wheels-infinite-rush) |
+| SHINOBI: Art of Vengeance | base game | [nxnative](https://github.com/seedds/nxnative) | Added from nxnative's profile: see [its notes](https://github.com/seedds/nxnative/tree/5c1dd516e0213091c58e66d4e06ca7aac7c76e20/dm/games/04008D30269A4000). | [games/shinobi-art-of-vengeance](games/shinobi-art-of-vengeance) |
 | Your game? | | | | [docs/porting.md](docs/porting.md) |
 
 > **Mario Kart World on a 16 GB Mac:** Macs with less than 24 GB now get nxnative's build of Mario Kart World automatically, which needs much less memory (about 11 GB): players report 60 fps on a 16 GB M6 and 36-40 fps on a 16 GB M1 Pro. azmasm's build can grow past 20 GB in long sessions, so it is kept for Macs with 24 GB or more ([both builds](games/mario-kart-world/README.md#two-builds)).
@@ -238,6 +239,7 @@ The files your dump tool wrote, for example:
 | Indiana Jones and the Great Circle | `base/` (exefs and romfs) |
 | BRIGANDINE ABYSS | `base/` (exefs and romfs) |
 | HOT WHEELS INFINITE RUSH | `base/` (exefs and romfs) |
+| SHINOBI: Art of Vengeance | `base/` (exefs and romfs) |
 
 **A `.nup` file works too** (a NUP container: the base game, updates and DLC in one file, no keys needed): choose the file itself, or a folder holding it. Every build that runs on nxnative's builder opens it directly; azmasm's build of Mario Kart World (`switch2mac` on the command line) needs a dump folder, so the app recommends another build for a `.nup`.
 
