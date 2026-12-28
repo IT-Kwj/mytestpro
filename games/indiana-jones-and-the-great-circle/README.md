@@ -1,12 +1,12 @@
 # Indiana Jones and the Great Circle
 
-Title ID `0400C11023B5A000`, base game. Added automatically when [nxnative](https://github.com/seedds/nxnative) added its profile: see [nxnative's notes on it](https://github.com/seedds/nxnative/tree/6a924c4c41082bb9b58a3669147e84d8ecd41097/dm/games/0400C11023B5A000) for how far it plays and on which Mac.
+Title ID `0400C11023B5A000`, base game. Added automatically when [nxnative](https://github.com/seedds/nxnative) added its profile: see [nxnative's notes on it](https://github.com/seedds/nxnative/tree/2ea1b25b27c7bb306526580e04aab7674decb47a/dm/games/0400C11023B5A000) for how far it plays and on which Mac.
 
 Built with nxnative's own builder at the commit `game.json` names (fetched once into `./engines`), with Hermit's front end added (`tools/engine/patch.py`): the game starts at once, **key 1** is the performance overlay and **key 2** the settings.
 
 | What | |
 |---|---|
-| Profile and notes | [nxnative `dm/games/0400C11023B5A000`](https://github.com/seedds/nxnative/tree/6a924c4c41082bb9b58a3669147e84d8ecd41097/dm/games/0400C11023B5A000) |
+| Profile and notes | [nxnative `dm/games/0400C11023B5A000`](https://github.com/seedds/nxnative/tree/2ea1b25b27c7bb306526580e04aab7674decb47a/dm/games/0400C11023B5A000) |
 | Dump folder | `base/` (exefs and romfs) |
 
 ## Shared shader list
