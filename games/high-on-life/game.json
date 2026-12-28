@@ -1,0 +1,27 @@
+{
+ "title_id": "0100C1101EE5A000",
+ "name": "High On Life",
+ "version": "1.0.5",
+ "console": "switch",
+ "check": "daily",
+ "builds": [
+  {
+   "id": "nxnative",
+   "name": "nxnative",
+   "versions": [
+    "v327680"
+   ],
+   "version_names": {
+    "v327680": "1.0.5"
+   },
+   "engine": {
+    "kind": "nxnative",
+    "repo": "https://github.com/seedds/nxnative",
+    "commit": "9dd8ed5ca6d46a4f1bb2e74b57e8348e21353857"
+   },
+   "shader_list": "shader_list.tsv",
+   "about": "nxnative's profile (1.0.5) with Hermit's overlay and key-2 settings: see its notes for how far it plays."
+  }
+ ],
+ "disk_gb": 30
+}

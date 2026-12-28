@@ -1,0 +1,11 @@
+{
+ "title_id": "0400BB80271AE000",
+ "name": "Dragon’s Dogma 2: Dark Arisen",
+ "version": "base game",
+ "engine": {
+  "kind": "nxnative",
+  "repo": "https://github.com/seedds/nxnative",
+  "commit": "26a805041cc7eeb2d5bd47681c6241a4502ed942"
+ },
+ "disk_gb": 50
+}

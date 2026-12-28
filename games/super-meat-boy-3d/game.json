@@ -1,0 +1,11 @@
+{
+ "title_id": "040062C02722A000",
+ "name": "Super Meat Boy 3D",
+ "version": "base game",
+ "engine": {
+  "kind": "nxnative",
+  "repo": "https://github.com/seedds/nxnative",
+  "commit": "cd3a71114d026c57cd03ebe85da3697d2bb8ced9"
+ },
+ "disk_gb": 50
+}

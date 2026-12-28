@@ -1,27 +1,11 @@
 {
- "title_id": "0100FBD013AB6000",
+ "title_id": "0400B3E026C64000",
  "name": "SnowRunner",
- "version": "1.0.42",
- "console": "switch",
- "check": "daily",
- "builds": [
-  {
-   "id": "nxnative",
-   "name": "nxnative",
-   "versions": [
-    "v2490368"
-   ],
-   "version_names": {
-    "v2490368": "1.0.42"
-   },
-   "engine": {
-    "kind": "nxnative",
-    "repo": "https://github.com/seedds/nxnative",
-    "commit": "0e1eb3e63f280b3e6d73c97977d865ad628f4391"
-   },
-   "shader_list": "shader_list.tsv",
-   "about": "nxnative's profile (1.0.42) with Hermit's overlay and key-2 settings: see its notes for how far it plays."
-  }
- ],
- "disk_gb": 30
+ "version": "base game",
+ "engine": {
+  "kind": "nxnative",
+  "repo": "https://github.com/seedds/nxnative",
+  "commit": "55bd0d917563dabc13fe73bcbaf5a1c6a84c7def"
+ },
+ "disk_gb": 50
 }

@@ -19,7 +19,7 @@
 | Nextendo 联机接入 | [nextendo-integration.md](nextendo-integration.md)、`tools/engine/lan/dm_nextendo*`、`tools/engine/lan/hle_nextendo_ssl.m`、`tools/engine/lan/nextendo/`、`tools/engine/s2m_launcher.swift` | 独立 Nextendo 标签、OAuth PKCE、Keychain 刷新令牌、游戏令牌/网络配置、`nextendo-v1` 按游戏授权和主机门禁 | 账号、ID Token、nifm/socket/DNS Nextendo 分支、域名路由、首版 Network.framework TLS 桥、本地契约服务、TCP/TLS 探针已实现；固定 LAN 引擎的 `dmhost` 已完整链接，游戏内 TLS 路径和 Pia 尚待验证；当前构建明确显示“传输层开发中”，不能开始 Nextendo 对局 |
 | 麦克风授权兼容修复 | `tools/engine/s2m_launcher.swift` | 补齐 `launcher.c` 引用的 `dm_mac_microphone_consent`，避免 Mac App 链接失败 | `build` 时 `launcher_window()` 自动应用到引擎 |
 | 勇者斗恶龙 VII 中文与帧率 | `tools/engine/patch.py`、`builds/dq7/.../profile/.../game.tsv` | 中文 App 名称、默认简体中文、启动页与 2 面板的 30/60 帧选项 | 按 §2c 保留临时 profile 的 `fps_target 60`，构建时传 `--language zh-Hans --app-name "勇者斗恶龙 VII 重制版"` |
-| EA SPORTS FC 27 1.8d.f570 | `games/ea-sports-fc-27/`、`tools/engine/patch.py` | 移植 PR 的 `v524288` profile 行、默认简体中文、logo、中文启动页/2 键面板与权限说明、简体中文解说 DLC | 构建时 `patch.py` 的 `ea_fc27_f570()` 幂等补上 `v524288`；传 `--icon`、`--language` 由 `game.json` 自动应用，并用 `--add` 加入 `1DLC` |
+| EA SPORTS FC 27 1.8d.f570 | `games/ea-sports-fc-27-0100c49025d3e000/`、`tools/engine/patch.py` | 移植 PR 的 `v524288` profile 行、默认简体中文、logo、中文启动页/2 键面板与权限说明、简体中文解说 DLC | 构建时 `patch.py` 的 `ea_fc27_f570()` 幂等补上 `v524288`；传 `--icon`、`--language` 由 `game.json` 自动应用，并用 `--add` 加入 `1DLC` |
 | 龙珠 Sparking! ZERO | `builds/dbz`、`games/dragon-ball-sparking-zero` | 2.0.76 构建、中文启动页、自定义 logo、排除损坏 DLC | 按 §2e 使用完整本体/更新和可用 DLC；损坏包需重新下载 |
 | 丝之歌 | `builds/silksong`、`games/hollow-knight-silksong`、`tools/engine/patch.py` | 1.0.30000 / 1.1.33182 / 1.1.33404 Mac 构建、iOS/iPadOS 1.1.33182 / 1.1.33404 未签名 IPA、中文启动页、三档画面模式、自定义 logo、新版本锚定金手指 | 按 §2f 使用 `SZG` 中的本体和更新档；未登记版本由 nxnative 自动派生 profile；`builds/silksong/cheats/silksong.cheats.toml` 可用 `cheat_anchor.py` 继续迁移 |
 | iOS 画面模式 | `tools/engine/patch.py`、nxnative `dm/ios` 与 `nvn_mtl.m` | iOS 启动页和 2 键菜单可切换“全屏（保持比例）/ 平铺（裁切边缘）/ 拉伸（铺满屏幕）” | 合并上游或重新拉取引擎后，对对应 nxnative 目录运行 `tools/engine/patch.py`；补丁幂等 |
@@ -4766,13 +4766,13 @@ work/restorepoints/mkw190-nolag-ios-reference-20261212
     - `NSLocalNetworkUsageDescription`：用于在同一局域网中查找其他玩家，进行本地联机。
     - `NSMicrophoneUsageDescription`：`EA SPORTS FC 27 使用麦克风进行游戏内音频输入。`
     - 蓝牙权限说明保持中文。
-  - `games/ea-sports-fc-27/game.json`：
+  - `games/ea-sports-fc-27-0100c49025d3e000/game.json`：
     - `version`：`1.8d.f570 (update v524288)`
     - `language`：`zh-Hans`
     - `versions`：`v393216`、`v524288`
     - `version_names` 与 `about` 同步更新
     - `disk_gb` 按实测改为 50（完整构建实际新增约 42 GiB）
-  - `games/ea-sports-fc-27/README.md` 记录 PR 适配来源和当前动态帧率实现。
+  - `games/ea-sports-fc-27-0100c49025d3e000/README.md` 记录 PR 适配来源和当前动态帧率实现。
 - 检查输入时 `identify` 显示 `dump_version=v0`，原因是更新文件名没有
   `[v524288]`，而 Hermit 只从文件名读取版本；builder 打开 NSP 内容后正确识别
   `v524288`，没有改名或改动原始 ROM。
