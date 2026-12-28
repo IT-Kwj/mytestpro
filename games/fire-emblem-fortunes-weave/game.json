@@ -9,7 +9,7 @@
    "engine": {
     "kind": "nxnative",
     "repo": "https://github.com/seedds/nxnative",
-    "commit": "6a924c4c41082bb9b58a3669147e84d8ecd41097"
+    "commit": "6623313eb32427dfa79a636a158aca5632f87f87"
    },
    "shader_list": "shader_list.tsv",
    "about": "Upstream nxnative with Hermit's overlay and key-2 settings: nxnative's own Fire Emblem Fortune's Weave profile (v131072), kept up to date with its main branch."
