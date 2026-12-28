@@ -1,0 +1,11 @@
+{
+ "title_id": "040010002804A000",
+ "name": "BRIGANDINE ABYSS",
+ "version": "base game",
+ "engine": {
+  "kind": "nxnative",
+  "repo": "https://github.com/seedds/nxnative",
+  "commit": "d32d3d7ed81b0d2671b79ea9f124d89feb17ddbb"
+ },
+ "disk_gb": 50
+}

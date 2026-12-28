@@ -1,3 +1,3 @@
-# switch2mac shared shader list	game=01006E001823C000	engine=nxnative-20dcd3413ca2
-# Sonic Racing: CrossWorlds, built with nxnative at 20dcd3413ca2. Added to nxnative's own seed list (its profile's pso_manifest.tsv) at build time.
+# switch2mac shared shader list	game=01006E001823C000	engine=nxnative-d9d00c02a920
+# Sonic Racing: CrossWorlds, built with nxnative at d9d00c02a920. Added to nxnative's own seed list (its profile's pso_manifest.tsv) at build time.
 # Rows: S<TAB>shader key<TAB>stage / C<TAB>compute shader key / R<TAB>render pipeline key (hex): identifiers and render state only, no game data. Row order = first-use order; do not sort.

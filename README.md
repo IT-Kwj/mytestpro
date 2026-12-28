@@ -128,6 +128,15 @@ The app keeps itself and its game list up to date: new games and fixes arrive wh
 | Yakuza Kiwami | base game | [nxnative](https://github.com/seedds/nxnative) | Added from nxnative's profile: see [its notes](https://github.com/seedds/nxnative/tree/f626a0194fadca5cdfb6ea4fe188103d5a5466a0/dm/games/0400F65024266000). | [games/yakuza-kiwami](games/yakuza-kiwami) |
 | DYNASTY WARRIORS: ORIGINS | base game | [nxnative](https://github.com/seedds/nxnative) | Added from nxnative's profile: see [its notes](https://github.com/seedds/nxnative/tree/e32a81080ff1bae62520850c5a94bc4f2e749af4/dm/games/0400617024E42000). | [games/dynasty-warriors-origins](games/dynasty-warriors-origins) |
 | High On Life 2 | base game | [nxnative](https://github.com/seedds/nxnative) | Added from nxnative's profile: see [its notes](https://github.com/seedds/nxnative/tree/8de324f5f62708f2dd28e5a51c07d71f27f79de3/dm/games/0400410024C4E000). | [games/high-on-life-2](games/high-on-life-2) |
+| Sonic Racing: CrossWorlds Nintendo Switch 2 Edition | base game | [nxnative](https://github.com/seedds/nxnative) | Added from nxnative's profile: see [its notes](https://github.com/seedds/nxnative/tree/44edf0918be71d76ea343a599e543c3aab8faf19/dm/games/04006E001823C001). | [games/sonic-racing-crossworlds-nintendo-switch-2-edition](games/sonic-racing-crossworlds-nintendo-switch-2-edition) |
+| EA SPORTS FC 27 | base game | [nxnative](https://github.com/seedds/nxnative) | Added from nxnative's profile: see [its notes](https://github.com/seedds/nxnative/tree/39e586258b6aa7f2573ac364c9adedd98d877376/dm/games/0400CE0025D42000). | [games/ea-sports-fc-27](games/ea-sports-fc-27) |
+| Wo Long Fallen Dynasty Complete Edition | base game | [nxnative](https://github.com/seedds/nxnative) | Added from nxnative's profile: see [its notes](https://github.com/seedds/nxnative/tree/194ac8bac631b218eceb89cde77e1185e6528fed/dm/games/04009360204A8000). | [games/wo-long-fallen-dynasty-complete-edition](games/wo-long-fallen-dynasty-complete-edition) |
+| Super Meat Boy 3D | base game | [nxnative](https://github.com/seedds/nxnative) | Added from nxnative's profile: see [its notes](https://github.com/seedds/nxnative/tree/cd3a71114d026c57cd03ebe85da3697d2bb8ced9/dm/games/040062C02722A000). | [games/super-meat-boy-3d](games/super-meat-boy-3d) |
+| SnowRunner | base game | [nxnative](https://github.com/seedds/nxnative) | Added from nxnative's profile: see [its notes](https://github.com/seedds/nxnative/tree/a868b5c00f432d66db88b42b37d9793faaccabe2/dm/games/0400B3E026C64000). | [games/snowrunner](games/snowrunner) |
+| STREET FIGHTER 6 | base game | [nxnative](https://github.com/seedds/nxnative) | Added from nxnative's profile: see [its notes](https://github.com/seedds/nxnative/tree/76392a5ea13bcd80813262b48e6d4ed98b1089b3/dm/games/040078001CCF6000). | [games/street-fighter-6](games/street-fighter-6) |
+| Dragon’s Dogma 2: Dark Arisen | base game | [nxnative](https://github.com/seedds/nxnative) | Added from nxnative's profile: see [its notes](https://github.com/seedds/nxnative/tree/8edcc369289f0f4913c49a415d3f530a30ac7b30/dm/games/0400BB80271AE000). | [games/dragons-dogma-2-dark-arisen](games/dragons-dogma-2-dark-arisen) |
+| Indiana Jones and the Great Circle | base game | [nxnative](https://github.com/seedds/nxnative) | Added from nxnative's profile: see [its notes](https://github.com/seedds/nxnative/tree/fa2218a061383f2a91f9e2fb08cf26037baa2f1d/dm/games/0400C11023B5A000). | [games/indiana-jones-and-the-great-circle](games/indiana-jones-and-the-great-circle) |
+| BRIGANDINE ABYSS | base game | [nxnative](https://github.com/seedds/nxnative) | Added from nxnative's profile: see [its notes](https://github.com/seedds/nxnative/tree/d32d3d7ed81b0d2671b79ea9f124d89feb17ddbb/dm/games/040010002804A000). | [games/brigandine-abyss](games/brigandine-abyss) |
 | Your game? | | | | [docs/porting.md](docs/porting.md) |
 
 > **Mario Kart World on a 16 GB Mac:** Macs with less than 24 GB now get nxnative's build of Mario Kart World automatically, which needs much less memory (about 11 GB): players report 60 fps on a 16 GB M6 and 36-40 fps on a 16 GB M1 Pro. azmasm's build can grow past 20 GB in long sessions, so it is kept for Macs with 24 GB or more ([both builds](games/mario-kart-world/README.md#two-builds)).
@@ -218,6 +227,15 @@ The files your dump tool wrote, for example:
 | Yakuza Kiwami | `base/` (exefs and romfs) |
 | DYNASTY WARRIORS: ORIGINS | `base/` (exefs and romfs) |
 | High On Life 2 | `base/` (exefs and romfs) |
+| Sonic Racing: CrossWorlds Nintendo Switch 2 Edition | `base/` (exefs and romfs) |
+| EA SPORTS FC 27 | `base/` (exefs and romfs) |
+| Wo Long Fallen Dynasty Complete Edition | `base/` (exefs and romfs) |
+| Super Meat Boy 3D | `base/` (exefs and romfs) |
+| SnowRunner | `base/` (exefs and romfs) |
+| STREET FIGHTER 6 | `base/` (exefs and romfs) |
+| Dragon’s Dogma 2: Dark Arisen | `base/` (exefs and romfs) |
+| Indiana Jones and the Great Circle | `base/` (exefs and romfs) |
+| BRIGANDINE ABYSS | `base/` (exefs and romfs) |
 
 **A `.nup` file works too** (a NUP container: the base game, updates and DLC in one file, no keys needed): choose the file itself, or a folder holding it. Every build that runs on nxnative's builder opens it directly; azmasm's build of Mario Kart World (`switch2mac` on the command line) needs a dump folder, so the app recommends another build for a `.nup`.
 

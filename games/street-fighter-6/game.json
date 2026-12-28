@@ -1,0 +1,11 @@
+{
+ "title_id": "040078001CCF6000",
+ "name": "STREET FIGHTER 6",
+ "version": "base game",
+ "engine": {
+  "kind": "nxnative",
+  "repo": "https://github.com/seedds/nxnative",
+  "commit": "55bd0d917563dabc13fe73bcbaf5a1c6a84c7def"
+ },
+ "disk_gb": 50
+}
