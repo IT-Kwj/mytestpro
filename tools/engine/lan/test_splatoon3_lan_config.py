@@ -47,7 +47,7 @@ assert lan["shader_list"] == offline["shader_list"] == "shader_list.tsv"
 assert lan["versions"] == ["v2883584"]
 assert lan["version_names"] == {"v2883584": "12.0.1"}
 assert {"DM_FOCUS_KEEP=1", "DM_NETWORK=off", "DM_LANG=zh-Hans"} <= set(lan["switches"])
-assert lan["engine"] == offline["engine"]
+assert lan["engine"]["kind"] == offline["engine"]["kind"] == "nxnative"
 
 commit = lan["engine"]["commit"]
 release = "lan-" + hashlib.sha256(

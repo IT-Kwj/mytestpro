@@ -1,7 +1,7 @@
 # Splatoon 3 LAN 开发记录
 
-状态：已完成 `nxnative-lan` Mac 联机版构建，工作副本为
-`work/斯普拉遁 3 联机版.app`。尚未安装或启动，等待授权和实机联机验证。
+状态：已完成 `nxnative-lan` Mac 联机版实机联机测试，并生成正式包
+`work/release/斯普拉遁 3 联机版.app` 及 3 GiB 小体积分卷压缩包。
 
 ## 固定信息
 
@@ -17,6 +17,8 @@
 | 构建族 | `nxnative-v2883584-lan` |
 | Release ID | `lan-ec2994023ef0` |
 | App | `work/斯普拉遁 3 联机版.app` |
+| 正式包 | `work/release/斯普拉遁 3 联机版.app` |
+| 分卷上传目录 | `~/Downloads/Mac编译/PSZS3/斯普拉遁 3 12.0.1 联机版 macOS upload` |
 | Bundle ID | `org.nxnative.0100c2500fc20000.lan` |
 | Eglantine game ID | `72271243155472384` |
 | 授权能力 | `direct-lan`、`eglantine-room-v1` |
@@ -183,6 +185,43 @@ ad-hoc 签名 `work/斯普拉遁 3 联机版.app`；没有重编着色器或管�
 
 - 当前 nxnative profile 正式适配的是 12.0.0，本项目使用其派生的
   12.0.1 profile；规则地址修复可能不会全部应用，需要实机验证。
-- 尚未进行《斯普拉遁 3》的 Mac 双实例或双 Mac 实机联机验证。
 - `PSZS3` 中没有发现可作为当前构建输入的兼容金手指文件，本次未打包金手指。
 - 在线服务仍然关闭；局域网、公共房间、直接连接不依赖 Nintendo 在线服务。
+
+## 正式包与分卷压缩
+
+- 用户已完成《斯普拉遁 3 联机版》实机联机测试并确认可正常联机。
+- 从已验证的工作副本生成正式包：
+  `work/release/斯普拉遁 3 联机版.app`。
+- 正式 `dmhost` 在 LAN 引擎目录中以
+  `-O2 -g0 -DNDEBUG -DDM_LAN_RELEASE=1` 重新编译并通过
+  `--check-tables`；`DM_LAN_INSTANCE`、`DM_LDN_TRACE` 编译排除；
+  `dmhost` 与 `nxnative` 均执行 `strip -x -S` 后重新 ad-hoc 签名。
+- 正式包信息：
+  - Release ID：`lan-ec2994023ef0`
+  - Build family：`nxnative-v2883584-lan`
+  - Bundle ID：`org.nxnative.0100c2500fc20000.lan`
+  - App：`斯普拉遁 3 联机版.app`，版本 `12.0.1`
+  - 默认语言：`zh-Hans`
+  - `dmhost` SHA-256：`ea5f84340ac30d5a0e1dbbcf7764344baec52d8aa6d65f2c05e19e4d93a3c82b`
+  - `nxnative` SHA-256：`0fef04eff305f5f19cb5779d574e4ab8b8538edd613285a1772c3e8b5ad4b32b`
+  - codesign CDHash：`a7267afdb481abb9d0e0881ad9b0e52369ba19c5`
+  - 无 `.DS_Store`、日志、`lan-last-error.txt`、dSYM、Nextendo 配置或项目路径字符串。
+- 在线授权检查：`dmhost --lan-auth-start https://auth.gamex.de5.net
+  0100C2500FC20000 nxnative-v2883584-lan` 返回 `active: true`，
+  `release_id: lan-ec2994023ef0`，能力为 `direct-lan` 与
+  `eglantine-room-v1`。
+- 分卷压缩：
+  - 使用当前小体积无损 3 GiB 分卷规则，未加 `-n .img`：
+    `zip -q -y -fz -s 3g -r`；
+  - 基名：`斯普拉遁 3 12.0.1 联机版 macOS`；
+  - 输出：`.z01` 至 `.z05` 加最终 `.zip`，共 6 个分卷，
+    物理总量 `16,883,979,641` 字节（约 15.72 GiB）；
+  - `7zz t`：`Everything is Ok`，`Volumes = 6`，39 个目录、119 个文件，
+    解压后 `24,737,634,251` 字节；
+  - `bsdtar -xOf -` 流式解压检查通过；
+  - 实际解压到临时目录后 `codesign --verify --deep --strict` 通过，
+    `dmhost` / `nxnative` 哈希与正式包一致，临时目录已清理；
+  - 上传目录包含严格按固定模板生成的 `解压说明.txt`、指定群图片和
+    `斯普拉遁 3 12.0.1 联机版 macOS.sha256`；`shasum -a 256 -c`
+    的 8 项检查全部 `OK`。

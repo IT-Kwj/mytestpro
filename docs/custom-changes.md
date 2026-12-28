@@ -7952,3 +7952,631 @@ work/restorepoints/mkw190-nolag-ios-reference-20261212
   config`；`tools/shader_list.py stats` 显示 `nxnative` 与
   `nxnative-lan` 均指向 `nxnative-d9d00c02a920` 并共享 9,993 行。
 
+###### 2026-12-15：Super Mario Bros. Wonder 1.2.1 最新 nxnative 中文构建
+
+- 输入：`Downloads/Mac编译/JQ/[v1.2.0][010015100B514000][简繁中文][NS游戏仓库 ns.nsyxck.com].nup`
+  （文件名写 v1.2.0，内部实际为基础 `010015100B514000`、更新
+  `v327680`/1.2.1、DLC `010015100B515001`，main BID
+  `FF773E90972D544E`）。
+- 配置与修改：
+  - `games/super-mario-bros-wonder/game.json` 顶层增加
+    `"language": "zh-Hans"`；
+  - 使用最新上游引擎 `nxnative@d9d00c02a920515835e847c1c0f5779de673a0f4`；
+  - `tools/engine/patch.py` 中 `clone_chain_shader_image()` 与
+    `cheats_bundle()` 对新版 `pack_app.py` 的缩进做了修正，避免最新
+    nxnative 在 App 打包阶段出现 `IndentationError`。
+- 构建命令：
+  ```bash
+  .venv/bin/python hermit.py build "/Users/amid031799/Downloads/Mac编译/JQ" \
+    --engine nxnative \
+    --icon "/Users/amid031799/Downloads/Mac编译/JQ/logo.png" \
+    --cheats "/Users/amid031799/Downloads/Mac编译/JQ/FF773E90972D544E.txt" \
+    --progress lines
+  ```
+- 构建结果：
+  - 输出 `work/Super Mario Bros. Wonder.app`，约 11.9 GB；
+  - 12,817 / 12,817 个 Mac shader 成功（84 个 Metal library 复用，
+    12,733 个编译）；
+  - Pipeline archive `applegpu_g15s`：7 个文件、361 MB 源字段，最终约
+    1.3 GB；
+  - DLC `AddOnContent.bundle/Contents/Resources/aoc/1.img` 约 5.0 GiB；
+  - `Info.plist`：`CFBundleShortVersionString=1.2.1`、
+    `CFBundleIdentifier=org.nxnative.010015100b514000`、
+    `DMLanguage=zh-Hans`；
+  - `launcher.json` 28 项设置，标签和说明均为中文（仅保留 MetalFX、
+    HDR、BT.2446、倍率/百分比/数值等专有名词），游戏语言默认
+    `zh-Hans`；
+  - 自定义 `AppIcon.icns` 约 3.0 MB；
+  - 金手指 `FF773E90972D544E.txt` 已打入 App，SHA-256
+    `51d6658159c3421b75c26b013ebee47f360c84c222fa9b748b7198891ebc1f61`
+    与 `JQ` 源文件一致；
+  - `codesign --verify --deep --strict` 通过；已安装到
+    `/Applications/Super Mario Bros. Wonder.app`。
+- 说明：该 NUP 只有 Switch 1 程序，DLC 虽已打入，但铃铃公园/罗莎塔等
+  原生 Switch 2 Edition 内容仍受此前已记录的 Switch 1 程序限制。
+
+###### 2026-12-15：Super Mario Bros. Wonder 1.2.1 金手指版 macOS 小体积分卷压缩
+
+- 源 App：`/Applications/Super Mario Bros. Wonder.app`（最新
+  `nxnative@d9d00c02a920` 构建，版本 1.2.1，默认 `zh-Hans`，含 Logo、
+  DLC 与金手指），约 12 GB。
+- 上传目录：
+  `Downloads/Mac编译/Super Mario Bros. Wonder 1.2.1 金手指版 macOS upload`
+- 压缩包基名：`Super Mario Bros. Wonder 1.2.1 金手指版 macOS`。
+- 使用小体积无损 3 GiB 分卷规则：
+  ```bash
+  cd /Applications
+  /usr/bin/zip -q -y -fz -s 3g -r \
+    "/Users/amid031799/Downloads/Mac编译/Super Mario Bros. Wonder 1.2.1 金手指版 macOS upload/Super Mario Bros. Wonder 1.2.1 金手指版 macOS.zip" \
+    "Super Mario Bros. Wonder.app" -x '*.DS_Store'
+  ```
+- 输出：
+  - `.z01` 至 `.z03`：每卷 `3,221,225,472` 字节（3 GiB）；
+  - 最终 `.zip`：`392,730,724` 字节（约 374.5 MiB）；
+  - 压缩总量 `10,056,407,140` 字节（约 9.37 GiB），上传目录
+    `du -sh` 为 9.4 GiB；
+  - `解压说明.txt` 严格按 `docs/templates/解压说明模板.txt` 填写
+    （标题 `Super Mario Bros. Wonder 1.2.1 金手指版`、`.z01` 至
+    `.z03`、最终 `.zip`、`.sha256`、App 名 `Super Mario Bros. Wonder.app`）；
+  - 已复制群图片 `加微信进群获取免费更新，请备注mac原生游戏.png`；
+  - `Super Mario Bros. Wonder 1.2.1 金手指版 macOS.sha256` 覆盖 3 个
+    分卷、最终 `.zip`、解压说明和群图片共 6 项。
+- 验证：
+  - `shasum -a 256 -c`：6 项全部 `OK`；
+  - `/opt/homebrew/bin/7zz t`：`Everything is Ok`，`Multivolume = +`，
+    `Volumes = 4`，28 个目录、76 个文件，解压后大小
+    `12,749,215,196` 字节（约 11.87 GiB）；
+  - `/opt/homebrew/bin/7zz x -y -snld` 实际解压到临时空目录后，
+    `codesign --verify --deep --strict` 通过；
+  - 解压后 `CFBundleShortVersionString=1.2.1`、
+    `DMLanguage=zh-Hans`、28 项设置且默认语言 `zh-Hans`；
+  - 金手指 `FF773E90972D544E.txt` SHA-256 仍为
+    `51d6658159c3421b75c26b013ebee47f360c84c222fa9b748b7198891ebc1f61`；
+    `AppIcon.icns` 为 `3,103,145` 字节；DLC `aoc/1.img` 为
+    `5,360,192,547` 字节；
+  - 临时验证目录已清理，源 App、存档、ROM、旧上传文件和其他游戏未改动。
+
+###### 2026-12-15：Super Mario Bros. Wonder 1.2.1 iOS/iPadOS 瘦 IPA 构建
+
+- 引擎与输入：
+  - `nxnative@d9d00c02a920515835e847c1c0f5779de673a0f4`；构建前重新应用
+    `tools/engine/patch.py`，确认 iOS 中文启动页、中文权限说明、三档
+    画面模式和 `DM_SHADERS_IN_DOCS=1` 瘦 IPA 补丁存在，`build_ipa.sh`
+    语法检查通过；
+  - 复用 `work/010015100B514000`（基础 `010015100B514000`、更新
+    `v327680`/1.2.1、DLC `010015100B515001`、主 BID
+    `FF773E90972D544E`）。
+- 构建命令：
+  ```bash
+  DM_SHADERS_IN_DOCS=1 .venv/bin/python \
+    engines/nxnative-d9d00c02a920/scripts/build_ipa_from_nsp.py \
+    "/Users/amid031799/Downloads/Mac编译/JQ" \
+    --platform ios --romfs separate --keep-extracted \
+    --work-dir "/Users/amid031799/Documents/GitHub/switch2mac/work/010015100B514000" \
+    --icon "/Users/amid031799/Downloads/Mac编译/JQ/logo.png" \
+    --language zh-Hans --app-name "Super Mario Bros. Wonder" \
+    -o "/Users/amid031799/Downloads/Mac编译/JQ-ios/output-slim/SuperMarioBrosWonder-slim.ipa" \
+    --progress lines
+  ```
+- 构建结果：
+  - 12,817 / 12,817 个 iOS shader 全部成功，Shader Chain
+    `db333cfca3b9`；Xcode 编译 360 个源文件；
+  - 未生成 iOS 管线归档（设备首次启动时自行构建 bases），帧率显示默认开启；
+  - 输出目录：`Downloads/Mac编译/JQ-ios/output-slim`
+    - `SuperMarioBrosWonder-slim.ipa`：`5,264,758,439` 字节（约 4.9 GiB）；
+      内嵌 DLC `aoc/1.img`（`5,360,192,547` 字节），不内嵌
+      `msl/` 和 `RomFS.img`；`dm/env.txt` 为 `DM_MSL_DIR=msl`；
+      SHA-256 `679fc13f1d30d11945e6d70cc161e4919bc756697b7784e40525d766e10765c3`
+    - `msl/b-db333cfca3b9.img`：`1,230,029,412` 字节（约 1.1 GiB），
+      SHA-256 `26499c5691242fcbd585a5542766bc27f766807b29af12524a24484be3e49de9`
+    - `RomFS.img`：`3,731,932,577` 字节（约 3.5 GiB），SHA-256
+      `8a8f407c7cbd18d4cbb5ba08c0d11e507b34951d2edc9cb35851a4fe5f148885`
+    - `RomFS.img.id`：`DMROMFSID1 title=010015100B514000 version=1.2.1 build=v327680 size=3731932577 index=f1e0adba22d1f735`
+    - `SHA256SUMS.txt`（IPA、msl 镜像、RomFS.img 三项，全部 `OK`）
+    - `iOS版本使用说明.txt`（严格由 `docs/templates/iOS版本使用说明模板.txt`
+      填写）
+    - `.ipa.idx` 已移到构建缓存
+      `work/010015100B514000/SuperMarioBrosWonder-slim.ipa.idx`。
+  - 验证：`unzip -tq` 通过；`7zz t` 为 `Everything is Ok`；
+    IPA 内 `Payload/DmIOS.app/Info.plist` 为版本 1.2.1、Bundle ID
+    `org.nxnative.010015100b514000`、`DMLanguage=zh-Hans`、
+    `MinimumOSVersion=26.0`、`UIDeviceFamily=[1,2]`、`DMShowFPS=YES`，
+    可执行文件保留 `com.apple.developer.kernel.increased-memory-limit`；
+    IPA 无 `msl/` 目录；`romfs.id` 与外部 `RomFS.img.id` 一致；
+    `launcher.json` 共 30 项设置，全部中文（仅保留 MetalFX、HDR、
+    BT.2446 等技术名），`DM_LANG` 默认 `zh-Hans`，`DM_PICTURE_FIT`
+    提供“全屏（保持比例）/平铺（裁切边缘）/拉伸（铺满屏幕）”三档，
+    权限说明均为中文。
+- 说明：当前输入仍是 Switch 1 程序；DLC 已随 IPA 打包，但铃铃公园/
+  罗莎塔等原生 Switch 2 Edition 内容限制与此前记录相同。
+
+###### 2026-12-15：删除惊奇、极速融合、皮克敏 4 的 App 与构建缓存
+
+- 按用户要求删除：
+  - `/Applications/Super Mario Bros. Wonder.app`；
+  - `/Applications/Fast Fusion.app`；
+  - `work/Super Mario Bros. Wonder.app`、`work/Fast Fusion.app`、
+    `work/Pikmin 4.app`；
+  - `work/010015100B514000`、`work/040041E0212AE000`、
+    `work/0100B7C00933A000`；
+  - `work/fast-fusion-input`、`work/pkm4-201-input`；
+  - `work/010015100B514000-engine-seed.tsv`、
+    `work/040041E0212AE000-engine-seed.tsv`、
+    `work/0100B7C00933A000-engine-seed.tsv`。
+- `/Applications/Pikmin 4.app` 已不存在，无需删除。
+- 保留：`Downloads/Mac编译/JQ`、`JSRH`、`PKM4` 等原始游戏/素材目录，
+  `~/Library/Application Support/nxnative/<Title ID>` 下的存档和运行数据，
+  以及 `engines/` 下其他游戏的引擎和构建缓存；其他游戏未改动。
+- 删除后磁盘可用空间从约 42 GiB 增至约 106 GiB（实际释放约 64 GiB）。
+
+###### 2026-12-15：Super Mario Bros. Wonder iOS 瘦 IPA 移除无效 DLC
+
+- 背景：当前 NUP 只有 Switch 1 程序，DLC `010015100B515001` 在 iOS
+  版本中也不能实际游玩，按用户要求从 iOS IPA 中去掉，避免 IPA 多出约
+  5 GB。
+- 做法：
+  - 临时移开 `work/010015100B514000/aoc`（不删除，构建后恢复），把
+    `work/010015100B514000` 作为已有构建目录输入，使用
+    `DM_SHADERS_IN_DOCS=1 --platform ios --romfs separate --keep-extracted`
+    重新打包；复用 12,817 个 iOS shader、Xcode 编译和改写模块；
+  - 新 IPA 先输出为临时文件名，确认不含 `aoc/` 后替换
+    `JQ-ios/output-slim/SuperMarioBrosWonder-slim.ipa`。
+- 结果：
+  - `SuperMarioBrosWonder-slim.ipa`：`44,891,420` 字节（约 42.8 MiB），
+    SHA-256 `5b7a382dea36ff8640178a71ec8307658bd599d9a87faa669e7a6885b8e76c13`；
+    IPA 内仅 29 个文件、无 `aoc/`、无 `msl/`，`dm/env.txt` 保留
+    `DM_MSL_DIR=msl`；
+  - 外部文件不变：`msl/b-db333cfca3b9.img`（`1,230,029,412` 字节）和
+    `RomFS.img`（`3,731,932,577` 字节）；输出目录从约 9.5 GiB 降到约
+    4.7 GiB；
+  - `SHA256SUMS.txt` 已重算：IPA、msl、RomFS 三项全部 `OK`；
+  - `iOS版本使用说明.txt` 已更新为 42.8 MiB，并注明此版本不包含 DLC；
+  - `work/010015100B514000/aoc` 已恢复（`1.img` 5.0 GiB），Mac 构建缓存、
+    已安装 Mac App 和源 ROM 均未改动。
+
+###### 2026-12-15：塞尔达传说：时之笛低配版重建（kid-with-sword-remake + 金手指）
+
+- 引擎与输入：
+  - 低配引擎 `kid-with-sword-remake`，提交
+    `ecc592a4c46704ac9fe9ea169ab6620cff9ccdc4`；
+  - 游戏输入：
+    `Downloads/Mac编译/SHIZHIDI/The Legend of Zelda Ocarina of Time [0400486024dec000][v131072].nup`；
+  - 金手指：`Downloads/Mac编译/SHIZHIDI/E0F3CCFAF50065AE.txt`；
+  - 图标使用低配引擎自带的
+    `dm/games/0400486024DEC000/icon.png`，不使用 `SHIZHIDI/logo.png`。
+- 保持源码修改：
+  - `games/the-legend-of-zelda-ocarina-of-time/game.json` 顶层新增
+    `"language": "zh-Hans"`，使新构建默认简体中文；
+  - `tools/engine/patch.py` 对此类旧版低配引擎做兼容处理：缺少
+    `g_kbd_owner`、slim-shader 或 3D size-query 的可选锚点时跳过相应补丁，
+    不因缺少可选功能锚点中断 Mac 构建；同时修正旧版 `pack_app.py` 中
+    cheats 插入代码的缩进；
+  - 构建时同步修正了引擎工作副本
+    `engines/nxnative-ecc592a4c467/dm/mac/pack_app.py` 的 cheats 插入缩进。
+- 构建结果：
+  - 输出 App：`work/The Legend of Zelda - Ocarina of Time.app`，约
+    35.4 GB；`work/0400486024DEC000` 构建缓存约 41 GB，均予保留；
+  - 42,847 / 42,847 个 Mac shader 成功，Shader Chain
+    `e2de2a014976`；
+  - 使用 `--gpu none --no-prebake` 跳过可选的离线管线归档，App 内没有
+    `PipelineArchive.bundle`，首次启动时会由本机生成 pipeline bases；
+  - `Info.plist`：`CFBundleIdentifier=org.nxnative.0400486024dec000`、
+    `CFBundleShortVersionString=1.1.1`、`DMLanguage=zh-Hans`、
+    `DMChain=e2de2a014976`、`DMCommit=ecc592a4c467+dirty`；
+  - `env.txt` 含低配引擎开关：
+    ```
+    S2M_ENGINE=nxnative-ecc592a4c467
+    S2M_BUILD=kid-with-sword-remake
+    DM_UPSCALER=metalfx
+    DM_FPS_HOLD=off
+    DM_FPS_PAYBACK=on
+    DM_ALIAS_SIZE=0x200000000
+    ```
+  - `launcher.json` 共 27 项，启动页中文检查通过，默认语言为
+    `zh-Hans`；
+  - 金手指已打入
+    `Contents/Resources/cheats/E0F3CCFAF50065AE.txt`，SHA-256
+    `70562c2ad0bf91dcc74d914c4440b46ce194729329dd548f1b6b580f67a32aa8`
+    与源文件一致；
+  - `AppIcon.icns` 使用低配引擎默认图标，约 1.9 MB；
+  - `codesign --verify --deep --strict` 通过，App 内未发现
+    `PipelineArchive.bundle`、`.DS_Store` 或日志文件。
+- 状态：本次未安装、未启动游戏，也未推送分支；`/Applications` 中原有
+  时之笛 App、存档和 `Downloads/Mac编译/SHIZHIDI` 原始文件均未改动。
+
+###### 2026-12-15：时之笛低配版启动页补全中文并增量重打包
+
+- 问题与原因：
+  - 上一版 App 的 `Contents/Resources/dm/launcher.json` 27 个设置行已经是中文，
+    但低配引擎自带的 Mac 启动窗口仍是英文。
+  - 该低配引擎的 Mac 启动器由 `dm/mac/Launcher.swift` 与共用的
+    `dm/ios/Sources/LauncherHome.swift` 组成；`hermit.py` 对这类引擎有意
+    保留引擎自己的 Mac 窗口，而原 `ios_launcher_zh()` 只处理 iOS 的
+    `Launcher.swift`，没有覆盖 Mac 启动器和共用首页。
+- 保持源码修改：
+  - `tools/engine/patch.py` 新增 `mac_launcher_zh(nx)`，只对
+    `dm/mac/pack_app.py` 编译 `LauncherHome.swift` 的低配引擎生效，避免影响
+    使用 Hermit 自带启动器的其他引擎；
+  - 补全 `dm/mac/Launcher.swift` 的启动页文案：准备开玩、开始游戏、
+    全部设置、启动时显示此窗口、退出、帧率、帧生成、宽屏视野、麦克风、
+    性能信息、显示模式、渲染比例、云存档提示和窗口菜单等；
+  - 补全 `dm/ios/Sources/LauncherHome.swift` 的版本/构建标签、背景图片设置、
+    设置抽屉页签（游戏、控制、性能、存档、外观）、可用内存和恢复默认设置等；
+    内部 section 键保持 `Game / Controls / Performance`，只在显示层映射中文；
+  - `LauncherRow.swift` 的 `Recommended for this iPhone` 同步译为
+    “推荐在当前设备使用”。
+  - 对低配引擎重跑 `tools/engine/patch.py`：Mac launcher 共替换 84 处字符串，
+    再运行确认幂等。
+- 增量重打包结果：
+  - 输入与引擎不变：
+    `kid-with-sword-remake@ecc592a4c467`，输入仍为
+    `SHIZHIDI/The Legend of Zelda Ocarina of Time [0400486024dec000][v131072].nup`；
+  - 使用 `--gpu none --no-prebake`，42,847 / 42,847 个 Mac shader、解包、
+    代码改写和 shader split 全部复用，只重新编译启动器并重新打包/签名；
+  - 输出仍为 `work/The Legend of Zelda - Ocarina of Time.app`，约 35.4 GB，
+    启动器 `Contents/MacOS/nxnative` SHA-256
+    `13d7bf2c2dcd3d210a8e40b79a0c128c529a74a25d832e47c8d515383b981180`；
+  - `codesign --verify --deep --strict` 通过；`Info.plist` 的
+    `DMLanguage=zh-Hans`、Bundle ID、版本、Shader Chain `e2de2a014976`
+    保持不变；App 内无 `pso` / `PipelineArchive.bundle`；
+  - 金手指 `Contents/Resources/cheats/E0F3CCFAF50065AE.txt` 仍在，SHA-256
+    `70562c2ad0bf91dcc74d914c4440b46ce194729329dd548f1b6b580f67a32aa8`
+    与源文件一致；
+  - `tools/engine/patch.py` 语法检查与补丁幂等检查通过。
+- 状态：本次未安装、未启动、未修改 `/Applications` 中已有的时之笛版本；
+  `work/0400486024DEC000` 构建缓存、存档、ROM 和金手指原文件均未删除。
+
+###### 2026-12-15：时之笛低配版金手指汉化及“不生效”排查
+
+- 中文金手指文件：
+  - 新建 `builds/ocarina/cheats/E0F3CCFAF50065AE.txt`，原文件
+    `Downloads/Mac编译/SHIZHIDI/E0F3CCFAF50065AE.txt` 保持不动；
+  - 只汉化了 10 个方括号标题，13 行代码与原始文件逐行一致，未改任何地址
+    或数值；
+  - 标题依次为：无限卢比（9999）、无限生命（20 颗心）、无限魔力、
+    无限炸弹（9999）、无限炸弹鼠（9999）、无限德库坚果（9999）、
+    无限弹弓种子（9999）、无限德库木棒（9999）、无限箭矢（9999）、
+    月跳（按住手柄 B 或键盘 K）；
+  - 新文件 SHA-256
+    `09d4fcbbb73b6446e103d069e291169b6d51c664e0d81c6c84a6feeeab1c830a`。
+- 已同步到：
+  - `work/The Legend of Zelda - Ocarina of Time.app/Contents/Resources/cheats/E0F3CCFAF50065AE.txt`；
+  - `~/Library/Application Support/nxnative/0400486024DEC000/cheats/E0F3CCFAF50065AE.txt`；
+  - 并将运行中已开启的
+    `E0F3CCFAF50065AE.enabled` 名称迁移为
+    `10. 月跳（按住手柄 B 或键盘 K）`。
+  - 对运行中的游戏触发 `dm_cheats_reload()` 后确认加载为中文名称，
+    `1 条已启用、0 条损坏`，月跳状态保留；
+  - 直接修改 App 包内单一文本资源后，执行
+    `codesign --force --deep --sign -` 重签，`codesign --verify --deep --strict`
+    通过。因 App 文件清单变化，后续官方构建会自动重打包，不会错误复用旧包。
+- “金手指不起作用”的排查结论：
+  - 配置目录中没有 `.cheats-off`，主开关开启；没有 `.cheats-running` 遗留
+    崩溃标记启动，安全模式关闭；
+  - 日志确认该构建的 `E0F3CCFAF50065AE` 金手指文件已载入，10 条均可运行；
+    `dm_cheat_preview` 对前 9 条全部返回成功写入，地址均在当前已映射堆内；
+  - 用户当次启动只打开了第 10 条月跳，前 9 条无限资源项实际都处于关闭状态，
+    主开关不会自动替每一行打开；
+  - 该引擎默认键盘映射为 `J=A、K=B、U=X、I=Y`，所以代码里的
+    `80000002`（手柄 B）在键盘上对应 `K`，不是键盘字母 `B`；中文标题已直接
+    标明“按住手柄 B 或键盘 K”；
+  - 若开启具体物品条目后仍无实际效果，再按该条目的原地址与当前 1.1.1
+    运行内存核对，不先修改代码数据。
+
+###### 2026-12-26：时之笛低配版金手指地址与数值修正
+
+- 原因：
+  - 在实际 1.1.1 运行内存中，原金手指的物品地址整体落在错误的堆区域内；
+    例如弹弓弹药的实际可变字段是 `heap+7F37AA44` / `heap+7F37AA48`，原文件
+    写入的 `7F37CA44` 命中无关对象，所以虽然写入成功但游戏数值不变。
+  - 生命值存在玩家状态与界面副本：受击时 `7F37CF80`（当前生命）以及
+    `7F37A15C` / `7F37A160` 会一起从 `28` 变为 `22`，`7F37CF8C` 保持最大
+    生命 `28`。原文件第二条生命地址 `7F37C180` 实际指向下一组对象的容量字段。
+  - 实测把弹弓写成 `9999` 时初次界面会显示 `99`，但使用后会被游戏按真实
+    弹药上限归一化；关闭金手指后射了几发，数值变为 `48`。这说明不能依赖
+    超过上限的数值做永久锁定。
+- 修正后的金手指：
+  - 使用成对的真实字段写入：卢比 `A134/A138=999`，生命
+    `CF80/CF8C` 与 `A15C/A160`（初版尝试写 `80`，即 20 颗心；后因角色只有
+    7 个心之容器会显示空心，已在下一节改为锁定当前 7 颗心），魔力 `A184/A188=80`，
+    炸弹 `A83C/A840=30`，炸弹鼠 `A8DC/A8E0=40`，德库坚果 `AA1C/AA20=20`，
+    弹弓 `AA44/AA48=50`，德库木棒 `AA6C/AA70=20`，箭矢 `A880/A884=50`；
+  - 月跳地址由 `7F37D080` 改为候选修正值 `7F37B080`，仍需按住键盘 `K`
+    （手柄 `B`）实测确认。
+- 文件同步与签名：
+  - 更新源文件 `builds/ocarina/cheats/E0F3CCFAF50065AE.txt`；
+  - 同步到 `work/The Legend of Zelda - Ocarina of Time.app/Contents/Resources/cheats/E0F3CCFAF50065AE.txt`
+    与
+    `~/Library/Application Support/nxnative/0400486024DEC000/cheats/E0F3CCFAF50065AE.txt`；
+  - 运行配置保留已开启的 01、02、07、10 四项；
+  - 对低配 App 重新执行 ad-hoc 深度签名并通过
+    `codesign --verify --deep --strict`；
+  - 调试过程中异常退出留下的 `.cheats-running-0400486024DEC000` 安全模式
+    标记已清除；存档、原 NUP、`SHIZHIDI` 原始文件以及 `/Applications` 中原
+    有版本均未修改。
+
+###### 2026-12-26：时之笛生命金手指先改为锁定当前 7 颗心
+
+- 问题：
+  - 把最大生命直接写成 `80` 会画出 20 个心位，但存档里实际只有 7 个心之
+    容器；受击或击杀怪物后界面刷新，会出现中间空心甚至只剩部分红心。
+  - 核对当前存档各槽位：`progress.sav` 中最大生命为 `28`，即 7 颗心；
+    当前存档编辑器的字段定义也确认生命按四分之一心计数，键 `0x31AB5580`
+    对应当前生命，键 `0xFBE01DA1` 对应最大生命。
+- 修改：
+  - 按用户要求改为锁定当前 7 颗心，不再扩展心之容器；
+  - `[02. 无限生命（锁定当前 7 颗心）]` 写入
+    `7F37CF80=0x1C`、`7F37CF8C=0x1C`、`7F37A15C=0x1C`、
+    `7F37A160=0x1C`，即当前生命和最大生命都固定为 28；
+  - 同步更新源文件、App 内资源文件、运行配置
+    `E0F3CCFAF50065AE.txt` 以及 `E0F3CCFAF50065AE.enabled` 中的条目名称。
+- 状态：本节固定 7 颗心的方案随后按用户要求改为动态读取最大心数，见下一节；
+  未修改存档、NUP 或 `/Applications` 中的旧版本。
+
+###### 2026-12-26：时之笛生命金手指改为动态锁定最大心数
+
+- 目标：后续获得新的心之容器时，最大生命从 7 颗心涨到 8 颗心、9 颗心等，
+  金手指应自动把当前生命补满到新的最大心数，而不是固定写死 `28`。
+- 金手指改为读取-复制逻辑：
+  - `54110000 7F37CF8C`：从堆内存 `heap+7F37CF8C` 读取当前最大生命到寄存器 1；
+  - `A4100410 7F37CF80`：把寄存器 1 写回当前生命；
+  - `A4100410 7F37A15C`、`A4100410 7F37A160`：同步两个界面血量副本。
+- 验证：
+  - 新进程重新载入后，`dm_cheats_report()` 显示 10 条金手指、4 条启用、
+    0 条损坏，第 02 条运行正常；
+  - 临时把当前生命 `7F37CF80` 改成 `1`（四分之一心），下一帧已由金手指
+    自动恢复为当时的最大生命 `28`（7 颗心）；
+  - 画面检查恢复为正常的 7 颗满心，不再出现 20 格空心界面。
+- 文件同步与状态：已同步源文件、App 内资源和运行配置；不修改存档、NUP
+  或 `/Applications` 中的旧版本。
+
+###### 2026-12-26：斯普拉遁 3 12.0.1 联机版正式包与分卷压缩
+
+- 用户已完成工作副本 `work/斯普拉遁 3 联机版.app` 的实机联机测试并确认正常。
+- 正式包：
+  - 在 `nxnative-03ef9bb23b7e-lan` 引擎目录用发布参数重新编译
+    `dmhost`（`-O2 -g0 -DNDEBUG -DDM_LAN_RELEASE=1`），通过
+    `--check-tables`；
+  - 将已测试工作副本 APFS 克隆为
+    `work/release/斯普拉遁 3 联机版.app`，替换上述正式 `dmhost`；
+  - `dmhost` 与 `nxnative` 均执行 `strip -x -S`，清理正式副本中的
+    `.DS_Store`，重新执行 ad-hoc 深度签名并通过
+    `codesign --verify --deep --strict`；
+  - Release ID：`lan-ec2994023ef0`；Build family：
+    `nxnative-v2883584-lan`；Bundle ID：
+    `org.nxnative.0100c2500fc20000.lan`；版本 `12.0.1`；默认简体中文；
+  - 两个二进制均通过禁止字符串检查：无 `DM_LAN_INSTANCE`、
+    `DM_LDN_TRACE`、项目名、仓库地址或本机用户路径；Info.plist 无
+    Nextendo 配置；
+  - `dmhost` SHA-256：
+    `ea5f84340ac30d5a0e1dbbcf7764344baec52d8aa6d65f2c05e19e4d93a3c82b`；
+    `nxnative` SHA-256：
+    `0fef04eff305f5f19cb5779d574e4ab8b8538edd613285a1772c3e8b5ad4b32b`；
+    codesign CDHash：`a7267afdb481abb9d0e0881ad9b0e52369ba19c5`。
+- 授权验证：
+  - 使用正式包二进制执行 `--lan-auth-start https://auth.gamex.de5.net
+    0100C2500FC20000 nxnative-v2883584-lan`，返回 `active: true`、
+    `release_id: lan-ec2994023ef0`，能力为 `direct-lan` 与
+    `eglantine-room-v1`。
+- 测试：
+  - `python3 tools/engine/lan/test_splatoon3_lan_config.py` 通过；
+  - Cloudflare Worker 授权测试 8 项全部通过；
+  - 因上游自动更新普通版引擎提交，`test_splatoon3_lan_config.py` 原先要求
+    联机版和普通版 `engine` 整段完全相等的断言改为只核对两者均为
+    `nxnative`；联机版仍固定使用已验证的
+    `03ef9bb23b7edd7df32857e5934a6a500ace4be2`，Release ID 校验不变；
+  - `make -C tools/engine/lan check` 仍会在与本项目无关的
+    `test_smash_lan_config.py` 着色器表断言处失败，未修改该游戏配置。
+- 分卷压缩：
+  - 使用当前小体积无损 3 GiB 分卷规则（未加 `-n .img`）：
+    `zip -q -y -fz -s 3g -r ... "斯普拉遁 3 联机版.app" -x '*.DS_Store'`；
+  - 上传目录：
+    `Downloads/Mac编译/PSZS3/斯普拉遁 3 12.0.1 联机版 macOS upload`；
+  - 基名：`斯普拉遁 3 12.0.1 联机版 macOS`；输出 `.z01` 至 `.z05`
+    加最终 `.zip`，共 6 个分卷，物理总量 `16,883,979,641` 字节
+    （约 15.72 GiB）；
+  - `7zz t` 通过：`Everything is Ok`，`Volumes = 6`，39 个目录、119 个
+    文件，解压后 `24,737,634,251` 字节；
+  - 按分卷顺序以 `bsdtar -xOf -` 流式解压检查通过；
+  - 实际解压到临时目录后 `codesign --verify --deep --strict` 通过，
+    `dmhost` / `nxnative` 哈希与正式包一致；临时目录已清理；
+  - 上传目录已放入按固定模板生成的 `解压说明.txt`、指定群图片和
+    `斯普拉遁 3 12.0.1 联机版 macOS.sha256`；`shasum -a 256 -c`
+    的 8 项校验全部 `OK`。
+- 状态：未修改工作副本、构建缓存、游戏 ROM、密钥、存档或
+  `/Applications`；未启动正式包，未推送任何分支。
+
+###### 2026-12-28：时之笛低配版月跳金手指改为运动槽匹配与连续补偿
+
+- 背景：此前月跳使用固定的玩家句柄/运动槽地址和分段补偿，跨进程后玩家句柄会
+  变化（旧进程槽为 `0x79c0e9ef70`，新进程变为 `0x7c5929ec70`，另一份同位置
+  运动槽为 `0x7c5929ecf0`），导致金手指写错槽或完全不生效；分段补偿还会造成
+  明显抖动，松手后因游戏内部下落速度累积而掉得过快。
+- 新实现（`builds/ocarina/cheats/E0F3CCFAF50065AE.txt` 第 10 条，152 words）：
+  - 从固定游戏状态偏移 `heap+0x7F3A0D74` 读取玩家 x 坐标（float），将其位型
+    转换为 double 高位，与 `comp+0x708 -> pool -> chunk0` 中 64 个运动槽的
+    `slot+0x14`（槽内 x 双精度坐标的高 32 位）按 `±16` 容差匹配，动态找到
+    玩家当前使用的一对运动槽，不再依赖每次启动都会变化的玩家句柄；
+  - 匹配后读取 `slot+0x54` 的垂直速度副本 `v`；
+  - 按住 X（键盘 U）且 `v < 0` 时，将 `K=(1-v)/60` 以 double 累加到
+    `slot+0x18`（垂直坐标）；`v >= 0` 的自然跳跃阶段不做干预，避免压掉
+    正常起跳；
+  - 松开 X 且 `v <= -5` 时，将 `K=(-5-v)/60` 累加到高度，把释放后的下降速度
+    限制在约 5 米/秒，避免带着游戏内部累积的终端速度猛掉；
+  - float 型 K 用整数移位/掩码转换为 double 位型后参与 double 加法，全程为
+    连续函数，不再有分段台阶，目标上升速度约 1 米/秒。
+- 实测（正常 60 fps、无逐帧调试停顿；日志帧时间 p50 16.65 ms）：
+  - 真实 U 键按住约 2.5 秒：高度由 `152.517` 升到 `155.841`（约 1 米/秒），
+    此时内部 `v54=-38.207` 仍保持上升；
+  - 按住约 3 秒 → 松开 0.4 秒 → 下落途中再次按住：最终高度
+    `155.830`、`v54=-60.0`，没有落回地面，说明下降到限制速度且空中再按可
+    立即恢复上升；
+  - 金手指报告 0 损坏，运行中无访问失败记录；
+  - 逐帧 LLDB 停帧会把每帧真实耗时拉长到约 30–40 ms，只适合验证逻辑，不作为
+    平滑度/速度依据；平滑度和速度以正常放行的实机测试为准。
+- 同步与状态：
+  - 已同步 `builds/ocarina/cheats/E0F3CCFAF50065AE.txt`、
+    `~/Library/Application Support/nxnative/0400486024DEC000/cheats/E0F3CCFAF50065AE.txt`
+    和 `work/The Legend of Zelda - Ocarina of Time.app/Contents/Resources/cheats/E0F3CCFAF50065AE.txt`；
+    三者 SHA-256 均为
+    `216e11cab87ccc63554d8921c57102be82a505e21ebc50ce9e19beef72cc2a5f`；
+  - 第 10 条已启用，前 9 条金手指（无限卢比/生命等）未改动；
+  - `work` 中 App 已执行 ad-hoc 深度重签名并通过 `codesign --verify --deep --strict`；
+  - 未修改游戏 ROM、密钥、存档或 `/Applications` 中的版本，未推送任何分支。
+
+###### 2026-12-28：时之笛低配版月跳回退为固定步长持续上升版
+
+- 用户反馈：上一节的连续速度补偿版本在实际游玩中仍抖动明显，要求改回之前
+  “按住后持续上升、能升很高”的版本。
+- 第 10 条金手指（66 words）改为：
+  - 保留已验证的固定坐标动态匹配：读取 `heap+0x7F3A0D74` 的玩家 x 坐标，
+    在 `comp+0x708` 的 `chunk0` 64 个运动槽中匹配 x 双精度高位（容差 ±16），
+    不再使用会随进程/存档变化的玩家句柄；
+  - 匹配后按住 X（键盘 U）时，每帧直接给 `slot+0x18`（垂直坐标）加固定
+    double `0.25`，不按住时不再修改；
+  - 移除上一版的 `v54` 速度反馈和下降限速逻辑，彻底消除反馈分段造成的抖动。
+- 验证：
+  - 运行中重新加载后 0 损坏、第 10 条运行正常；
+  - 按住状态下高度持续快速上升（每 60 Hz 约 `0.25 × 60 = 15` 单位/秒），
+    松开后停止上升并恢复游戏原生的下落逻辑；
+  - 两个匹配到的玩家运动槽同步变化。
+- 同步与状态：
+  - 已同步仓库源文件、`~/Library/Application Support/nxnative/0400486024DEC000/cheats/`
+    运行时文件和 `work/The Legend of Zelda - Ocarina of Time.app/Contents/Resources/cheats/`；
+    三者 SHA-256 均为
+    `67cfd30edcf95101325d94592224810a80327d6dbc238bbe94bfde16950dffe8`；
+  - 重装 App 的 ad-hoc 深度签名校验通过；未修改游戏 ROM、密钥、存档或
+    `/Applications`，未推送任何分支。
+
+###### 2026-12-28：时之笛低配版无限生命改为锁定实时生命
+
+- 问题：旧第 02 条只写了 `7F37CF80`（存档/界面镜像）和
+  `7F37A15C` / `7F37A160`（HUD 副本），没有写真正的实时生命字段。
+  受击时真实生命继续下降，多次受伤会死亡；击杀怪物刷新 HUD 时会短暂显示
+  真实的空心，再被金手指刷回满心。
+- 定位过程：
+  - 对 `heap+7F37CF80` 下写入观察点；
+  - `BaseProcExecutor5` 在 `0x10a3b7c5c` 附近把 `(值, 键 0x31AB5580)` 写入镜像；
+    调用前在 `0x10a3b7b20` 从 `[x0+0x8]` 读取实时当前生命、`[x0+0xc]`
+    读取键 `0x31AB5580`；
+  - 断点命中时实时状态对象为 `0x7054a2b598`（随进程变化），其中：
+    - `+0x08` = 实时当前生命（键 `0x31AB5580` 在 `+0x0c`）；
+    - `+0x18` = 实时最大生命（键 `0xFBE01DA1` 在 `+0x1c`）；
+  - 该对象指针存放在 `heap+0x4457E778`（`heap+0x4457E840` 有同一指针）。
+- 新的第 02 条（锁定最大心数）：
+  - `58100000 4457E778`：从 `heap+0x4457E778` 取实时状态对象指针到 r0；
+  - `54012000 00000018`：读取 `[r0+0x18]` 的实时最大生命到 r1；
+  - `C0411400 00000001`：最大生命 > 1 时才写入；
+  - `A4100200 00000008`：把 r1 写回 `[r0+0x08]` 的**实时当前生命**；
+  - `A4100410 7F37CF80`、`7F37A15C`、`7F37A160`：继续同步存档镜像和
+    HUD 副本。
+- 实测：
+  - 修复前：第 02 条开启时，镜像曾读到 `7F37CF80=12`、HUD 副本
+    `7F37A15C/A160=28`，确认旧地址只改显示；
+  - 修复后：`dm_cheat_preview(1)` 报告 4 处写入（实时生命 + 三个镜像）；
+    在两只怪物持续攻击下间隔数秒多次读取，实时状态 `+0x08` 始终为 28，
+    `7F37CF80`、`7F37A15C`、`7F37A160` 也均为 28；第 02 条 0 损坏。
+- 同步与状态：
+  - 已同步 `builds/ocarina/cheats/E0F3CCFAF50065AE.txt`、
+    `~/Library/Application Support/nxnative/0400486024DEC000/cheats/E0F3CCFAF50065AE.txt`
+    和 `work/The Legend of Zelda - Ocarina of Time.app/Contents/Resources/cheats/E0F3CCFAF50065AE.txt`；
+    三者 SHA-256 均为
+    `4230bd64d74bf9145a53f2880ef8cf5546cb66320ab163950f0e8fca23f38d47`；
+  - `work` 中 App 已重新 ad-hoc 深度签名并通过 `codesign --verify --deep --strict`；
+  - 未修改游戏 ROM、密钥、存档或 `/Applications`，未推送任何分支。
+
+###### 2026-12-28：时之笛无限生命改为扫描实时状态结构（跨进程生效）
+
+- 上一节使用 `heap+0x4457E778` 这个固定堆偏移；重启进程后该偏移未映射，
+  说明属性表指针所在堆偏移会随启动变化，不能写死。实时状态对象地址也随进程
+  变化（两次进程分别在 `heap+0x44A2B598`、`heap+0x44A12D18`），但都位于
+  固定的 256 KB 角色池范围 `heap+0x44A00000..+0x44A40000` 内。
+- 第 02 条改为每次金手指 pass 在该 256 KB 范围按 8 字节步长扫描（32768 次）：
+  - 找到 `[cand+0x0c] == 0x31AB5580` 且 `[cand+0x1c] == 0xFBE01DA1` 的结构；
+  - 读取 `[cand+0x18]` 的实时最大生命；
+  - 写回 `[cand+0x08]` 的实时当前生命，并同步
+    `7F37CF80`、`7F37A15C`、`7F37A160` 三个存档/HUD 副本；
+  - 带 `最大生命 > 1` 保护，避免加载期写入 0；
+  - 金手指内容（第 02 条）：
+    `400E0000 00000000 00000000`、`300F0000 00008000`、
+    `14151E00 44A0000C 31AB5580`、`14151E00 44A0001C FBE01DA1`、
+    `54113E00 44A00018`、`C0411400 00000001`、
+    `A41E0510 44A00008`、`A4100410 7F37CF80`、
+    `A4100410 7F37A15C`、`A4100410 7F37A160`、
+    `20000000`×3、`940EE100 00000008`、`310F0000`。
+- 验证：
+  - 在另一进程（状态对象位于 `heap+0x44A12D18`）中，
+    `dm_cheat_preview(1)` 找到实时位置 `heap+0x44A12D20`（即状态对象
+    `+0x08`），正确返回 4 处写入：实时生命 0→28、`7F37CF80` 0→28、
+    `7F37A15C` 0→28、`7F37A160` 0→28；
+  - 启用后实时生命与原三个镜像均持续为 28；第 02 条 0 损坏；
+  - 日志帧时间 p50 约 16.68 ms，扫描未造成明显帧时间上升。
+- 同步与状态：
+  - 已同步仓库、运行时配置和 `work` App 内金手指文件，SHA-256 均为
+    `df13794a1c47c6bc0c68d470ee84aa471a3906d83ebd5418f1f98e534093987c`；
+  - `work` App 已重新 ad-hoc 深度签名并通过 `codesign --verify --deep --strict`；
+  - 未修改 ROM、密钥、存档或 `/Applications`，未推送任何分支。
+
+###### 2026-12-28：时之笛低配版卢比、无限生命与月跳适配
+
+- 卢比（第 01 条）：
+  - 旧实现把当前卢比直接写死为 `9999`（钱包上限仍是 `500`），捡卢比时会被
+    上限截断再拉回；把钱包上限一起改成 `9999` 会导致背包无法正常打开/关闭。
+  - 改为从钱包上限字段 `heap+0x7F37A364` 读取当前上限，再写入当前卢比
+    `7F37A134` / `7F37A138`；当前钱包上限为 `500` 时界面显示 `500 / 500`，
+    钱包升级后会自动跟随新的上限。
+- 无限生命（第 02 条）：
+  - 新进程里真实生命结构从原扫描范围 `heap+0x44A00000..+0x44A40000` 移到了
+    `heap+0x449F3D60`（当前生命 20、最大生命 28），导致旧 256 KB 扫描找不到。
+  - 扫描范围改为 `heap+0x44980000..+0x44A80000`（1 MB，循环 `0x20000` 次），
+    重新加载后实时生命与 `7F37CF80`、`7F37A15C`、`7F37A160` 均恢复为 `28`。
+- 月跳（第 10 条）：
+  - 移动时两个玩家运动槽的 `x` 双精度高位相差约 `133`，原来 `±16` 容差只能
+    匹配一个槽，另一个槽会被游戏物理拉回，表现为只能跳有限高度。
+  - 将匹配容差放宽为 `±0x800`（实测两槽差值 `0` / `133`，其他槽差值远大于
+    `0x7000`），移动中可同时匹配两个玩家运动槽。
+  - 按用户要求仅将显示名称从“月跳”改为“超级跳”，逻辑不变。
+- 文件与状态：
+  - 已同步 `builds/ocarina/cheats/E0F3CCFAF50065AE.txt`、运行时
+    `~/Library/Application Support/nxnative/0400486024DEC000/cheats/E0F3CCFAF50065AE.txt`
+    与 `work/The Legend of Zelda - Ocarina of Time.app/Contents/Resources/cheats/E0F3CCFAF50065AE.txt`，
+    SHA-256 均为 `fe078ae6672b76c39b673103dfd79c2359e6923a9219aece0bcb4c6d3e504749`；
+  - 运行时配置中第 01、02、07、10 条为开启状态；App 已重新 ad-hoc 深度签名
+    并通过 `codesign --verify --deep --strict`；
+  - 未修改 ROM、密钥、存档或 `/Applications`，未推送任何分支。
+
+###### 2026-12-28：时之笛低内存版正式包分包压缩
+
+- 源 App：`work/The Legend of Zelda - Ocarina of Time.app`，约 35.4 GiB，
+  `codesign --verify --deep --strict` 通过；内含 `romfs.img`、`msl` 两个
+  符号链接。
+- 上传目录：
+  `/Users/amid031799/Downloads/Mac编译/SHIZHIDI/The Legend of Zelda - Ocarina of Time Low Memory App upload`。
+- 压缩基名：`The Legend of Zelda - Ocarina of Time Low Memory`。
+- 使用当前小体积无损 3 GiB 分卷规则，未加 `-n .img`：
+  ```bash
+  /usr/bin/zip -q -y -fz -s 3g -r \
+    ".../The Legend of Zelda - Ocarina of Time Low Memory.zip" \
+    "The Legend of Zelda - Ocarina of Time.app" -x '*.DS_Store'
+  ```
+- 输出：
+  - `.z01` 至 `.z09` 均为 `3,221,225,472` 字节（3 GiB）；
+  - 最终 `.zip` 为 `1,173,273,935` 字节（约 1.09 GiB）；
+  - 分卷压缩总量 `30,164,303,183` 字节（约 28.1 GiB），解压后
+    `38,051,158,924` 字节（约 35.4 GiB）；
+  - 上传目录约 28 GiB，含 `解压说明.txt`、群图片
+    `加微信进群获取免费更新，请备注mac原生游戏.png` 和
+    `The Legend of Zelda - Ocarina of Time Low Memory.sha256`。
+- 校验：
+  - `zipinfo -l` 显示 `Contents/Resources/romfs.img`、`Contents/Resources/msl`
+    均为 `lrwxr-xr-x`，`Contents/MacOS/dmhost` 为可执行文件；
+  - `7zz t` 全量测试通过：`Everything is Ok`，`Volumes = 10`，
+    18 个目录、53 个文件，Zip64；
+  - 按 `.z01` 至 `.z09`、`.zip` 顺序拼接后
+    `bsdtar -xOf - > /dev/null` 流式校验通过（RC=0）；
+  - `shasum -a 256 -c` 复核 10 个分卷全部 `OK`；
+  - `解压说明.txt` 按 `docs/templates/解压说明模板.txt` 的 fastzip 模板生成，
+    仅替换标题、分卷文件名/编号、SHA-256 文件名和 App 文件名。
+- 状态：未修改 `work` 中的测试 App、金手指源文件、ROM、密钥或存档；
+  未删除其他文件。
+

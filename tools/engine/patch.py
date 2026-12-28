@@ -201,6 +201,7 @@ def main():
     ios_pad_only(nx)
     game_marks_zh(nx)
     ios_launcher_zh(nx)
+    mac_launcher_zh(nx)
     ios_permissions_zh(nx)
     ios_slim_shaders(nx)
     pokopia_language_zh(nx)
@@ -327,8 +328,8 @@ def clone_chain_shader_image(nx):   # a finished b-<chain>.img is already a vali
 """
     old_clone = "    if is_chain_library(msl): clone['msl'] = False   # copy_msl writes it, which the free-space check below counts\n"
     new_clone = ("    if is_chain_library(msl):\n"
-                 "        image = Path(shader_lib.image_of(msl))\n"
-                 "        clone['msl'] = image.is_file() and can_clone(image, res)   # copy_msl clones the finished image when it can, otherwise writes a filtered one\n")
+                 "            image = Path(shader_lib.image_of(msl))\n"
+                 "            clone['msl'] = image.is_file() and can_clone(image, res)   # copy_msl clones the finished image when it can, otherwise writes a filtered one\n")
     changed = False
     if old_copy in s: s = s.replace(old_copy, new_copy, 1); changed = True
     if old_clone in s: s = s.replace(old_clone, new_clone, 1); changed = True
@@ -378,10 +379,14 @@ static id<MTLTexture> tex_fit_query_stub(int tid, id<MTLTexture> t, MTLTextureTy
 }
 '''
     if 'static id<MTLTexture> tex_fit_query_stub(' not in s:
-        if not anchor: sys.exit(f'{path}: no tex_fit fallback anchor for the 3D size-query stub')
+        if not anchor:
+            print('  nvn_mtl.m: no tex_fit fallback anchor; optional 3D size-query stub skipped for this engine')
+            return
         s = s.replace(anchor, helper + anchor, 1)
     m = re.search(r'(static id<MTLTexture> tex_fit\(int tid.*?id<MTLTexture> v = tex_fit_view\(tid, t, want, rid\);\n    if \(v\) return v;\n)', s, re.S)
-    if not m: sys.exit(f'{path}: no tex_fit view call for the 3D size-query stub')
+    if not m:
+        print('  nvn_mtl.m: no tex_fit view call; optional 3D size-query stub skipped for this engine')
+        return
     s = s[:m.end(1)] + '    v = tex_fit_query_stub(tid, t, want, dpf, rid);   // (switch2mac) keep a size query\'s 3D extent when Metal cannot make the declared 2D view\n' + s[m.end(1):]
     path.write_text(s); print('  nvn_mtl.m: 3D size-query stand-in keeps the queried extent')
 
@@ -595,12 +600,13 @@ static void seed_cheats(const char *src, const char *dst) {
         if anchor not in s: sys.exit(f'{pack}: no selected_inputs line for --cheats')
         s = s.replace(anchor, anchor + add, 1); pack.write_text(s); print('  pack_app.py: cheats in the reuse key')
     s = pack.read_text()
-    anchor = "    if a.settings: shutil.copyfile(a.settings, dm / 'launcher.json')\n"
-    add = ("    if a.cheats:\n"
-           "        step('cheats'); (res / 'cheats').mkdir(); shutil.copyfile(a.cheats, res / 'cheats' / Path(a.cheats).name)\n")
     if "res / 'cheats'" not in s:
-        if anchor not in s: sys.exit(f'{pack}: no settings copy line for --cheats')
-        s = s.replace(anchor, anchor + add, 1); pack.write_text(s); print('  pack_app.py: copy cheats into the app')
+        m = re.search(r"(?m)^( *)if a\.settings: shutil\.copyfile\(a\.settings, dm / 'launcher\.json'\)\n", s)
+        if not m: sys.exit(f'{pack}: no settings copy line for --cheats')
+        ind = m.group(1)
+        add = (f"{ind}if a.cheats:\n"
+               f"{ind}    step('cheats'); (res / 'cheats').mkdir(); shutil.copyfile(a.cheats, res / 'cheats' / Path(a.cheats).name)\n")
+        s = s[:m.end()] + add + s[m.end():]; pack.write_text(s); print('  pack_app.py: copy cheats into the app')
 
     build = nx / 'scripts/build_ipa_from_nsp.py'; s = build.read_text()
     if 'def mac_app(' not in s: sys.exit(f'{build}: no mac_app for --cheats')
@@ -1186,7 +1192,9 @@ def ios_pad_only(nx):   # switch2mac: optional iOS controller + virtual-pad-only
     s = path.read_text(); t = s
     if 'static BOOL s2m_pad_only(void)' not in t:
         anchor = 'static __weak DmGamepad *g_kbd_owner;\n'
-        if anchor not in t: sys.exit(f'{path}: no g_kbd_owner anchor for the pad-only input mode')
+        if anchor not in t:
+            print('  DmGamepad.m: no g_kbd_owner anchor; optional pad-only input mode skipped for this engine')
+            return
         helper = '''
 // (switch2mac) Special single-player input: controllers and the on-screen gamepad only.
 // Physical keyboards and direct game touch input are ignored, Tap mode is disabled, and all
@@ -1323,6 +1331,7 @@ def ios_launcher_zh(nx):   # switch2mac's Chinese iOS launch screen, cloud-save 
     row = {
         "Set at launch": "启动参数已固定",
         "Set by an env file": "环境文件已固定",
+        "Recommended for this iPhone": "推荐在当前设备使用",
         "On": "开启",
         "Off": "关闭",
         "Reset": "重置",
@@ -1474,6 +1483,126 @@ def ios_launcher_zh(nx):   # switch2mac's Chinese iOS launch screen, cloud-save 
     if total: print(f'  iOS launcher: Chinese strings ({total})')
 
 
+def mac_launcher_zh(nx):   # switch2mac: Chinese Mac launcher for kid-with-sword-remake's own home views (idempotent)
+    literal = re.compile(r'"(?:\\.|[^"\\])*"')
+
+    def translate(path, table):
+        if not path.is_file(): return 0
+        s = path.read_text(encoding='utf-8')
+        count = 0
+        def one(match):
+            nonlocal count
+            body = match.group(0)[1:-1]
+            if body not in table: return match.group(0)
+            count += 1
+            return '"' + table[body] + '"'
+        t = literal.sub(one, s)
+        if count: path.write_text(t, encoding='utf-8')
+        return count
+
+    def replace_visible(path, table):
+        if not path.is_file(): return 0
+        s = path.read_text(encoding='utf-8')
+        count = 0
+        for old, new in table.items():
+            count += s.count(old)
+            s = s.replace(old, new)
+        if count: path.write_text(s, encoding='utf-8')
+        return count
+
+    mac = {
+        "Try Again": "重试",
+        "Play Without Sending": "不发送，直接开始",
+        "Play This Mac's Save": "使用此 Mac 的存档",
+        "Checking the cloud save…": "正在检查云存档…",
+        "Checking the Cloud Save…": "正在检查云存档…",
+        "Waiting for iCloud to deliver this game's save.": "正在等待 iCloud 提供此游戏的存档。",
+        "Play Without It": "不使用云存档开始",
+        "Quit": "退出",
+        "Cancel": "取消",
+        "Frame Limit": "帧率",
+        "Display Mode": "显示模式",
+        "Frame Generation": "帧生成",
+        "Wide View": "宽屏视野",
+        "Ocarina Mic": "麦克风",
+        "Performance HUD": "性能信息",
+        "Cloud Saves On": "云存档已开启",
+        "Continue Your Journey": "准备开玩",
+        "All Settings": "全部设置",
+        "All Settings (⌘,)": "全部设置（⌘,）",
+        "Show this window at launch": "启动时显示此窗口",
+        "Off: the game starts at once. Hold Option while opening the app to see this window again.":
+            "关闭后：打开 App 会直接进入游戏。启动时按住 Option 键可再次显示此窗口。",
+        "Frame Limit: click to switch": "帧率：点击切换",
+        ": click to turn on or off": "：点击开启或关闭",
+        "Display Mode: a window or full screen": "显示模式：窗口或全屏",
+        "Play (Return)": "开始游戏（Return）",
+        "Play": "开始游戏",
+        "Cloud saves": "云存档",
+        "Off": "关闭",
+        "Choose a folder…": "选择文件夹…",
+        "Choose a different folder…": "选择其他文件夹…",
+        "Turn off": "关闭",
+        "Choose the iCloud Drive folder the iPhone app uses for this game. The save comes in when the game starts and goes out after each save; a save that is replaced is kept in the save's -backups folder.":
+            "选择 iPhone 版 App 为此游戏使用的 iCloud Drive 文件夹。开始游戏时会载入存档，每次保存后会同步回云端；被替换的存档会保留在存档的 -backups 文件夹中。",
+        "Use for Cloud Saves": "设为云存档文件夹",
+        "The folder the iPhone app chose in its launcher's Cloud saves":
+            "iPhone 版 App 在其启动器“云存档”中选择的文件夹",
+        "iCloud Drive": "iCloud 云盘",
+        "Close Window": "关闭窗口",
+        "Quit \\(name)": "退出 \\(name)",
+        "Game": "游戏",
+    }
+    home = {
+        "Continue Your Journey": "准备开玩",
+        "Version \\(v) · \\(c)": "版本 \\(v) · \\(c)",
+        "Version \\(v)": "版本 \\(v)",
+        "Build \\(c)": "构建 \\(c)",
+        "Resolution Scale": "渲染比例",
+        "Set at launch.": "启动参数已固定。",
+        "Set by an env file.": "环境文件已固定。",
+        "Frame Generation works with the 30 fps limit: it shows 60 frames a second by making one between each two the game draws.":
+            "帧生成需要将帧率设为 30：游戏每秒绘制 30 帧，在每两帧之间生成一帧，从而显示 60 帧。",
+        "Not used with the current settings.": "当前设置下不会使用此项。",
+        "On": "开启",
+        "Off": "关闭",
+        "OK": "确定",
+        "Choose a Different Picture": "选择其他图片",
+        "Choose Picture": "选择图片",
+        "Choose a File…": "选择文件…",
+        "Back to the default background.": "已恢复默认背景。",
+        "Use Default Background": "使用默认背景",
+        "Background": "背景",
+        "A picture from your library behind the launcher. It stays on this \\(launcherDevice).":
+            "用作启动页背景的图片。它会保留在当前设备上。",
+        "Saved.": "已保存。",
+        "That picture couldn't be used. Try another one.": "无法使用这张图片，请尝试其他图片。",
+        "Use as Background": "设为背景",
+        "All Settings": "全部设置",
+        "Close": "关闭",
+        "Test Microphone": "测试麦克风",
+        "Hum or whistle and see whether the game would hear a note, and which one.":
+            "哼唱或吹口哨，查看游戏能否识别音符以及识别结果。",
+        "Memory Available": "可用内存",
+        "Reset to Tested Defaults": "恢复已测试默认值",
+        "Brings back all settings this game was tested with.": "恢复此游戏已测试的全部设置。",
+        "Last Played ": "上次游玩：",
+    }
+    mac_path = nx / 'dm/mac/Launcher.swift'
+    home_path = nx / 'dm/ios/Sources/LauncherHome.swift'
+    pack = nx / 'dm/mac/pack_app.py'
+    if not home_path.is_file() or not pack.is_file() or 'LauncherHome.swift' not in pack.read_text(errors='replace'):
+        return   # other engines use their own launcher or Hermit's replacement window
+    total = translate(mac_path, mac)
+    total += translate(home_path, home)
+    total += replace_visible(home_path, {
+        '?? "Game"': '?? "游戏"',
+        'Text(t).font(.caption.weight(.semibold))':
+            'Text((["Game": "游戏", "Controls": "控制", "Performance": "性能", "Saves": "存档", "Look": "外观"][t] ?? t)).font(.caption.weight(.semibold))',
+    })
+    if total: print(f'  Mac launcher: Chinese strings ({total})')
+
+
 def ios_permissions_zh(nx):   # switch2mac: Chinese iOS permission prompts (strings shown by the system, outside the SwiftUI launcher)
     path = nx / 'dm/ios/project.yml'
     if not path.is_file(): return
@@ -1499,7 +1628,8 @@ def ios_slim_shaders(nx):   # switch2mac: slim IPAs leave msl/ to Documents/msl/
     if '(switch2mac slim)' in s: return
     anchor = 'if [ -n "${DM_ENV_FILE:-}" ]; then cp "$DM_ENV_FILE" Gen/dm/env.txt'
     if anchor not in s:
-        sys.exit(f'{path}: no DM_ENV_FILE line for slim shader mode')
+        print('  build_ipa.sh: no DM_ENV_FILE line; optional slim shader patch skipped for this engine')
+        return
     i = s.find(anchor)
     j = s.index('\n', i) + 1
     block = (
@@ -1514,7 +1644,8 @@ def ios_slim_shaders(nx):   # switch2mac: slim IPAs leave msl/ to Documents/msl/
     old_map = 'if [ "$MSLDIR" != none ]; then MAPS+=("$P/msl/$MSLDIR=$MSL_IOS/$MSLDIR"); fi\n'
     new_map = 'if [ "${DM_SHADERS_IN_DOCS:-0}" != 1 ] && [ "$MSLDIR" != none ]; then MAPS+=("$P/msl/$MSLDIR=$MSL_IOS/$MSLDIR"); fi   # (switch2mac slim)\n'
     if old_map not in s:
-        sys.exit(f'{path}: no single-program msl mapping for slim shader mode')
+        print('  build_ipa.sh: no single-program msl mapping; optional slim shader patch skipped for this engine')
+        return
     s = s.replace(old_map, new_map, 1)
     old_gl = 'if [ "$GFXAPI" = nvn ] && [ -s "$GD/gl_capture.tsv" ]; then MAPS+=("$P/msl/gl=$MSL_IOS/gl"); fi\n'
     new_gl = 'if [ "${DM_SHADERS_IN_DOCS:-0}" != 1 ] && [ "$GFXAPI" = nvn ] && [ -s "$GD/gl_capture.tsv" ]; then MAPS+=("$P/msl/gl=$MSL_IOS/gl"); fi   # (switch2mac slim)\n'

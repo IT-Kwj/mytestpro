@@ -3,6 +3,7 @@
  "name": "Super Mario Bros. Wonder",
  "version": "1.0.0, 1.0.1 (update v65536) or 1.2.1 (update v327680)",
  "console": "switch",
+ "language": "zh-Hans",
  "disk_gb": 15,
  "builds": [
   {

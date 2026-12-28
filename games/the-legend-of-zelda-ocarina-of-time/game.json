@@ -2,6 +2,7 @@
  "title_id": "0400486024DEC000",
  "name": "The Legend of Zelda: Ocarina of Time",
  "version": "update v131072",
+ "language": "zh-Hans",
  "builds": [
   {
    "id": "azmasm",
