@@ -1,0 +1,11 @@
+{
+ "title_id": "0400C11023B5A000",
+ "name": "Indiana Jones and the Great Circle",
+ "version": "base game",
+ "engine": {
+  "kind": "nxnative",
+  "repo": "https://github.com/seedds/nxnative",
+  "commit": "fa2218a061383f2a91f9e2fb08cf26037baa2f1d"
+ },
+ "disk_gb": 50
+}
