@@ -10,7 +10,7 @@
    "engine": {
     "kind": "macnativegames",
     "repo": "https://github.com/ly05010419/MacNativeGames",
-    "commit": "fe84ade73aab4a5b83eee42724cc015be08def47"
+    "commit": "d12ba74fa86178d7680846731262aeb7dcec973c"
    },
    "shader_list": "shader_list-macnativegames.tsv",
    "watch": [
@@ -53,7 +53,7 @@
    "engine": {
     "kind": "nxnative",
     "repo": "https://github.com/seedds/nxnative",
-    "commit": "b16caec1372fe0782bf088257115531051729bae"
+    "commit": "6623313eb32427dfa79a636a158aca5632f87f87"
    },
    "about": "Upstream nxnative with Hermit's overlay and key-2 settings, for version 1.4.3.",
    "version_names": {

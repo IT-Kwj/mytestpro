@@ -1,12 +1,12 @@
 # Persona 3 Reload
 
-Title ID `040091C0232EE000`, update v262144. Added automatically when [nxnative](https://github.com/seedds/nxnative) added its profile: see [nxnative's notes on it](https://github.com/seedds/nxnative/tree/55bd0d917563dabc13fe73bcbaf5a1c6a84c7def/dm/games/040091C0232EE000) for how far it plays and on which Mac.
+Title ID `040091C0232EE000`, update v262144. Added automatically when [nxnative](https://github.com/seedds/nxnative) added its profile: see [nxnative's notes on it](https://github.com/seedds/nxnative/tree/6a924c4c41082bb9b58a3669147e84d8ecd41097/dm/games/040091C0232EE000) for how far it plays and on which Mac.
 
 Built with nxnative's own builder at the commit `game.json` names (fetched once into `./engines`), with Hermit's front end added (`tools/engine/patch.py`): the game starts at once, **key 1** is the performance overlay and **key 2** the settings.
 
 | What | |
 |---|---|
-| Profile and notes | [nxnative `dm/games/040091C0232EE000`](https://github.com/seedds/nxnative/tree/55bd0d917563dabc13fe73bcbaf5a1c6a84c7def/dm/games/040091C0232EE000) |
+| Profile and notes | [nxnative `dm/games/040091C0232EE000`](https://github.com/seedds/nxnative/tree/6a924c4c41082bb9b58a3669147e84d8ecd41097/dm/games/040091C0232EE000) |
 | Dump folder | `base/` and `updates/262144/` |
 
 ## Shared shader list
