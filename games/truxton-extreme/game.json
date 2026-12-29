@@ -1,0 +1,11 @@
+{
+ "title_id": "0400E5502720C000",
+ "name": "TRUXTON EXTREME",
+ "version": "base game",
+ "engine": {
+  "kind": "nxnative",
+  "repo": "https://github.com/seedds/nxnative",
+  "commit": "0705ae2b9051044425016c2dd8d9add52f50e838"
+ },
+ "disk_gb": 50
+}
