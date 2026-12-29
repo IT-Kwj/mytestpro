@@ -28,7 +28,7 @@
    "engine": {
     "kind": "macnativegames",
     "repo": "https://github.com/ly05010419/MacNativeGames",
-    "commit": "346128afb2f57257216238dee0c54bfc0b4749ce",
+    "commit": "61c0b932e1acc18e375383d61843c01fe350ad62",
     "builder": {
      "script": "games/odyssey/build.py",
      "cwd": "games/odyssey",
