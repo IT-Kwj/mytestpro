@@ -1,27 +1,11 @@
 {
- "title_id": "010046701B488000",
+ "title_id": "04008D30269A4000",
  "name": "SHINOBI: Art of Vengeance",
- "version": "1.21",
- "console": "switch",
- "check": "daily",
- "builds": [
-  {
-   "id": "nxnative",
-   "name": "nxnative",
-   "versions": [
-    "v262144"
-   ],
-   "version_names": {
-    "v262144": "1.21"
-   },
-   "engine": {
-    "kind": "nxnative",
-    "repo": "https://github.com/seedds/nxnative",
-    "commit": "0e1eb3e63f280b3e6d73c97977d865ad628f4391"
-   },
-   "shader_list": "shader_list.tsv",
-   "about": "nxnative's profile (1.21) with Hermit's overlay and key-2 settings: see its notes for how far it plays."
-  }
- ],
- "disk_gb": 30
+ "version": "base game",
+ "engine": {
+  "kind": "nxnative",
+  "repo": "https://github.com/seedds/nxnative",
+  "commit": "5c1dd516e0213091c58e66d4e06ca7aac7c76e20"
+ },
+ "disk_gb": 50
 }

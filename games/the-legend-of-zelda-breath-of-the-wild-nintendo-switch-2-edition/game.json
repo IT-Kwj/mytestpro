@@ -9,7 +9,7 @@
    "engine": {
     "kind": "nxnative",
     "repo": "https://github.com/seedds/nxnative",
-    "commit": "55bd0d917563dabc13fe73bcbaf5a1c6a84c7def"
+    "commit": "6623313eb32427dfa79a636a158aca5632f87f87"
    },
    "versions": [
     "v0"
@@ -27,7 +27,7 @@
    "engine": {
     "kind": "macnativegames",
     "repo": "https://github.com/ly05010419/MacNativeGames",
-    "commit": "fe84ade73aab4a5b83eee42724cc015be08def47"
+    "commit": "d12ba74fa86178d7680846731262aeb7dcec973c"
    },
    "watch": [
     "games/botw2",

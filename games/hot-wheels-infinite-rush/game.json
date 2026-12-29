@@ -1,0 +1,11 @@
+{
+ "title_id": "0400DBB02626E000",
+ "name": "HOT WHEELS INFINITE RUSH",
+ "version": "base game",
+ "engine": {
+  "kind": "nxnative",
+  "repo": "https://github.com/seedds/nxnative",
+  "commit": "e238f9e64d9c219887e4984a05a2c953d2a099a2"
+ },
+ "disk_gb": 50
+}
