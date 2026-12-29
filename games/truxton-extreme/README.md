@@ -1,12 +1,12 @@
 # TRUXTON EXTREME
 
-Title ID `0400E5502720C000`, base game. Added automatically when [nxnative](https://github.com/seedds/nxnative) added its profile: see [nxnative's notes on it](https://github.com/seedds/nxnative/tree/0705ae2b9051044425016c2dd8d9add52f50e838/dm/games/0400E5502720C000) for how far it plays and on which Mac.
+Title ID `0400E5502720C000`, base game. Added automatically when [nxnative](https://github.com/seedds/nxnative) added its profile: see [nxnative's notes on it](https://github.com/seedds/nxnative/tree/1c623e9c0174acbdc438ee3a337d1b4901fc2dde/dm/games/0400E5502720C000) for how far it plays and on which Mac.
 
 Built with nxnative's own builder at the commit `game.json` names (fetched once into `./engines`), with Hermit's front end added (`tools/engine/patch.py`): the game starts at once, **key 1** is the performance overlay and **key 2** the settings.
 
 | What | |
 |---|---|
-| Profile and notes | [nxnative `dm/games/0400E5502720C000`](https://github.com/seedds/nxnative/tree/0705ae2b9051044425016c2dd8d9add52f50e838/dm/games/0400E5502720C000) |
+| Profile and notes | [nxnative `dm/games/0400E5502720C000`](https://github.com/seedds/nxnative/tree/1c623e9c0174acbdc438ee3a337d1b4901fc2dde/dm/games/0400E5502720C000) |
 | Dump folder | `base/` (exefs and romfs) |
 
 ## Shared shader list
