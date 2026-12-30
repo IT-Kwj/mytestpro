@@ -1,3 +1,3 @@
-# switch2mac shared shader list	game=0100D1B006744000	engine=nxnative-1775b2f32eaf
-# Crash Bandicoot™ N. Sane Trilogy, built with nxnative at 1775b2f32eaf. Added to nxnative's own seed list (its profile's pso_manifest.tsv) at build time.
+# switch2mac shared shader list	game=0100D1B006744000	engine=nxnative-94bb0371e364
+# Crash Bandicoot™ N. Sane Trilogy, built with nxnative at 94bb0371e364. Added to nxnative's own seed list (its profile's pso_manifest.tsv) at build time.
 # Rows: S<TAB>shader key<TAB>stage / C<TAB>compute shader key / R<TAB>render pipeline key (hex): identifiers and render state only, no game data. Row order = first-use order; do not sort.
