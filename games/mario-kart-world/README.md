@@ -110,3 +110,9 @@ An update has other build IDs, and from 1.8.0 on also a `subsdk1` module and a n
 3. Expect differences: the update may move functions the rewriter patches, and the original 1.8.0 patch series found the movie player changed (1.8.0 decodes through `movie::VideoDecoder`, 1.0.0 through `nn::codec`; both are handled in hermit-builds' `dm/host`).
 
 Please report what happens (log + screenshots, no game files). Mark such builds as untested. For 1.8.0 there are now two builds, `no-lag-kart` and `nxnative-mkw` (above).
+
+**1.9.0** has no registered build yet. One player built it with `./hermit.py build <dump> --engine nxnative` (nxnative `d9d00c02`), which derived the profile from the dump, and finished a Grand Prix on an M3 Pro with 18 GB, but the GPU hung twice late in the session. Rebuilt on nxnative `6a16c02b`, it ran for 33 minutes at about 60 fps with no freeze (both in `reports.tsv`). Its build IDs (`sdk`, `subsdk0` and `subsdk1` are the same as 1.8.0's):
+
+```
+main=f5d2aabbe31e639e38132f8d23aa5e3d	subsdk0=746302f49f095cfca3d2188423c2bd77	subsdk1=8dec9c0b1bed821364e77b10a07b9a28	sdk=7a68b13d88183767fb9c7babffe89f3d
+```
