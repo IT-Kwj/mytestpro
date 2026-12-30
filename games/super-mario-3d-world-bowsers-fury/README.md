@@ -6,7 +6,7 @@ Built with [nxnative](https://github.com/seedds/nxnative)'s profile `dm/games/01
 
 | What | |
 |---|---|
-| Profile and notes | [nxnative `dm/games/010028600EBDA000`](https://github.com/seedds/nxnative/tree/6a924c4c41082bb9b58a3669147e84d8ecd41097/dm/games/010028600EBDA000) |
+| Profile and notes | [nxnative `dm/games/010028600EBDA000`](https://github.com/seedds/nxnative/tree/ccf2b68e29ce49df4a06ebae3e305add00cc8050/dm/games/010028600EBDA000) |
 | Input | the base game (.xci or .nsp) and its update 1.2.2 (.nsp) |
 
 ## Shared shader list
