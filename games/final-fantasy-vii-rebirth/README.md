@@ -1,12 +1,12 @@
 # FINAL FANTASY VII REBIRTH
 
-Title ID `04008BE0262BC000`, base game. Added automatically when [nxnative](https://github.com/seedds/nxnative) added its profile: see [nxnative's notes on it](https://github.com/seedds/nxnative/tree/94bb0371e3642edfda683d71a9e68686cacf34f3/dm/games/04008BE0262BC000) for how far it plays and on which Mac.
+Title ID `04008BE0262BC000`, base game. Added automatically when [nxnative](https://github.com/seedds/nxnative) added its profile: see [nxnative's notes on it](https://github.com/seedds/nxnative/tree/fa8687a39bcea84be754445f92bc0e5a69256f32/dm/games/04008BE0262BC000) for how far it plays and on which Mac.
 
 Built with nxnative's own builder at the commit `game.json` names (fetched once into `./engines`), with Hermit's front end added (`tools/engine/patch.py`): the game starts at once, **key 1** is the performance overlay and **key 2** the settings.
 
 | What | |
 |---|---|
-| Profile and notes | [nxnative `dm/games/04008BE0262BC000`](https://github.com/seedds/nxnative/tree/94bb0371e3642edfda683d71a9e68686cacf34f3/dm/games/04008BE0262BC000) |
+| Profile and notes | [nxnative `dm/games/04008BE0262BC000`](https://github.com/seedds/nxnative/tree/fa8687a39bcea84be754445f92bc0e5a69256f32/dm/games/04008BE0262BC000) |
 | Dump folder | `base/` (exefs and romfs) |
 
 ## Shared shader list
