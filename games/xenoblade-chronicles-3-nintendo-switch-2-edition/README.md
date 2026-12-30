@@ -1,12 +1,12 @@
 # Xenoblade Chronicles 3 – Nintendo Switch 2 Edition
 
-Title ID `040074F013262001`, update v786432. Added automatically when [nxnative](https://github.com/seedds/nxnative) added its profile: see [nxnative's notes on it](https://github.com/seedds/nxnative/tree/6623313eb32427dfa79a636a158aca5632f87f87/dm/games/040074F013262001) for how far it plays and on which Mac.
+Title ID `040074F013262001`, update v786432. Added automatically when [nxnative](https://github.com/seedds/nxnative) added its profile: see [nxnative's notes on it](https://github.com/seedds/nxnative/tree/ccf2b68e29ce49df4a06ebae3e305add00cc8050/dm/games/040074F013262001) for how far it plays and on which Mac.
 
 Built with nxnative's own builder at the commit `game.json` names (fetched once into `./engines`), with Hermit's front end added (`tools/engine/patch.py`): the game starts at once, **key 1** is the performance overlay and **key 2** the settings.
 
 | What | |
 |---|---|
-| Profile and notes | [nxnative `dm/games/040074F013262001`](https://github.com/seedds/nxnative/tree/6623313eb32427dfa79a636a158aca5632f87f87/dm/games/040074F013262001) |
+| Profile and notes | [nxnative `dm/games/040074F013262001`](https://github.com/seedds/nxnative/tree/ccf2b68e29ce49df4a06ebae3e305add00cc8050/dm/games/040074F013262001) |
 | Dump folder | `base/` and `updates/786432/` |
 
 ## Shared shader list
