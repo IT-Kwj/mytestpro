@@ -1,0 +1,11 @@
+{
+ "title_id": "04001A3028890000",
+ "name": "Clive Barker's Hellraiser: Revival",
+ "version": "base game",
+ "engine": {
+  "kind": "nxnative",
+  "repo": "https://github.com/seedds/nxnative",
+  "commit": "e8d3185bf0085e1b65a535322b05bbba81406c66"
+ },
+ "disk_gb": 50
+}
