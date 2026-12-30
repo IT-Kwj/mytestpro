@@ -1,12 +1,12 @@
 # Clive Barker's Hellraiser: Revival
 
-Title ID `04001A3028890000`, base game. Added automatically when [nxnative](https://github.com/seedds/nxnative) added its profile: see [nxnative's notes on it](https://github.com/seedds/nxnative/tree/ae8be8fd17fd293c07817699825d56e260a0db89/dm/games/04001A3028890000) for how far it plays and on which Mac.
+Title ID `04001A3028890000`, base game. Added automatically when [nxnative](https://github.com/seedds/nxnative) added its profile: see [nxnative's notes on it](https://github.com/seedds/nxnative/tree/94bb0371e3642edfda683d71a9e68686cacf34f3/dm/games/04001A3028890000) for how far it plays and on which Mac.
 
 Built with nxnative's own builder at the commit `game.json` names (fetched once into `./engines`), with Hermit's front end added (`tools/engine/patch.py`): the game starts at once, **key 1** is the performance overlay and **key 2** the settings.
 
 | What | |
 |---|---|
-| Profile and notes | [nxnative `dm/games/04001A3028890000`](https://github.com/seedds/nxnative/tree/ae8be8fd17fd293c07817699825d56e260a0db89/dm/games/04001A3028890000) |
+| Profile and notes | [nxnative `dm/games/04001A3028890000`](https://github.com/seedds/nxnative/tree/94bb0371e3642edfda683d71a9e68686cacf34f3/dm/games/04001A3028890000) |
 | Dump folder | `base/` (exefs and romfs) |
 
 ## Shared shader list
