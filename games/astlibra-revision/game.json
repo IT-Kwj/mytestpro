@@ -1,0 +1,27 @@
+{
+ "title_id": "0100F8D01A06E000",
+ "name": "ASTLIBRA Revision",
+ "version": "1.1.0",
+ "console": "switch",
+ "check": "daily",
+ "builds": [
+  {
+   "id": "nxnative",
+   "name": "nxnative",
+   "versions": [
+    "v393216"
+   ],
+   "version_names": {
+    "v393216": "1.1.0"
+   },
+   "engine": {
+    "kind": "nxnative",
+    "repo": "https://github.com/seedds/nxnative",
+    "commit": "a1a3d15728239db248283960b216aba11e366115"
+   },
+   "shader_list": "shader_list.tsv",
+   "about": "nxnative's profile (1.1.0) with Hermit's overlay and key-2 settings: see its notes for how far it plays."
+  }
+ ],
+ "disk_gb": 30
+}
