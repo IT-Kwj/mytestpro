@@ -79,6 +79,23 @@ def lan_game():
             "nextendo": os.environ.get("S2M_LAN_NEXTENDO", "0") == "1",
             "profile": os.environ.get("S2M_LAN_PROFILE_DIR", ""),
         }
+    if title == "0100152000022000":
+        return {
+            "title": title,
+            "name": game_setting("S2M_LAN_GAME_NAME", "Mario Kart 8 Deluxe"),
+            "ssid": game_setting(
+                "S2M_LAN_GAME_SSID", "Mario Kart 8 Deluxe LAN"),
+            "match_names": game_setting(
+                "S2M_LAN_GAME_MATCH_NAMES",
+                "mario kart 8 deluxe,mario kart 8,mk8dx,mk8,马里奥赛车8,马里奥赛车8 豪华版,马车8",
+            ),
+            "build_family": game_setting(
+                "S2M_LAN_BUILD_FAMILY", "nxnative-v1507328-lan"),
+            "eglantine_id": game_setting(
+                "S2M_LAN_EGLANTINE_GAME_ID", "72080821221203968"),
+            "nextendo": os.environ.get("S2M_LAN_NEXTENDO", "0") == "1",
+            "profile": os.environ.get("S2M_LAN_PROFILE_DIR", ""),
+        }
     if title in ("0100559011740000", "0100B04011742000"):
         return {
             "title": title,
@@ -1322,16 +1339,28 @@ def patch_pack_policy(path):
         if old_return not in text:
             sys.exit(f"{path}: no LAN policy input list")
         text = text.replace(old_return, new_return, 1)
-    copy_anchor = "    c = tmp / 'Contents'; mac, res = c / 'MacOS', c / 'Resources'; dm = res / 'dm'\n"
-    mkdir_line = "    for d in (mac, dm / 'font'): d.mkdir(parents=True)\n"
-    copy_line = "    for policy in lan_policy_files(): shutil.copyfile(policy, res / policy.name)\n"
-    if copy_anchor not in text or mkdir_line not in text:
+    copy_anchor = "c = tmp / 'Contents'; mac, res = c / 'MacOS', c / 'Resources'; dm = res / 'dm'\n"
+    mkdir = re.search(
+        r"(?m)^([ \t]*)for d in \(mac, dm / 'font'\): d\.mkdir\(parents=True\)\n",
+        text,
+    )
+    if copy_anchor not in text or mkdir is None:
         sys.exit(f"{path}: no app resource setup")
-    # Older patches copied the policy files before Resources existed. Move that
-    # copy after the mkdir line so a fresh or previously patched tree works.
-    text = text.replace(copy_anchor + copy_line, copy_anchor, 1)
-    text = text.replace(copy_line, "", 1)
-    text = text.replace(mkdir_line, mkdir_line + copy_line, 1)
+    # Keep the copy at the indentation of this builder's mkdir line, which is
+    # 4 spaces in newer hosts and 8 inside older try blocks.
+    indent = mkdir.group(1)
+    copy_line = (
+        f"{indent}for policy in lan_policy_files(): "
+        "shutil.copyfile(policy, res / policy.name)\n"
+    )
+    text = re.sub(
+        r"(?m)^[ \t]*for policy in lan_policy_files\(\): "
+        r"shutil\.copyfile\(policy, res / policy\.name\)\n?",
+        "",
+        text,
+        count=1,
+    )
+    text = text.replace(mkdir.group(0), mkdir.group(0) + copy_line, 1)
     path.write_text(text)
     print("  pack_app.py: LAN policy and terms resources")
 
@@ -1467,13 +1496,15 @@ def patch_host_auth_tool(host):
             print("  main.c: LAN authorization direct token check")
         return
     include = '#include "../gfx/nvn/dmsh_chain.h"\n'
-    if include not in text:
-        sys.exit(f"{path}: no dmsh chain include")
-    text = text.replace(
-        include,
-        include + '#include "dm_lan_auth.h"\n',
-        1,
-    )
+    anchor = include if include in text else '#include "dm.h"\n'
+    if anchor not in text:
+        sys.exit(f"{path}: no include anchor for LAN authorization")
+    if '#include "dm_lan_auth.h"\n' not in text:
+        text = text.replace(
+            anchor,
+            anchor + '#include "dm_lan_auth.h"\n',
+            1,
+        )
     main = "int main(int argc, char **argv) {\n"
     if main not in text:
         sys.exit(f"{path}: no main anchor")

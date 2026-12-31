@@ -127,4 +127,6 @@ VALUES
     ('0100B04011742000', 'Monster Hunter Rise', 'lan-v1',
      '["direct-lan","eglantine-room-v1"]', 1, unixepoch()),
     ('0100C2500FC20000', 'Splatoon 3', 'lan-v1',
+     '["direct-lan","eglantine-room-v1"]', 1, unixepoch()),
+    ('0100152000022000', 'Mario Kart 8 Deluxe', 'lan-v1',
      '["direct-lan","eglantine-room-v1"]', 1, unixepoch());

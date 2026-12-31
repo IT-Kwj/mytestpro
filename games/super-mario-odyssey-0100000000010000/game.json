@@ -2,6 +2,7 @@
  "title_id": "0100000000010000",
  "name": "Super Mario Odyssey",
  "version": "1.4.1",
+ "language": "zh-Hans",
  "console": "switch",
  "check": "daily",
  "builds": [

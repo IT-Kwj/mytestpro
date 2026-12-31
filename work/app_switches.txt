@@ -1,6 +1,2 @@
-S2M_ENGINE=nxnative-ecc592a4c467
-S2M_BUILD=kid-with-sword-remake
-DM_UPSCALER=metalfx
-DM_FPS_HOLD=off
-DM_FPS_PAYBACK=on
-DM_ALIAS_SIZE=0x200000000
+S2M_ENGINE=nxnative-0b02a811308c
+S2M_BUILD=nxnative

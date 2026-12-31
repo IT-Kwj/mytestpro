@@ -14,6 +14,7 @@
 | 马车世界局域网联机 | `hermit.py`、`tools/engine/lan/` | No Lag Kart 1.8.0 与 1.9.0 的独立 LAN 构建、本地局域网直连、Eglantine 公共/直连房间、LDN 和虚拟 socket 后端；1.9.0 不含 Nextendo 入口或传输 | 用 `build --engine no-lag-kart --lan` 构建 1.8.0，或用 `--engine no-lag-kart-190 --lan` 构建 1.9.0；正式打包见重建 Runbook |
 | 涂击队局域网联机 | `games/splatoon-raiders/game.json`、`hermit.py`、`tools/engine/lan/` | `nxnative-lan` 独立 LAN 构建，默认中文、独立 Bundle ID、LAN / 公共房间 / 直连，无 Nextendo；已安装版支持选择本机网卡（含 EasyTier `utun`） | 用 `build --engine nxnative-lan --lan` 构建；详见 [splatoon-raiders-lan-development.md](splatoon-raiders-lan-development.md) |
 | 斯普拉遁 3 局域网联机 | `games/splatoon-3/game.json`、`hermit.py`、`tools/engine/lan/` | nxnative `03ef9bb23b7e` 的 12.0.1 `nxnative-lan` 构建；LAN / Eglantine 公共房间 / IP 直连，无 Nextendo；默认中文和自定义 Logo | 在 `MKW` 分支直接用 `build --engine nxnative-lan --lan` 构建；详见 [splatoon-3-lan-development.md](splatoon-3-lan-development.md) |
+| 马里奥赛车 8 豪华版局域网联机 | `games/mario-kart-8-deluxe-0100152000022000/game.json`、`hermit.py`、`tools/engine/lan/` | nxnative `6623313eb324` 的 4.0.1 + DLC `nxnative-lan` 构建；LAN / Eglantine 公共房间 / IP 直连，无 Nextendo；默认中文、自定义 Logo | 在 `MKW` 分支用 `build --engine nxnative-lan --lan` 构建纯 4.0.1 输入目录；详见 [mario-kart-8-deluxe-lan-development.md](mario-kart-8-deluxe-lan-development.md) |
 | 大乱斗局域网联机 | `games/super-smash-bros-ultimate/game.json`、`hermit.py`、`tools/engine/lan/` | nxnative `5aac12194ecc` 的 13.0.5 `nxnative-lan` 构建；LAN / Eglantine 公共房间 / IP 直连，无 Nextendo 和金手指；局域网模式支持选择本机网卡（含 EasyTier `utun`） | 在 `MKW` 分支直接用 `build --engine nxnative-lan --lan` 构建；详见 [super-smash-bros-ultimate-lan-development.md](super-smash-bros-ultimate-lan-development.md) |
 | 多游戏 LAN 在线授权 | [mario-kart-world-lan-authorization.md](mario-kart-world-lan-authorization.md)、[重建 Runbook](mario-kart-world-lan-rebuild-runbook.md)、`tools/engine/lan/cloudflare/auth/`、`tools/engine/lan/dm_lan_auth.m` | Cloudflare Worker + D1 + Access 的设备身份、按设备×游戏独立审批、Session Grant、撤销、Rate Limit、管理页和容量设计 | 控制面已部署到 `auth.gamex.de5.net`；Mac 启动页申请、Keychain P-256 身份、主机验签、代码签名检查和心跳门禁已接入；Release ID、AI 使用规则和联机条款随 App 打包；任一游戏授权不能解锁其他游戏；`dev` 永久本地保留、不推送 |
 | Nextendo 联机接入 | [nextendo-integration.md](nextendo-integration.md)、`tools/engine/lan/dm_nextendo*`、`tools/engine/lan/hle_nextendo_ssl.m`、`tools/engine/lan/nextendo/`、`tools/engine/s2m_launcher.swift` | 独立 Nextendo 标签、OAuth PKCE、Keychain 刷新令牌、游戏令牌/网络配置、`nextendo-v1` 按游戏授权和主机门禁 | 账号、ID Token、nifm/socket/DNS Nextendo 分支、域名路由、首版 Network.framework TLS 桥、本地契约服务、TCP/TLS 探针已实现；固定 LAN 引擎的 `dmhost` 已完整链接，游戏内 TLS 路径和 Pia 尚待验证；当前构建明确显示“传输层开发中”，不能开始 Nextendo 对局 |
@@ -8579,4 +8580,70 @@ work/restorepoints/mkw190-nolag-ios-reference-20261212
     仅替换标题、分卷文件名/编号、SHA-256 文件名和 App 文件名。
 - 状态：未修改 `work` 中的测试 App、金手指源文件、ROM、密钥或存档；
   未删除其他文件。
+
+###### 2026-12-30：马里奥赛车 8 豪华版 4.0.1 联机版
+
+- 在 `MKW` 分支新增 `nxnative-lan` 构建：游戏 4.0.1（`v1507328`）+
+  DLC 2.12.0，使用 nxnative `6623313eb324` 与独立
+  `engines/nxnative-6623313eb324-lan/`。
+- 独立身份：
+  - App：`work/马里奥赛车8 联机版.app`
+  - Bundle ID：`org.nxnative.0100152000022000.lan`
+  - Build Family：`nxnative-v1507328-lan`
+  - Release ID：`lan-51570d11f6b3`
+  - Eglantine game ID：`72080821221203968`
+- 启动页只保留局域网、公共房间、直接连接，没有 Nextendo；
+  默认语言 `zh-Hans`，29 项设置中文化，Logo 来自 `MLASC8/logo.png`。
+- `tools/engine/lan/patch.py` 增加对旧版 `main.c`（无 `dmsh_chain.h`）
+  和 8 空格 `pack_app.py` 缩进的兼容，前者接入 LAN 授权工具，后者正确复制
+  `AI_USAGE_POLICY.md` 与 `LAN_EULA.md`。
+- 新增 D1 迁移
+  `tools/engine/lan/cloudflare/auth/migrations/0009-mario-kart-8-deluxe-lan.sql`，
+  已应用到远程 `hermit-lan-auth` 并确认 `enabled = 1`；没有自动批准任何设备。
+- 构建复用 4.0.1 解包、29,651 个 Mac 着色器和 810.2 MB 管线归档；
+  成品约 14.3 GB，ad-hoc 深度签名和配置测试通过。未安装、未启动游戏，
+  待用户授权后实机验证原生 LAN Play。
+
+###### 2026-12-31：马车世界 1.9.0 iOS 画面模式版
+
+- 输入与引擎：
+  - 原始 NUP：`Downloads/Mac编译/MKWROM/Mario Kart World (v1.9.0).nup`；
+  - 旧 iOS 1.9.0 成品与资源保留在 `Downloads/Mac编译/MKWROM/MKW ios1.9.0/`，
+    包含 `mkw_slim.ipa`、`RomFS.img` 和 `msl/b-a631c2b3d069.img`；
+  - 新建独立引擎副本 `engines/nxnative-5e76f31a9b74`，固定提交
+    `5e76f31a9b7418c1f7b80ce94f94a902a2274386`，与旧 iOS IPA 一致；
+  - 恢复旧 iOS 1.9.0 profile（build `v0`，主程序 build ID
+    `f5d2aabbe31e639e38132f8d23aa5e3d`），没有混入低内存 Mac 的
+    `mem_map_limit`、`op_mode handheld` 或 `fps_hold off`。
+- iOS 前端修改：
+  - 应用 `tools/engine/patch.py` 中的 `DM_PICTURE_FIT` 三档画面模式：
+    `全屏（保持比例）`、`平铺（裁切边缘）`、`拉伸（铺满屏幕）`，默认
+    `fit`；
+  - 同一设置同时进入启动页和游戏内“2 键”设置菜单；
+  - `fill` 通过放大游戏视图并裁切超出屏幕的部分保持画面比例；`stretch`
+    在最终 present 层铺满 drawable，不依赖游戏专用屏幕形状补丁；
+  - 保留启动页中文、权限提示中文和默认简体中文；
+  - 采用 `DM_SHADERS_IN_DOCS=1` 瘦 IPA 规则，IPA 不内嵌 `msl/`；
+  - 用户指定默认帧率为 60 帧（30/60 可选）。
+- 构建结果：
+  - 输出目录：
+    `/Users/amid031799/Downloads/Mac编译/MKWROM/MKW ios1.9.0 画面模式`；
+  - `mkw_slim.ipa`：51,014,035 字节，未签名 arm64 真机包，保留
+    `com.apple.developer.kernel.increased-memory-limit`；
+  - `RomFS.img`：23,593,161,899 字节，与旧 iOS 版逐字节一致；
+  - `msl/b-a631c2b3d069.img`：1,276,513,112 字节，按当前 profile 完整
+    重新编译的 iOS 着色器库；
+  - `iOS版本使用说明.txt` 按固定模板填写，含外部 `msl` 复制说明；
+  - `RomFS.img.id` 与 IPA 内 `romfs.id` 一致：
+    `DMROMFSID1 title=0400C3F00006E000 version=1.9.0 build=v0 size=23593161899 index=21aa3d3814b8aeab`；
+  - `SHA256SUMS.txt` 三项校验均通过；
+  - `unzip -t` 与 `7zz t` 均通过；
+  - IPA 内 `Info.plist`：Bundle ID `org.nxnative.0400c3f00006e000`、
+    版本 1.9.0、`DMChain=a631c2b3d069`、`DMLanguage=zh-Hans`、
+    `MinimumOSVersion=26.0`、`LSSupportsGameMode=true`；
+  - 启动页 `launcher.json` 中 `DM_FPS_TARGET` 默认 60，
+    `DM_LANG` 默认 `zh-Hans`，`DM_PICTURE_FIT` 默认 `fit` 且包含三档选项。
+- 构建缓存保留在 `work/mkw190-ios-picture`，便于后续增量重打包；
+  原 `MKW ios1.9.0` 目录、原始 NUP、Mac 版应用和存档均未修改。
+  本次未签名、未安装、未启动 iOS 版。
 

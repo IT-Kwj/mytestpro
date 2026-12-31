@@ -19,3 +19,12 @@ In the Hermit app: **+ Build game**, choose the game's file (or the folder with 
 ```bash
 ./hermit.py build "<the game's .xci or .nsp, or its folder>" --keys <path of prod.keys>
 ```
+
+## LAN build
+
+```bash
+./hermit.py build "<the game's folder>" --engine nxnative-lan --lan \
+  --keys <path of prod.keys> --icon "<logo.png>"
+```
+
+The LAN build follows the Splatoon Raiders LAN logic: local LAN, Eglantine public rooms and direct IP/port only, with no Nextendo entry. The game's native LAN Play is enabled from the main menu with `L + R + left-stick click`. See [mario-kart-8-deluxe-lan-development.md](../../docs/mario-kart-8-deluxe-lan-development.md).

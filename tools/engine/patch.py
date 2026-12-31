@@ -153,6 +153,27 @@ def main():
         hn.write_text(s.replace(k, 'static _Atomic int g_game_w, g_game_h;   // (switch2mac) the size of the frame the game presents last (the overlay)\n'
                                    'void nvn_game_size(int *w, int *h) { *w = atomic_load(&g_game_w); *h = atomic_load(&g_game_h); }\n' + k, 1))
         edit(hn, 'const int *crop = present_crop(o->crop, (int)t->d.width, (int)t->d.height, lc);', '        atomic_store(&g_game_w, (int)t->d.width); atomic_store(&g_game_h, (int)t->d.height);   // (switch2mac)\n', 'nvn_game_size')
+    s = hn.read_text()
+    size_fn = 'void nvn_game_size(int *w, int *h) { *w = atomic_load(&g_game_w); *h = atomic_load(&g_game_h); }\n'
+    if 'void nvn_game_size_set(' not in s:
+        if size_fn not in s: sys.exit(f'{hn}: no nvn_game_size function')
+        s = s.replace(size_fn, size_fn +
+                      'void nvn_game_size_set(int w, int h) { atomic_store(&g_game_w, w); atomic_store(&g_game_h, h); }   // (switch2mac) other graphics layers report the presented size\n', 1)
+        hn.write_text(s); print('  hle_nvn.c: nvn_game_size_set')
+    vk = nx / 'dm/gfx/vk/hle_vk.m'
+    if vk.is_file():
+        s = vk.read_text(); before = s
+        anchor = 'void dm_vi_layer_crop(int c[4]);   // hle_vi.c: x, y, w, h the game last cropped its layer to (all 0 = none)\n'
+        if 'void nvn_game_size_set(int w, int h);' not in s:
+            if anchor not in s: sys.exit(f'{vk}: no dm_vi_layer_crop declaration')
+            s = s.replace(anchor, anchor + 'void nvn_game_size_set(int w, int h);   // (switch2mac) the overlay\'s game resolution\n', 1)
+        line = '    *out = sc; return VK_SUCCESS;\n'
+        call = '    nvn_game_size_set((int)ci->imageExtent.width, (int)ci->imageExtent.height);   // (switch2mac) the overlay\'s game resolution\n'
+        if call not in s:
+            if line not in s: sys.exit(f'{vk}: no swapchain success return')
+            s = s.replace(line, call + line, 1)
+        if s != before:
+            vk.write_text(s); print('  hle_vk.m: Vulkan swapchain resolution for the overlay')
     bi = nx / 'scripts/build_ipa_from_nsp.py'   # a quick try (hermit.py --quick) also takes the game's shared shader list (S2M_SEEN), and builds a game whose profile has no shader_seen.tsv
     s = bi.read_text() if bi.is_file() else ''
     old = ("    return set(re.findall(r'^[0-9a-f]{16}\\b', g.table('shader_seen.tsv').read_text(errors='replace'), re.M))\n")
@@ -1130,15 +1151,22 @@ static inline DmLayout s2m_layout_picture(DmLayout l, CGRect b, int mode, CGFloa
             print('  front_ios.m: layout expression not recognized; picture-mode layout not patched')
         t = t.replace('if (!onTV && self.customPicture)\n',
                       'if (!onTV && self.customPicture && self.pictureMode == S2M_PICTURE_FIT)\n', 1)
+        layout_h = nx / 'dm/ios/Sources/DmLayout.h'
+        has_custom = layout_h.is_file() and 'customPicture' in layout_h.read_text()
         old_log = 'layout.separated ? @"split" : layout.customPicture ? @"overlay, Custom" : @"overlay"'
         new_log = ('layout.separated ? @"split" : self.pictureMode == S2M_PICTURE_STRETCH ? @"overlay, Stretch" : '
                    'self.pictureMode == S2M_PICTURE_FILL ? @"overlay, Fill" : '
-                   'layout.customPicture ? @"overlay, Custom" : @"overlay"')
+                   + ('layout.customPicture ? @"overlay, Custom" : ' if has_custom else '') + '@"overlay"')
+        old_fill_log = 'layout.separated ? @"split" : self.fill ? @"overlay, Fill" : @"overlay"'
+        wrong_custom_log = ('layout.separated ? @"split" : self.pictureMode == S2M_PICTURE_STRETCH ? @"overlay, Stretch" : '
+                            'self.pictureMode == S2M_PICTURE_FILL ? @"overlay, Fill" : '
+                            'layout.customPicture ? @"overlay, Custom" : @"overlay"')
         if old_log in t:
             t = t.replace(old_log, new_log, 1)
-        else:
-            old_fill_log = 'layout.separated ? @"split" : self.fill ? @"overlay, Fill" : @"overlay"'
-            if old_fill_log in t: t = t.replace(old_fill_log, new_log, 1)
+        elif old_fill_log in t:
+            t = t.replace(old_fill_log, new_log, 1)
+        elif not has_custom and wrong_custom_log in t:
+            t = t.replace(wrong_custom_log, new_log, 1)
         anchor = 'bool dm_setting_live(const char *env, const char *value) {'
         if anchor in t and 'int front_picture_stretch(void)' not in t:
             fn = ('// (switch2mac) The present pass asks whether the displayed picture should be stretched to the drawable.\n'
@@ -1307,7 +1335,10 @@ def ios_launcher_zh(nx):   # switch2mac's Chinese iOS launch screen, cloud-save 
         "Choose Folder…": "选择文件夹…",
         "Change…": "更改…",
         "Choose Another Folder…": "选择其他文件夹…",
+        "Choose a folder in iCloud Drive…": "在 iCloud Drive 中选择文件夹…",
+        "Choose a different folder…": "选择其他文件夹…",
         "Turn Off Cloud Saves": "关闭云存档",
+        "Turn off cloud saves": "关闭云存档",
         "Saved. The game uses this folder when you press Play.": "已保存。开始游戏后将使用此文件夹。",
         "That folder could not be remembered — try a different one.": "无法记住此文件夹，请选择其他文件夹。",
         "That folder could not be opened — try a different one.": "无法打开此文件夹，请选择其他文件夹。",
@@ -1318,6 +1349,7 @@ def ios_launcher_zh(nx):   # switch2mac's Chinese iOS launch screen, cloud-save 
         "Try Again": "重试",
         "Play Without Sending": "不发送，直接开始",
         "Game": "游戏",
+        "Off": "关闭",
         "Ver.": "版本",
         "Memory available": "可用内存",
         "Back": "返回",
@@ -1326,6 +1358,8 @@ def ios_launcher_zh(nx):   # switch2mac's Chinese iOS launch screen, cloud-save 
         "Play": "开始游戏",
         "Checking the cloud save…": "正在检查云存档…",
         "Play Without It": "不使用云存档开始",
+        "Reset to tested defaults": "恢复已测试默认值",
+        "Brings back all settings this game was tested with.": "恢复此游戏已测试的全部设置。",
     }
 
     row = {
@@ -1471,7 +1505,8 @@ def ios_launcher_zh(nx):   # switch2mac's Chinese iOS launch screen, cloud-save 
     total += translate(src / 'PrewarmUpload.swift', prewarm)
     total += translate(src / 'GameMenu.swift', game_menu)
     total += translate(src / 'LauncherSettings.swift', {'Game': '游戏'})
-    total += replace_visible(src / 'Launcher.swift', {'"Ver. \\(': '"版本 \\('})
+    total += replace_visible(src / 'Launcher.swift', {'"Ver. \\(': '"版本 \\(',
+                                                       '"Version \\(': '"版本 \\('})
     total += replace_visible(src / 'LauncherUsers.swift', {
         '"Up to 32 UTF-8 bytes. Leave blank for': '"最多 32 个 UTF-8 字节。留空则使用',
         '? "Player" : "Player \\("': '? "玩家" : "玩家 \\("',

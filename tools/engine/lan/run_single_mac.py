@@ -63,6 +63,16 @@ TITLES = {
         "family": "nxnative-v2883584-lan",
         "eglantine_id": "72271243155472384",
     },
+    "0100152000022000": {
+        "app": ROOT / "work" / "马里奥赛车8 联机版.app",
+        "data": Path.home() / "Library/Application Support/nxnative/0100152000022000",
+        "test": ROOT / "work" / "lan-single-mac-mk8",
+        "name": "Mario Kart 8 Deluxe",
+        "ssid": "Mario Kart 8 Deluxe LAN",
+        "matches": "mario kart 8 deluxe,mario kart 8,mk8dx,mk8,马里奥赛车8,马里奥赛车8 豪华版,马车8",
+        "family": "nxnative-v1507328-lan",
+        "eglantine_id": "72080821221203968",
+    },
 }
 
 

@@ -3,6 +3,7 @@
  "name": "Super Mario Galaxy 2",
  "version": "1.4.0",
  "console": "switch",
+ "language": "zh-Hans",
  "check": "daily",
  "builds": [
   {

@@ -29,9 +29,12 @@ static NSWindow *s_win; static CAMetalLayer *s_layer; static void (*s_release)(v
 // Performance overlay: a small box in the window's top-right corner, refreshed twice a second. Key 1 cycles it: compact (frame rate + the game's resolution) → detailed (the frame-rate
 // graph, frame time, GPU, CPU, memory, the game's pacing, the window's output size) → off → compact. DM_OVERLAY=compact | detailed | off picks the mode at start (default compact; the settings window writes it)
 uint64_t mtl_gpu_ms(uint64_t f); int nvn_game_fps(void); void nvn_game_size(int *w, int *h);
-// Count the game's presented frames, not the NVN replay frame: some GL front ends (NARUTO's title and menus)
-// present without advancing the NVN queue's frame counter, which left the overlay at FPS 0.
-static uint64_t overlay_frame_count(void) { return dm_nvn_frame_count(); }
+uint64_t mtl_present_count(void) __attribute__((weak));
+// Count frames actually presented by the shared Metal layer. NVN, Vulkan and GL all present through
+// mtl_present_ext(), while dm_nvn_frame_count() only advances for NVN games (Vulkan games stayed at FPS 0).
+static uint64_t overlay_frame_count(void) {
+    return mtl_present_count ? mtl_present_count() : dm_nvn_frame_count();
+}
 uint64_t s2m_fg_shown(void);   // pictures shown after a generated frame (frame generation; 0 on an engine without it): patch.py adds it to nvn_mtl.m
 typedef struct { int active, connected, error; uint32_t fake_ip; } DmRoomStatus;   // dm_lan.h: only a LAN build defines this symbol
 #if __has_include("dm_lan.h")

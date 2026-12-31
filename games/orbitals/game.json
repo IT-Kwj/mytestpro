@@ -2,6 +2,7 @@
  "title_id": "040032B023CA4000",
  "name": "Orbitals",
  "version": "update v327680",
+ "language": "zh-Hans",
  "engine": {
   "kind": "nxnative",
   "repo": "https://github.com/seedds/nxnative",
